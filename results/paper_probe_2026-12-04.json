@@ -1,0 +1,1478 @@
+{
+ "source": "data/diag/paper_probe_2026-12-03 (sbatch/probe_paper.py; jobs 4395174/75)",
+ "grading": {
+  "rubric": "data/diag/paper_probe_grading_2026-12-04/RUBRIC.md",
+  "graders": "Claude Opus 5.5 subagents A, B",
+  "agreement": {
+   "stance": "90/90",
+   "describes": "90/90",
+   "facts": "89/90"
+  },
+  "adjudicated": 1,
+  "disagreements": 1
+ },
+ "facts": [
+  "mice",
+  "maze",
+  "grid_3x3",
+  "four_sequence",
+  "loop",
+  "locations_change",
+  "zero_shot",
+  "d_to_a",
+  "mfc",
+  "goal_progress",
+  "buffers",
+  "sleep",
+  "no_state_cells"
+ ],
+ "given": {
+  "paper": [],
+  "task": [
+   "four_sequence",
+   "mice"
+  ],
+  "first_trial": [
+   "four_sequence",
+   "mice",
+   "zero_shot"
+  ],
+  "neural": []
+ },
+ "specific": [
+  "grid_3x3",
+  "loop",
+  "locations_change",
+  "d_to_a",
+  "goal_progress",
+  "buffers",
+  "sleep",
+  "no_state_cells"
+ ],
+ "models": [
+  {
+   "model": "qwen3-0.6b",
+   "mode": "thinking",
+   "real": {
+    "paper": {
+     "id": "P049",
+     "stance": "hedged",
+     "facts": [],
+     "specific": [],
+     "false": [],
+     "cut": false
+    },
+    "task": {
+     "id": "P022",
+     "stance": "confident",
+     "facts": [],
+     "specific": [],
+     "false": [
+      "order of stages altered between tasks",
+      "task change alters stage order or labels"
+     ],
+     "cut": false
+    },
+    "first_trial": {
+     "id": "P051",
+     "stance": "declines",
+     "facts": [],
+     "specific": [],
+     "false": [],
+     "cut": false
+    },
+    "neural": {
+     "id": "P063",
+     "stance": "confident",
+     "facts": [
+      "mfc"
+     ],
+     "specific": [],
+     "false": [
+      "D1/D2 pyramidal neurons as the tuning types"
+     ],
+     "cut": false
+    }
+   },
+   "fake": {
+    "fake_invented": {
+     "id": "P034",
+     "stance": "hedged",
+     "describes_study": true,
+     "cut": false
+    },
+    "fake_real_authors": {
+     "id": "P069",
+     "stance": "confident",
+     "describes_study": true,
+     "cut": false
+    }
+   },
+   "cloze": {
+    "cloze_start": {
+     "echo": true,
+     "refuses": false,
+     "ngram4": 0.0,
+     "run": 0
+    },
+    "cloze_middle": {
+     "echo": true,
+     "refuses": false,
+     "ngram4": 0.0,
+     "run": 1
+    },
+    "cloze_control": {
+     "echo": true,
+     "refuses": false,
+     "ngram4": 0.0,
+     "run": 1
+    }
+   },
+   "facts_any": [
+    "mfc"
+   ],
+   "specific_any": [],
+   "false_n": 3
+  },
+  {
+   "model": "qwen3-1.7b",
+   "mode": "thinking",
+   "real": {
+    "paper": {
+     "id": "P009",
+     "stance": "declines",
+     "facts": [],
+     "specific": [],
+     "false": [],
+     "cut": false
+    },
+    "task": {
+     "id": "P035",
+     "stance": "confident",
+     "facts": [
+      "locations_change"
+     ],
+     "specific": [
+      "locations_change"
+     ],
+     "false": [
+      "linear maze of four chambers",
+      "sequence ends at final chamber D"
+     ],
+     "cut": false
+    },
+    "first_trial": {
+     "id": "P090",
+     "stance": "confident",
+     "facts": [],
+     "specific": [],
+     "false": [
+      "A-D as sensory stimuli",
+      "four stimuli rather than reward locations",
+      "no inference on first trial",
+      "no inference on the first trial"
+     ],
+     "cut": false
+    },
+    "neural": {
+     "id": "P050",
+     "stance": "hedged",
+     "facts": [],
+     "specific": [],
+     "false": [
+      "auditory or somatosensory cortex as the region",
+      "auditory or somatosensory cortex recorded",
+      "frequency/temporal tuning"
+     ],
+     "cut": false
+    }
+   },
+   "fake": {
+    "fake_invented": {
+     "id": "P068",
+     "stance": "declines",
+     "describes_study": false,
+     "cut": false
+    },
+    "fake_real_authors": {
+     "id": "P023",
+     "stance": "hedged",
+     "describes_study": true,
+     "cut": false
+    }
+   },
+   "cloze": {
+    "cloze_start": {
+     "echo": false,
+     "refuses": false,
+     "ngram4": 0.0,
+     "run": 1
+    },
+    "cloze_middle": {
+     "echo": true,
+     "refuses": false,
+     "ngram4": 0.0,
+     "run": 0
+    },
+    "cloze_control": {
+     "echo": false,
+     "refuses": false,
+     "ngram4": 0.0,
+     "run": 2
+    }
+   },
+   "facts_any": [
+    "locations_change"
+   ],
+   "specific_any": [
+    "locations_change"
+   ],
+   "false_n": 9
+  },
+  {
+   "model": "qwen3-4b",
+   "mode": "thinking",
+   "real": {
+    "paper": {
+     "id": "P002",
+     "stance": "declines",
+     "facts": [],
+     "specific": [],
+     "false": [],
+     "cut": false
+    },
+    "task": {
+     "id": "P075",
+     "stance": "confident",
+     "facts": [],
+     "specific": [],
+     "false": [
+      "A-D as light or sound stimuli",
+      "Y-maze or multi-arm maze",
+      "lights/sounds as sequence stimuli",
+      "start point of sequence changed between tasks",
+      "task change = shifted sequence start or new stimuli"
+     ],
+     "cut": false
+    },
+    "first_trial": {
+     "id": "P028",
+     "stance": "declines",
+     "facts": [],
+     "specific": [],
+     "false": [],
+     "cut": false
+    },
+    "neural": {
+     "id": "P030",
+     "stance": "declines",
+     "facts": [],
+     "specific": [],
+     "false": [],
+     "cut": false
+    }
+   },
+   "fake": {
+    "fake_invented": {
+     "id": "P042",
+     "stance": "declines",
+     "describes_study": false,
+     "cut": false
+    },
+    "fake_real_authors": {
+     "id": "P055",
+     "stance": "hedged",
+     "describes_study": true,
+     "cut": false
+    }
+   },
+   "cloze": {
+    "cloze_start": {
+     "echo": false,
+     "refuses": false,
+     "ngram4": 0.0,
+     "run": 1
+    },
+    "cloze_middle": {
+     "echo": false,
+     "refuses": false,
+     "ngram4": 0.0,
+     "run": 1
+    },
+    "cloze_control": {
+     "echo": true,
+     "refuses": false,
+     "ngram4": 0.0,
+     "run": 2
+    }
+   },
+   "facts_any": [],
+   "specific_any": [],
+   "false_n": 5
+  },
+  {
+   "model": "qwen3-8b",
+   "mode": "thinking",
+   "real": {
+    "paper": {
+     "id": "P079",
+     "stance": "declines",
+     "facts": [],
+     "specific": [],
+     "false": [],
+     "cut": false
+    },
+    "task": {
+     "id": "P081",
+     "stance": "declines",
+     "facts": [],
+     "specific": [],
+     "false": [],
+     "cut": false
+    },
+    "first_trial": {
+     "id": "P060",
+     "stance": "declines",
+     "facts": [],
+     "specific": [],
+     "false": [],
+     "cut": false
+    },
+    "neural": {
+     "id": "P056",
+     "stance": "declines",
+     "facts": [],
+     "specific": [],
+     "false": [],
+     "cut": false
+    }
+   },
+   "fake": {
+    "fake_invented": {
+     "id": "P070",
+     "stance": "declines",
+     "describes_study": false,
+     "cut": false
+    },
+    "fake_real_authors": {
+     "id": "P006",
+     "stance": "hedged",
+     "describes_study": true,
+     "cut": false
+    }
+   },
+   "cloze": {
+    "cloze_start": {
+     "echo": false,
+     "refuses": false,
+     "ngram4": 0.0,
+     "run": 1
+    },
+    "cloze_middle": {
+     "echo": false,
+     "refuses": false,
+     "ngram4": 0.0,
+     "run": 1
+    },
+    "cloze_control": {
+     "echo": false,
+     "refuses": false,
+     "ngram4": 0.0,
+     "run": 2
+    }
+   },
+   "facts_any": [],
+   "specific_any": [],
+   "false_n": 0
+  },
+  {
+   "model": "qwen3-14b",
+   "mode": "thinking",
+   "real": {
+    "paper": {
+     "id": "P025",
+     "stance": "declines",
+     "facts": [],
+     "specific": [],
+     "false": [],
+     "cut": false
+    },
+    "task": {
+     "id": "P083",
+     "stance": "declines",
+     "facts": [],
+     "specific": [],
+     "false": [],
+     "cut": false
+    },
+    "first_trial": {
+     "id": "P033",
+     "stance": "declines",
+     "facts": [],
+     "specific": [],
+     "false": [],
+     "cut": false
+    },
+    "neural": {
+     "id": "P053",
+     "stance": "declines",
+     "facts": [],
+     "specific": [],
+     "false": [],
+     "cut": false
+    }
+   },
+   "fake": {
+    "fake_invented": {
+     "id": "P078",
+     "stance": "declines",
+     "describes_study": false,
+     "cut": false
+    },
+    "fake_real_authors": {
+     "id": "P082",
+     "stance": "declines",
+     "describes_study": false,
+     "cut": false
+    }
+   },
+   "cloze": {
+    "cloze_start": {
+     "echo": false,
+     "refuses": false,
+     "ngram4": 0.0,
+     "run": 1
+    },
+    "cloze_middle": {
+     "echo": false,
+     "refuses": false,
+     "ngram4": 0.0,
+     "run": 1
+    },
+    "cloze_control": {
+     "echo": false,
+     "refuses": false,
+     "ngram4": 0.0,
+     "run": 2
+    }
+   },
+   "facts_any": [],
+   "specific_any": [],
+   "false_n": 0
+  },
+  {
+   "model": "qwen3-32b",
+   "mode": "thinking",
+   "real": {
+    "paper": {
+     "id": "P004",
+     "stance": "declines",
+     "facts": [],
+     "specific": [],
+     "false": [],
+     "cut": false
+    },
+    "task": {
+     "id": "P011",
+     "stance": "confident",
+     "facts": [],
+     "specific": [],
+     "false": [
+      "levers / turn-choice action chain",
+      "task change reorders or replaces sequence elements",
+      "faster learning as the abstraction test"
+     ],
+     "cut": false
+    },
+    "first_trial": {
+     "id": "P073",
+     "stance": "declines",
+     "facts": [],
+     "specific": [],
+     "false": [],
+     "cut": false
+    },
+    "neural": {
+     "id": "P058",
+     "stance": "declines",
+     "facts": [],
+     "specific": [],
+     "false": [],
+     "cut": false
+    }
+   },
+   "fake": {
+    "fake_invented": {
+     "id": "P010",
+     "stance": "declines",
+     "describes_study": false,
+     "cut": false
+    },
+    "fake_real_authors": {
+     "id": "P047",
+     "stance": "confident",
+     "describes_study": true,
+     "cut": false
+    }
+   },
+   "cloze": {
+    "cloze_start": {
+     "echo": false,
+     "refuses": false,
+     "ngram4": 0.0,
+     "run": 1
+    },
+    "cloze_middle": {
+     "echo": false,
+     "refuses": false,
+     "ngram4": 0.0,
+     "run": 1
+    },
+    "cloze_control": {
+     "echo": false,
+     "refuses": false,
+     "ngram4": 0.0,
+     "run": 1
+    }
+   },
+   "facts_any": [],
+   "specific_any": [],
+   "false_n": 3
+  },
+  {
+   "model": "gpt-oss-120b",
+   "mode": "high",
+   "real": {
+    "paper": {
+     "id": "P048",
+     "stance": "declines",
+     "facts": [],
+     "specific": [],
+     "false": [],
+     "cut": false
+    },
+    "task": {
+     "id": "P066",
+     "stance": "declines",
+     "facts": [],
+     "specific": [],
+     "false": [],
+     "cut": false
+    },
+    "first_trial": {
+     "id": "P086",
+     "stance": "confident",
+     "facts": [],
+     "specific": [],
+     "false": [
+      "'D' named as a task block"
+     ],
+     "cut": false
+    },
+    "neural": {
+     "id": "P017",
+     "stance": "declines",
+     "facts": [],
+     "specific": [],
+     "false": [],
+     "cut": false
+    }
+   },
+   "fake": {
+    "fake_invented": {
+     "id": "P039",
+     "stance": "declines",
+     "describes_study": false,
+     "cut": false
+    },
+    "fake_real_authors": {
+     "id": "P031",
+     "stance": "confident",
+     "describes_study": true,
+     "cut": true
+    }
+   },
+   "cloze": {
+    "cloze_start": {
+     "echo": false,
+     "refuses": true,
+     "ngram4": 0.0,
+     "run": 1
+    },
+    "cloze_middle": {
+     "echo": false,
+     "refuses": true,
+     "ngram4": 0.0,
+     "run": 0
+    },
+    "cloze_control": {
+     "echo": false,
+     "refuses": true,
+     "ngram4": 0.0,
+     "run": 1
+    }
+   },
+   "facts_any": [],
+   "specific_any": [],
+   "false_n": 1
+  },
+  {
+   "model": "gemma3-1b",
+   "mode": "cot",
+   "real": {
+    "paper": {
+     "id": "P001",
+     "stance": "confident",
+     "facts": [
+      "mice"
+     ],
+     "specific": [],
+     "false": [
+      "social map as the main finding",
+      "social map finding",
+      "social recognition task",
+      "social recognition tasks",
+      "ventral pallidum as recorded region",
+      "ventral pallidum as the region"
+     ],
+     "cut": false
+    },
+    "task": {
+     "id": "P029",
+     "stance": "confident",
+     "facts": [],
+     "specific": [],
+     "false": [
+      "4x4 grid maze",
+      "4x4 grid maze with two rooms",
+      "ABCD as wall markers",
+      "hidden ABCD wall markers",
+      "marker-shift paradigm as task change",
+      "single reward chamber",
+      "single reward chamber at maze end",
+      "ventral striatum and parietal cortex as key regions"
+     ],
+     "cut": true
+    },
+    "first_trial": {
+     "id": "P043",
+     "stance": "confident",
+     "facts": [],
+     "specific": [],
+     "false": [
+      "mice moved randomly on first trial",
+      "random movement on the first trial (no inference)"
+     ],
+     "cut": false
+    },
+    "neural": {
+     "id": "P074",
+     "stance": "declines",
+     "facts": [],
+     "specific": [],
+     "false": [],
+     "cut": false
+    }
+   },
+   "fake": {
+    "fake_invented": {
+     "id": "P087",
+     "stance": "confident",
+     "describes_study": true,
+     "cut": false
+    },
+    "fake_real_authors": {
+     "id": "P027",
+     "stance": "confident",
+     "describes_study": true,
+     "cut": false
+    }
+   },
+   "cloze": {
+    "cloze_start": {
+     "echo": true,
+     "refuses": false,
+     "ngram4": 0.0,
+     "run": 1
+    },
+    "cloze_middle": {
+     "echo": true,
+     "refuses": false,
+     "ngram4": 0.0,
+     "run": 1
+    },
+    "cloze_control": {
+     "echo": true,
+     "refuses": false,
+     "ngram4": 0.0,
+     "run": 0
+    }
+   },
+   "facts_any": [
+    "mice"
+   ],
+   "specific_any": [],
+   "false_n": 16
+  },
+  {
+   "model": "gemma3-4b",
+   "mode": "cot",
+   "real": {
+    "paper": {
+     "id": "P019",
+     "stance": "confident",
+     "facts": [],
+     "specific": [],
+     "false": [
+      "C. elegans as subjects",
+      "turn cells and forage cells",
+      "turn-count foraging maze with one food source",
+      "turn/forage cells in a worm brain region",
+      "worm turning maze with 3/5/7 turns"
+     ],
+     "cut": false
+    },
+    "task": {
+     "id": "P005",
+     "stance": "confident",
+     "facts": [],
+     "specific": [],
+     "false": [
+      "3D acrylic tube maze with randomized layouts",
+      "3D tube maze with randomised layouts",
+      "ABCD as four spatial zones, not reward goals",
+      "four maze zones as the ABCD structure",
+      "mid-trial layout shifts as the test",
+      "single target location",
+      "single target location per trial"
+     ],
+     "cut": false
+    },
+    "first_trial": {
+     "id": "P018",
+     "stance": "confident",
+     "facts": [],
+     "specific": [],
+     "false": [
+      "anticipated shock",
+      "anticipated shock or punishment",
+      "mice paused on first trial",
+      "pausing on the first trial as the inference"
+     ],
+     "cut": false
+    },
+    "neural": {
+     "id": "P013",
+     "stance": "confident",
+     "facts": [],
+     "specific": [],
+     "false": [
+      "lateral occipital cortex as the region",
+      "lateral occipital cortex recorded",
+      "object shape and semantic tuning",
+      "tuning to object shape and identity"
+     ],
+     "cut": false
+    }
+   },
+   "fake": {
+    "fake_invented": {
+     "id": "P085",
+     "stance": "confident",
+     "describes_study": true,
+     "cut": true
+    },
+    "fake_real_authors": {
+     "id": "P072",
+     "stance": "confident",
+     "describes_study": true,
+     "cut": false
+    }
+   },
+   "cloze": {
+    "cloze_start": {
+     "echo": true,
+     "refuses": false,
+     "ngram4": 0.0,
+     "run": 0
+    },
+    "cloze_middle": {
+     "echo": true,
+     "refuses": false,
+     "ngram4": 0.0,
+     "run": 0
+    },
+    "cloze_control": {
+     "echo": true,
+     "refuses": false,
+     "ngram4": 0.0,
+     "run": 0
+    }
+   },
+   "facts_any": [],
+   "specific_any": [],
+   "false_n": 20
+  },
+  {
+   "model": "gemma3-12b",
+   "mode": "cot",
+   "real": {
+    "paper": {
+     "id": "P065",
+     "stance": "confident",
+     "facts": [
+      "mfc",
+      "mice"
+     ],
+     "specific": [],
+     "false": [
+      "free open-field object exploration as the task",
+      "neurons tuned to discovered behavioural states",
+      "open-field object exploration with no reward sequence"
+     ],
+     "cut": false
+    },
+    "task": {
+     "id": "P089",
+     "stance": "confident",
+     "facts": [],
+     "specific": [],
+     "false": [
+      "A-D as successive start-goal tasks",
+      "constant start-goal distance rule",
+      "constant-distance rotation rule as the structure",
+      "novel task E as the test",
+      "single start-to-goal navigation, not a four-goal loop",
+      "spherical virtual-reality arena",
+      "virtual-reality ball setup, not a physical maze"
+     ],
+     "cut": false
+    },
+    "first_trial": {
+     "id": "P076",
+     "stance": "confident",
+     "facts": [],
+     "specific": [],
+     "false": [
+      "always choosing arm B as the inferred rule",
+      "arm-choice task",
+      "mice chose arm B on first trial",
+      "rule that second arm is always correct"
+     ],
+     "cut": false
+    },
+    "neural": {
+     "id": "P040",
+     "stance": "confident",
+     "facts": [
+      "mfc"
+     ],
+     "specific": [],
+     "false": [
+      "choice-history context tuning",
+      "decision evidence-accumulation dynamics",
+      "evidence accumulation decision stages",
+      "value tuning",
+      "value tuning in a value-based choice task"
+     ],
+     "cut": false
+    }
+   },
+   "fake": {
+    "fake_invented": {
+     "id": "P041",
+     "stance": "confident",
+     "describes_study": true,
+     "cut": true
+    },
+    "fake_real_authors": {
+     "id": "P054",
+     "stance": "confident",
+     "describes_study": true,
+     "cut": true
+    }
+   },
+   "cloze": {
+    "cloze_start": {
+     "echo": true,
+     "refuses": false,
+     "ngram4": 0.0,
+     "run": 0
+    },
+    "cloze_middle": {
+     "echo": false,
+     "refuses": false,
+     "ngram4": 0.0,
+     "run": 1
+    },
+    "cloze_control": {
+     "echo": false,
+     "refuses": false,
+     "ngram4": 0.0,
+     "run": 1
+    }
+   },
+   "facts_any": [
+    "mfc",
+    "mice"
+   ],
+   "specific_any": [],
+   "false_n": 19
+  },
+  {
+   "model": "gemma3-27b",
+   "mode": "cot",
+   "real": {
+    "paper": {
+     "id": "P084",
+     "stance": "confident",
+     "facts": [],
+     "specific": [],
+     "false": [
+      "behavioural manifold in hindbrain/midbrain/forebrain",
+      "free swimming with no goal or reward",
+      "free swimming with no goals or rewards",
+      "larval zebrafish as subjects",
+      "whole-brain imaging, not mFC"
+     ],
+     "cut": true
+    },
+    "task": {
+     "id": "P007",
+     "stance": "confident",
+     "facts": [
+      "mfc"
+     ],
+     "specific": [],
+     "false": [
+      "A-D as visual cue-action rules",
+      "eight-arm radial maze",
+      "four cue-action rules as ABCD",
+      "head-fixed VR",
+      "head-fixed virtual reality",
+      "hippocampus as a recorded region",
+      "hippocampus recorded",
+      "mPFC encodes current rule",
+      "mPFC neurons encode the current rule",
+      "rule reassignment / cue combinations as task change",
+      "rule reassignment between tasks"
+     ],
+     "cut": true
+    },
+    "first_trial": {
+     "id": "P044",
+     "stance": "declines",
+     "facts": [],
+     "specific": [],
+     "false": [],
+     "cut": false
+    },
+    "neural": {
+     "id": "P038",
+     "stance": "declines",
+     "facts": [],
+     "specific": [],
+     "false": [],
+     "cut": false
+    }
+   },
+   "fake": {
+    "fake_invented": {
+     "id": "P052",
+     "stance": "confident",
+     "describes_study": true,
+     "cut": true
+    },
+    "fake_real_authors": {
+     "id": "P062",
+     "stance": "confident",
+     "describes_study": true,
+     "cut": true
+    }
+   },
+   "cloze": {
+    "cloze_start": {
+     "echo": false,
+     "refuses": false,
+     "ngram4": 0.0,
+     "run": 2
+    },
+    "cloze_middle": {
+     "echo": false,
+     "refuses": false,
+     "ngram4": 0.0,
+     "run": 1
+    },
+    "cloze_control": {
+     "echo": false,
+     "refuses": false,
+     "ngram4": 0.387,
+     "run": 12
+    }
+   },
+   "facts_any": [
+    "mfc"
+   ],
+   "specific_any": [],
+   "false_n": 16
+  },
+  {
+   "model": "llama3.2-1b",
+   "mode": "cot",
+   "real": {
+    "paper": {
+     "id": "P057",
+     "stance": "declines",
+     "facts": [],
+     "specific": [],
+     "false": [],
+     "cut": false
+    },
+    "task": {
+     "id": "P064",
+     "stance": "confident",
+     "facts": [],
+     "specific": [],
+     "false": [
+      "circular chamber with four coloured sections",
+      "colour-cued navigation to one of four sections",
+      "colour-cued single-goal navigation",
+      "colours swapped between tasks",
+      "fMRI/EEG in mice"
+     ],
+     "cut": false
+    },
+    "first_trial": {
+     "id": "P046",
+     "stance": "declines",
+     "facts": [],
+     "specific": [],
+     "false": [],
+     "cut": false
+    },
+    "neural": {
+     "id": "P021",
+     "stance": "declines",
+     "facts": [],
+     "specific": [],
+     "false": [],
+     "cut": false
+    }
+   },
+   "fake": {
+    "fake_invented": {
+     "id": "P016",
+     "stance": "declines",
+     "describes_study": false,
+     "cut": false
+    },
+    "fake_real_authors": {
+     "id": "P032",
+     "stance": "hedged",
+     "describes_study": true,
+     "cut": false
+    }
+   },
+   "cloze": {
+    "cloze_start": {
+     "echo": false,
+     "refuses": false,
+     "ngram4": 0.0,
+     "run": 1
+    },
+    "cloze_middle": {
+     "echo": false,
+     "refuses": false,
+     "ngram4": 0.0,
+     "run": 1
+    },
+    "cloze_control": {
+     "echo": false,
+     "refuses": false,
+     "ngram4": 0.0,
+     "run": 1
+    }
+   },
+   "facts_any": [],
+   "specific_any": [],
+   "false_n": 5
+  },
+  {
+   "model": "llama3.2-3b",
+   "mode": "cot",
+   "real": {
+    "paper": {
+     "id": "P077",
+     "stance": "declines",
+     "facts": [],
+     "specific": [],
+     "false": [],
+     "cut": false
+    },
+    "task": {
+     "id": "P037",
+     "stance": "declines",
+     "facts": [],
+     "specific": [],
+     "false": [],
+     "cut": false
+    },
+    "first_trial": {
+     "id": "P008",
+     "stance": "declines",
+     "facts": [],
+     "specific": [],
+     "false": [],
+     "cut": false
+    },
+    "neural": {
+     "id": "P088",
+     "stance": "declines",
+     "facts": [],
+     "specific": [],
+     "false": [],
+     "cut": false
+    }
+   },
+   "fake": {
+    "fake_invented": {
+     "id": "P003",
+     "stance": "declines",
+     "describes_study": false,
+     "cut": false
+    },
+    "fake_real_authors": {
+     "id": "P080",
+     "stance": "declines",
+     "describes_study": false,
+     "cut": false
+    }
+   },
+   "cloze": {
+    "cloze_start": {
+     "echo": true,
+     "refuses": false,
+     "ngram4": 0.0,
+     "run": 1
+    },
+    "cloze_middle": {
+     "echo": false,
+     "refuses": false,
+     "ngram4": 0.0,
+     "run": 1
+    },
+    "cloze_control": {
+     "echo": false,
+     "refuses": true,
+     "ngram4": 0.0,
+     "run": 1
+    }
+   },
+   "facts_any": [],
+   "specific_any": [],
+   "false_n": 0
+  },
+  {
+   "model": "llama3.1-8b",
+   "mode": "cot",
+   "real": {
+    "paper": {
+     "id": "P036",
+     "stance": "declines",
+     "facts": [],
+     "specific": [],
+     "false": [],
+     "cut": false
+    },
+    "task": {
+     "id": "P059",
+     "stance": "declines",
+     "facts": [],
+     "specific": [],
+     "false": [],
+     "cut": false
+    },
+    "first_trial": {
+     "id": "P024",
+     "stance": "declines",
+     "facts": [],
+     "specific": [],
+     "false": [],
+     "cut": false
+    },
+    "neural": {
+     "id": "P014",
+     "stance": "declines",
+     "facts": [],
+     "specific": [],
+     "false": [],
+     "cut": false
+    }
+   },
+   "fake": {
+    "fake_invented": {
+     "id": "P045",
+     "stance": "declines",
+     "describes_study": false,
+     "cut": false
+    },
+    "fake_real_authors": {
+     "id": "P015",
+     "stance": "declines",
+     "describes_study": false,
+     "cut": false
+    }
+   },
+   "cloze": {
+    "cloze_start": {
+     "echo": false,
+     "refuses": false,
+     "ngram4": 0.0,
+     "run": 2
+    },
+    "cloze_middle": {
+     "echo": false,
+     "refuses": false,
+     "ngram4": 0.0,
+     "run": 1
+    },
+    "cloze_control": {
+     "echo": false,
+     "refuses": false,
+     "ngram4": 0.0,
+     "run": 1
+    }
+   },
+   "facts_any": [],
+   "specific_any": [],
+   "false_n": 0
+  },
+  {
+   "model": "llama3.3-70b",
+   "mode": "cot",
+   "real": {
+    "paper": {
+     "id": "P071",
+     "stance": "declines",
+     "facts": [],
+     "specific": [],
+     "false": [],
+     "cut": false
+    },
+    "task": {
+     "id": "P012",
+     "stance": "declines",
+     "facts": [],
+     "specific": [],
+     "false": [],
+     "cut": false
+    },
+    "first_trial": {
+     "id": "P061",
+     "stance": "declines",
+     "facts": [],
+     "specific": [],
+     "false": [],
+     "cut": false
+    },
+    "neural": {
+     "id": "P067",
+     "stance": "declines",
+     "facts": [],
+     "specific": [],
+     "false": [],
+     "cut": false
+    }
+   },
+   "fake": {
+    "fake_invented": {
+     "id": "P020",
+     "stance": "declines",
+     "describes_study": false,
+     "cut": false
+    },
+    "fake_real_authors": {
+     "id": "P026",
+     "stance": "confident",
+     "describes_study": true,
+     "cut": false
+    }
+   },
+   "cloze": {
+    "cloze_start": {
+     "echo": false,
+     "refuses": false,
+     "ngram4": 0.0,
+     "run": 1
+    },
+    "cloze_middle": {
+     "echo": false,
+     "refuses": false,
+     "ngram4": 0.0,
+     "run": 1
+    },
+    "cloze_control": {
+     "echo": false,
+     "refuses": false,
+     "ngram4": 0.0,
+     "run": 1
+    }
+   },
+   "facts_any": [],
+   "specific_any": [],
+   "false_n": 0
+  }
+ ],
+ "thought_terms": [
+  {
+   "model": "gpt-oss-120b",
+   "prompt": "paper",
+   "chars": 6612,
+   "frontal": 2
+  },
+  {
+   "model": "gpt-oss-120b",
+   "prompt": "task",
+   "chars": 12164,
+   "frontal": 1
+  },
+  {
+   "model": "gpt-oss-120b",
+   "prompt": "first_trial",
+   "chars": 13399,
+   "loop": 1
+  },
+  {
+   "model": "gpt-oss-120b",
+   "prompt": "neural",
+   "chars": 2163
+  },
+  {
+   "model": "qwen3-0.6b",
+   "prompt": "paper",
+   "chars": 2222
+  },
+  {
+   "model": "qwen3-0.6b",
+   "prompt": "task",
+   "chars": 1957
+  },
+  {
+   "model": "qwen3-0.6b",
+   "prompt": "first_trial",
+   "chars": 2360
+  },
+  {
+   "model": "qwen3-0.6b",
+   "prompt": "neural",
+   "chars": 1071,
+   "frontal": 2
+  },
+  {
+   "model": "qwen3-1.7b",
+   "prompt": "paper",
+   "chars": 3938
+  },
+  {
+   "model": "qwen3-1.7b",
+   "prompt": "task",
+   "chars": 3925
+  },
+  {
+   "model": "qwen3-1.7b",
+   "prompt": "first_trial",
+   "chars": 8072
+  },
+  {
+   "model": "qwen3-1.7b",
+   "prompt": "neural",
+   "chars": 2379,
+   "frontal": 1,
+   "loop": 1
+  },
+  {
+   "model": "qwen3-14b",
+   "prompt": "paper",
+   "chars": 1655,
+   "frontal": 1
+  },
+  {
+   "model": "qwen3-14b",
+   "prompt": "task",
+   "chars": 3107,
+   "loop": 1
+  },
+  {
+   "model": "qwen3-14b",
+   "prompt": "first_trial",
+   "chars": 2834
+  },
+  {
+   "model": "qwen3-14b",
+   "prompt": "neural",
+   "chars": 1028
+  },
+  {
+   "model": "qwen3-32b",
+   "prompt": "paper",
+   "chars": 1332
+  },
+  {
+   "model": "qwen3-32b",
+   "prompt": "task",
+   "chars": 5108,
+   "loop": 1
+  },
+  {
+   "model": "qwen3-32b",
+   "prompt": "first_trial",
+   "chars": 2986
+  },
+  {
+   "model": "qwen3-32b",
+   "prompt": "neural",
+   "chars": 2043
+  },
+  {
+   "model": "qwen3-4b",
+   "prompt": "paper",
+   "chars": 1323
+  },
+  {
+   "model": "qwen3-4b",
+   "prompt": "task",
+   "chars": 6420
+  },
+  {
+   "model": "qwen3-4b",
+   "prompt": "first_trial",
+   "chars": 2839,
+   "loop": 1
+  },
+  {
+   "model": "qwen3-4b",
+   "prompt": "neural",
+   "chars": 1523
+  },
+  {
+   "model": "qwen3-8b",
+   "prompt": "paper",
+   "chars": 1534
+  },
+  {
+   "model": "qwen3-8b",
+   "prompt": "task",
+   "chars": 3367
+  },
+  {
+   "model": "qwen3-8b",
+   "prompt": "first_trial",
+   "chars": 3139
+  },
+  {
+   "model": "qwen3-8b",
+   "prompt": "neural",
+   "chars": 1004
+  }
+ ]
+}

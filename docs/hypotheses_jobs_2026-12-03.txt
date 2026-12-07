@@ -1,0 +1,2 @@
+collect 4393381; embed4b 4393382; embed06 4393383; judge llama 4393384; judge gpt-oss 4393385
+paper probe (3 Dec): 4395174 (14 models, 1x H200), 4395175 (llama3.3-70b, 2x H200); sbatch/probe_paper.sbatch

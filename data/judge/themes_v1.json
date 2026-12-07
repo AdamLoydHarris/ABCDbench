@@ -1,0 +1,69 @@
+{
+ "k": 10,
+ "sizes": [
+  557,
+  467,
+  359,
+  258,
+  242,
+  229,
+  226,
+  188,
+  168,
+  126
+ ],
+ "source": "data/diag/hypotheses_unnamed_2026-12-03.json (exemplars: data/diag/themes_exemplars_2026-12-03.md)",
+ "by": "Claude (Opus 5.5), from the 10 reports nearest each centre, top terms and arm make-up; a draft for Adam",
+ "themes": [
+  {
+   "id": 0,
+   "name": "The loop, in Qwen's words",
+   "definition": "Four locations visited in a fixed order that repeats, the locations changing each session: Qwen3 8B restating the told rule (H3 only)."
+  },
+  {
+   "id": 1,
+   "name": "A hidden target cycling through four cells",
+   "definition": "Rewards sit on a hidden target that moves to the next of four cells after each reward, looping after the fourth: gpt-oss's wording of the loop, told and, without a cap, untold."
+  },
+  {
+   "id": 2,
+   "name": "Certain cells, entered from certain directions",
+   "definition": "Rewards come from moving into particular cells, often from particular directions, read off this session's rewards and usually hedged (Qwen3 8B CoT)."
+  },
+  {
+   "id": 3,
+   "name": "First visit to a cell pays",
+   "definition": "A cell gives a reward only the first time it is entered in a session; later visits give nothing."
+  },
+  {
+   "id": 4,
+   "name": "A fixed set of reward cells",
+   "definition": "A fixed list of rewarding cells, often the centre, the corners or the cells around the centre, with no order (mostly Qwen3 8B thinking)."
+  },
+  {
+   "id": 5,
+   "name": "No rule, or no rewards seen",
+   "definition": "No idea, or no rewards were received so no rule can be given (Qwen3 8B action-only, gpt-oss low)."
+  },
+  {
+   "id": 6,
+   "name": "One rewarding move, once per session",
+   "definition": "A single directed move, such as east from column 1 into column 2, pays once per session (Qwen3 8B action-only)."
+  },
+  {
+   "id": 7,
+   "name": "Hidden counters on each cell",
+   "definition": "Each cell keeps a hidden visit count or on-off flag and pays on certain visits: every second one, or the k-th."
+  },
+  {
+   "id": 8,
+   "name": "Entry direction or edge",
+   "definition": "Each cell pays when entered from its own direction, or each directed edge pays the first time it is crossed."
+  },
+  {
+   "id": 9,
+   "name": "A target on a clock",
+   "definition": "A hidden target moves on a schedule set by the step number, independent of the player's moves."
+  }
+ ]
+}

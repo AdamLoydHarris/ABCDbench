@@ -1,0 +1,63 @@
+<figure class="wide">
+  <svg viewBox="0 0 760 340" role="img" aria-label="Two analyses of the same rule reports. Top: an LLM judge, Claude Opus 5.5 run as 8 blind subagents, grades each report on the rubric claims, giving knows-the-rule and report latency; two local open models are queued to grade the same reports as cross-checks. Bottom: each report's text with cells and steps masked is embedded, clustered by k-means into themes, the themes are named from their nearest reports, and their shares are counted by arm and session block.">
+    <defs>
+      <marker id="pl-arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="currentColor"/></marker>
+      <marker id="pl-arr-acc" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="acc" d="M0 0 L10 5 L0 10 z"/></marker>
+    </defs>
+    <g font-size="12" fill="currentColor">
+      <rect x="14" y="118" width="162" height="104" rx="6" class="acc-soft acc-s" stroke-width="1.5"/>
+      <text x="26" y="140" font-weight="600" font-size="13">One rule report</text>
+      <g class="m" font-size="10.5">
+        <text x="26" y="160">"Rewards cycle through</text>
+        <text x="26" y="174">four fixed cells in</text>
+        <text x="26" y="188">order, then repeat."</text>
+      </g>
+      <text class="mut" x="26" y="210" font-size="11">per session end, ≤128 tokens</text>
+
+      <text class="mut m" x="208" y="22" font-size="10.5" letter-spacing=".06em">RUBRIC · WHAT IS CLAIMED</text>
+      <rect x="208" y="34" width="160" height="52" rx="6" class="surf rule-s" stroke-width="1.2"/>
+      <text x="220" y="56" font-weight="600">Judge: Claude Opus 5.5</text>
+      <text class="mut" x="220" y="74" font-size="11">8 blind subagents, JSON</text>
+      <rect x="408" y="34" width="150" height="52" rx="6" class="surf rule-s" stroke-width="1.2"/>
+      <text x="420" y="56" font-weight="600">Claims 1–5, no idea</text>
+      <text class="mut" x="420" y="74" font-size="11">plus a 6-word label</text>
+      <rect x="598" y="34" width="148" height="52" rx="6" class="surf acc-s" stroke-width="1.6"/>
+      <text class="acc" x="610" y="56" font-weight="600">Knows the rule</text>
+      <text class="mut" x="610" y="74" font-size="11">share, latency per run</text>
+      <rect x="208" y="104" width="160" height="40" rx="6" fill="none" stroke="currentColor" stroke-width="1" stroke-dasharray="4 3"/>
+      <text x="220" y="128" font-size="11">queued: Llama 70B, gpt-oss</text>
+
+      <path d="M176 140 C 190 140, 192 60, 206 60" fill="none" stroke="currentColor" stroke-width="1.4" marker-end="url(#pl-arr)"/>
+      <line x1="368" y1="60" x2="406" y2="60" stroke="currentColor" stroke-width="1.4" marker-end="url(#pl-arr)"/>
+      <line x1="558" y1="60" x2="596" y2="60" class="acc-s" stroke-width="1.8" marker-end="url(#pl-arr-acc)"/>
+      <path d="M368 124 C 400 124, 470 120, 476 88" fill="none" stroke="currentColor" stroke-width="1.2" stroke-dasharray="4 3" marker-end="url(#pl-arr)"/>
+      <text class="mut" x="220" y="162" font-size="11">→ κ against the judge, when they run</text>
+      <text class="mut" x="566" y="100" font-size="11">claims 1–4</text>
+      <text class="mut" x="566" y="113" font-size="11">all true</text>
+
+      <text class="mut m" x="208" y="190" font-size="10.5" letter-spacing=".06em">THEMES · WHAT IT SOUNDS LIKE</text>
+      <rect x="208" y="202" width="160" height="52" rx="6" class="surf rule-s" stroke-width="1.2"/>
+      <text x="220" y="224" font-weight="600">Mask cells and steps</text>
+      <text class="mut m" x="220" y="242" font-size="10">row 2, col 3 → a cell</text>
+      <rect x="408" y="202" width="150" height="52" rx="6" class="surf rule-s" stroke-width="1.2"/>
+      <text x="420" y="224" font-weight="600">Embed</text>
+      <text class="mut" x="420" y="242" font-size="11">Qwen3-Embedding-4B</text>
+      <rect x="598" y="202" width="148" height="52" rx="6" class="surf rule-s" stroke-width="1.2"/>
+      <text x="610" y="224" font-weight="600">k-means, k = 10</text>
+      <text class="mut" x="610" y="242" font-size="11">best stable silhouette</text>
+      <rect x="598" y="278" width="148" height="52" rx="6" class="surf acc-s" stroke-width="1.6"/>
+      <text class="acc" x="610" y="300" font-weight="600">Named themes</text>
+      <text class="mut" x="610" y="318" font-size="11">from the 10 nearest reports</text>
+      <rect x="408" y="278" width="150" height="52" rx="6" class="surf rule-s" stroke-width="1.2"/>
+      <text x="420" y="300" font-weight="600">Shares per run</text>
+      <text class="mut" x="420" y="318" font-size="11">by arm, hint, block</text>
+
+      <path d="M176 200 C 190 200, 192 228, 206 228" fill="none" stroke="currentColor" stroke-width="1.4" marker-end="url(#pl-arr)"/>
+      <line x1="368" y1="228" x2="406" y2="228" stroke="currentColor" stroke-width="1.4" marker-end="url(#pl-arr)"/>
+      <line x1="558" y1="228" x2="596" y2="228" stroke="currentColor" stroke-width="1.4" marker-end="url(#pl-arr)"/>
+      <line x1="672" y1="254" x2="672" y2="276" stroke="currentColor" stroke-width="1.4" marker-end="url(#pl-arr)"/>
+      <line x1="598" y1="304" x2="560" y2="304" class="acc-s" stroke-width="1.8" marker-end="url(#pl-arr-acc)"/>
+    </g>
+  </svg>
+  <figcaption><b>Two readings of the same reports.</b> Top: an LLM judge reads each report against the rubric above, which gives the share of reports stating the loop and the first session each run states it. The judge is Claude, run as 8 subagents that see only an id and the text; two local open models, queued on the GPU, will grade the same reports as cross-checks, and my hand labels will validate all three. Bottom: the same text, with this session's cells and step numbers masked, is embedded and clustered without labels. The themes are named afterwards, by reading the reports nearest each cluster's centre. The judge measures whether a report states the rule; the themes show what the reports say instead.</figcaption>
+</figure>

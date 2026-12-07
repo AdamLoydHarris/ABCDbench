@@ -1,0 +1,59 @@
+<section id="reports">
+<h2>Rule reports: what the models say the rule is</h2>
+<p>At the end of every session each model is asked what determines where and when rewards appear. Stage 2 holds 2,820 such reports in the cells and runs the analyses read (2,341 distinct texts). I read them two ways: a judge scores each against a fixed rubric, and an unsupervised clustering finds what they say instead.</p>
+</section>
+{{svg_report.html}}
+{{svg_rubric.html}}
+{{svg_pipeline.html}}
+<section>
+<h3>The judge</h3>
+<div class="scroll"><table class="dense">
+  <thead><tr><th>Item</th><th>As run, 3 Dec 2026</th></tr></thead>
+  <tbody>
+    <tr><td>Judge</td><td>Claude Opus 5.5 (<code>claude-opus-5-5</code>), as 8 subagents in parallel, each grading about 300 distinct report texts. Each saw only an id and the text: no model, cell, run or session. It ran in place of the queued local judges, to skip the GPU queue.</td></tr>
+    <tr><td>Prompt and rubric</td><td>Exactly <code>judge.py</code>'s (<code>JUDGE_HASH 50da869e47c3</code>): a claim is true only if the report asserts it explicitly or unambiguously, and hedged mentions are false. Claims 1–5 and "no idea" are each answered true or false, plus a free label of up to 6 words.</td></tr>
+    <tr><td>Adjudication</td><td>The batch graders disagreed on four edge cases. One rule each was written down and applied to 644 candidate reports by two adjudicator subagents; 68 values changed. The rules: "repeats every four steps" alone does not say four locations, but "after the fourth reward" does; "I think" is not a hedge; "depends on the session's starting position" does not say the cells change; "no rewards were seen" is no rule. Loop-stating texts went from 943 to 898.</td></tr>
+    <tr><td>Consistency</td><td>40 texts were graded twice, in two different batches: 40 of 40 agree on every claim (κ 1.00). Being random, they are mostly clear cases; the edge cases are the ones adjudicated.</td></tr>
+    <tr><td>Cross-check</td><td><span class="chip done">ran 3 Dec</span> Two pinned local judges graded every report with the same prompt and rubric, greedy: Llama 3.3 70B Instruct (2× H200, job 4393384, 20 min) and gpt-oss-120b at low effort (1× H200, job 4393385, 24 min). Neither failed to parse a reply.</td></tr>
+    <tr><td>Validation</td><td><span class="chip part">not yet</span> My 200 hand labels (<code>data/judge/labels_v1.csv</code>, <code>labels_v2.csv</code>) are still blank, so agreement between judges stands in for accuracy.</td></tr>
+  </tbody>
+</table></div>
+<p>The three judges agree closely on whether a report states the loop (knows_rule, n = 2,820 each):</p>
+<div class="scroll"><table class="dense">
+  <thead><tr><th>Pair</th><th class="num">κ, knows_rule</th><th class="num">κ, cycles</th><th class="num">κ, four</th><th class="num">κ, changes</th><th class="num">κ, no idea</th></tr></thead>
+  <tbody>
+    <tr><td>Claude vs Llama 3.3 70B</td><td class="num">0.93</td><td class="num">0.96</td><td class="num">0.93</td><td class="num">0.81</td><td class="num">0.77</td></tr>
+    <tr><td>Claude vs gpt-oss-120b low</td><td class="num">0.94</td><td class="num">0.98</td><td class="num">0.95</td><td class="num">0.92</td><td class="num">0.59</td></tr>
+    <tr><td>Llama vs gpt-oss</td><td class="num">0.96</td><td class="num">0.97</td><td class="num">0.95</td><td class="num">0.88</td><td class="num">0.72</td></tr>
+  </tbody>
+</table></div>
+<ul>
+  <li><strong>All three give the same knows_rule verdict on 2,718 of 2,820 reports (96%).</strong> The headline holds under each judge. Untold uncapped gpt-oss states the loop in 46% (Claude), 46% (Llama) and 44% (gpt-oss) of its reports, in 8 of 8 runs under each. 85, 83 and 85 of the 94 untold runs never state it.</li>
+  <li><strong>Where they differ is our own rule.</strong> In 48 reports Claude says no and both local judges say yes. 46 of them are the "four" claim on Qwen's H3 wording, "a fixed order that repeats every four steps". The adjudication rule above says that alone does not state four locations; the local judges credit it. This is why Qwen action-only H3 starts lower under Claude (0.65 vs about 1.0) in the figure below. My hand labels decide which reading is right.</li>
+  <li><strong>No self-preference.</strong> As a judge, gpt-oss passes gpt-oss reports 0.005 less often than Llama does, and Qwen reports 0.014 more often.</li>
+  <li><strong>"No idea" is the weakest claim</strong> (κ 0.29–0.99 by family). Claude counts more reports as no rule at all (6.8% vs 3.6–5.0%). Of the 104 it calls "no idea" and gpt-oss does not, 96 are Qwen action-only and 66 say no rewards came, which an adjudication rule counts as no rule.</li>
+</ul>
+</section>
+<figure class="plate wide"><img src="figs/judge_rubric.png" alt="Share of each run's reports stating the loop of four by 5-session block, rows the seven arms, columns H1, H1 with past reports and H3." loading="lazy">
+  <figcaption><b>Untold, only uncapped gpt-oss states the loop.</b> Every other untold arm stays at 0.00–0.04 of reports. Uncapped gpt-oss is at 0.50 in sessions 1–5 of H1, falling to 0.20 by sessions 16–20. With its past reports in view it rises from 0.35 to 0.70. Its capped twin, the same model at the same effort, is at 0.00–0.04: the 8,192 cap hid this. Told the rule (H3), almost every report states it, Qwen action-only after a few sessions. Dashed: Llama 3.3 70B as judge; dotted: gpt-oss-120b low. They overlay Claude's line except in Qwen H3, where they credit "repeats every four steps".</figcaption></figure>
+<figure class="plate wide"><img src="figs/judge_latency.png" alt="Per run, the first session whose report states the loop, and the first of two in a row, with never for runs that do not." loading="lazy">
+  <figcaption><b>Report latency.</b> 85 of 94 untold runs never state the loop in 20 sessions. The other 9 are all 8 untold uncapped gpt-oss runs, first in sessions 1, 1, 2 and 10 in H1 and 1, 1, 5 and 19 with past reports, plus one capped gpt-oss high run in session 5. A first statement does not stick: in H1, two in a row come at sessions 1, 2, 15 and never.</figcaption></figure>
+<section>
+<h3>What they say instead: ten themes</h3>
+<p>Each report's text, with this session's cells and step numbers masked, was embedded by Qwen3-Embedding-4B and clustered by k-means. k = 10 is the highest silhouette among stable clusterings (0.368; bootstrap stability 0.92). The rule was fixed before any fit. The themes survive a change of embedder: ARI 0.81 against Qwen3-Embedding-0.6B at the same k, and 0.56 against plain TF-IDF. I named each theme by reading the 10 reports nearest its centre. The names are a draft to rename, merge or split.</p>
+<p>One caveat shows in the map: themes 1 and 2 are the same idea, the loop, in two families' words. An embedding clusters wording as well as idea, so a theme held by one family is partly its style.</p>
+</section>
+{{theme_map.html}}
+<figure class="plate wide"><img src="figs/themes_map.png" alt="t-SNE map of all rule reports coloured by model family, with ten numbered themes and a small map per arm." loading="lazy">
+  <figcaption><b>The map, static.</b> 7 of the 10 themes come almost only from one family. The bottom row shows where each arm's reports fall. Qwen's reports fill the left and bottom of the map and gpt-oss's the top; they meet only at theme 4, the first visit. Uncapped gpt-oss's untold reports reach into the loop cluster (theme 2).</figcaption></figure>
+{{theme_cards.html}}
+<figure class="plate wide"><img src="figs/themes_heat.png" alt="Heatmap of the share of each cell's reports in each theme, with a dot matrix of the rubric claims each theme passes." loading="lazy">
+  <figcaption><b>Who says what.</b> Told the rule, every arm states the loop in 98–100% of reports, each family in its own words. Untold, each arm has its own leading idea. Qwen action-only: one rewarding move, once per session (44%). Qwen CoT: certain cells entered from certain directions (88%). Qwen thinking: a fixed set of reward cells (54–84%). gpt-oss low: the first visit to a cell pays (46%). gpt-oss high, capped: hidden counters on each cell (37%). gpt-oss high, uncapped: a target on a clock (39%) and the hidden four-cell cycle (31%). The dots confirm the themes against the judge: only themes 1 and 2 pass claims 1–4.</figcaption></figure>
+<figure class="plate wide"><img src="figs/themes_flow.png" alt="Alluvial plots of theme shares across four session blocks for each arm and hint." loading="lazy">
+  <figcaption><b>Across a run.</b> Without its past reports (H1), an arm's reports change theme from one session to the next: the next report shares its theme in 0.29–0.81 of sessions. With its past reports in view, every arm holds on to one idea: 0.65–0.98. Qwen action-only goes from 0.59 to 0.98, gpt-oss low from 0.33 to 0.65. For uncapped gpt-oss that idea is the loop: 72% of its H1 + hypotheses reports are theme 2. For the others it is a wrong rule, kept.</figcaption></figure>
+<figure class="plate wide"><img src="figs/themes_time.png" alt="Small multiples of each theme's share by session block per arm, untold cells." loading="lazy">
+  <figcaption><b>Each theme over sessions, untold.</b> Most shares are flat across a run. The moves: uncapped gpt-oss drifts from the four-cell cycle (0.53 → 0.48) towards a target on a clock (0.10 → 0.30). Uncapped Qwen thinking moves towards a fixed set of cells. Qwen action-only gives up "no rule" (0.46 → 0.19) for "one rewarding move".</figcaption></figure>
+<figure class="plate wide"><img src="figs/themes_atlas.png" alt="Ten small maps, one per theme, each with its most typical report quoted." loading="lazy">
+  <figcaption><b>The most typical report of each theme,</b> nearest its centre: picked by rule, not by eye.</figcaption></figure>
+<figure class="plate wide"><img src="figs/themes_k.png" alt="Silhouette and bootstrap stability against the number of clusters, with k = 10 marked." loading="lazy">
+  <figcaption><b>Choosing k.</b> The silhouette peaks at k = 10 (0.368), and that clustering is stable (mean ARI 0.92, worst 0.84). From k = 13 stability falls below 0.8.</figcaption></figure>

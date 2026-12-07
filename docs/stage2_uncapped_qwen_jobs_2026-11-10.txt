@@ -1,0 +1,10 @@
+# Stage 2 uncapped Qwen3-8B thinking, submitted 2026-11-10 11:54 UTC (Adam, widget: YaRN x2, window 65,536;
+# 3 cells x runs 0-3, paired with the capped runs 0-3 in data/stage2_cap16k). Config ed45ce625ad3 + '-uncapped-yarn2',
+# prompt a287dd7a458d, task set e3b66b1c7f5d.
+# Common args: --modes thinking --fmt rowcol --uncapped --yarn --yarn_factor 2 --max_model_len 65536 --max_active 6
+#              --out data/stage2_uncapped   (6 x 65,536 = 393,216 <= KV 400,768: no vLLM preemption at worst case)
+# 8-GPU cap: Adam's 4 A100 jobs + gpt-oss lanes 0-2 + lane 3 = 8; lane 4 waits for any of the A100 jobs to end.
+# Submitted with launch.command (scratchpad submit_qwen_uncapped.py); lane 4's dependency replaced by the any-of form.
+4032174 abcd_lane3: qwen3-8b thinking H1, H3 runs 0-2 (6 runs), 1x H100, starts now (pending a free H100)
+4032175 abcd_lane4: qwen3-8b thinking H1+hyp runs 0-3, H1 run 3, H3 run 3 (6 runs; --cells H1+hyp,H1:3-3,H3:3-3),
+                    1x H100, after any of 3967917, 3967919, 3967921, 3967922 (afterany, '?')

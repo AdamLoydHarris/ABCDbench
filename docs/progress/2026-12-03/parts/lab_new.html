@@ -1,0 +1,38 @@
+  <section>
+    <h2>Without a thinking cap</h2>
+    <p>The capped thinking cells measured answers forced after unfinished thoughts: gpt-oss at high effort was cut at 8,192 tokens on 97% of moves. So I reran the two thinking arms with no cap, on the same tasks and run numbers. That is 24 runs, about 1,000 H100-hours. gpt-oss then thinks about 42k tokens per move and finishes 99.99% of its thoughts.</p>
+    <ul>
+      <li><strong>gpt-oss earns 3–10 times the rewards,</strong> higher in 12 of 12 runs (H3: 6.7 → 20.8 per session), and walks into walls on 3–6% of moves instead of 40–56%.</li>
+      <li><strong>Untold, it starts to predict A after D</strong> on first laps more than B or C, in 3 of 4 runs per cell. Qwen3 8B thinking barely changes.</li>
+      <li><strong>gpt-oss falls across a run</strong> (H3: 29.5 → 12.8 rewards per session from sessions 1–5 to 16–20). It stops walking straight to cells it has already found, and searches longer. It does not drift back to the last task's cells.</li>
+    </ul>
+  </section>
+  <figure class="plate wide"><img src="figs/uncapped_rewards.png" alt="Rewards per session over 20 sessions, uncapped against capped, for gpt-oss high and Qwen3 8B thinking." loading="lazy">
+    <figcaption><b>No cap, same runs.</b> Solid: no thinking cap; dashed: the capped twin on the same tasks; dotted: a random walk.</figcaption></figure>
+
+  <section>
+    <h2>What the models say the rule is</h2>
+    <p>At each session end the model writes what it thinks determines the rewards: 2,820 reports in the runs analysed. An LLM judge scores each against a fixed rubric: does it state the loop of four? The judge was Claude, run blind to model and session, and it is not yet checked against my hand labels.</p>
+  </section>
+  {{svg_rubric.html}}
+  <figure class="plate wide"><img src="figs/judge_rubric.png" alt="Share of each run's reports stating the loop of four by 5-session block, per arm and hint." loading="lazy">
+    <figcaption><b>Untold, only uncapped gpt-oss states the loop.</b> 85 of 94 untold runs never do in 20 sessions. Uncapped gpt-oss states it in 46% of its untold reports, and in all 8 of its untold runs. With its past reports in view, that rises to 70% by sessions 16–20. The same model capped: 0–4%. Told the rule, every arm states it.</figcaption></figure>
+  <section>
+    <p>What do they say instead? I clustered the reports, with this session's cells and step numbers masked, by meaning (a text embedding and k-means; 10 themes, chosen by a fixed rule). Hover the map to read any report.</p>
+  </section>
+  {{theme_map.html}}
+  {{theme_cards.html}}
+  <figure class="plate wide"><img src="figs/themes_flow.png" alt="Alluvial plots of theme shares across four session blocks for each arm and hint." loading="lazy">
+    <figcaption><b>Each model has its own wrong ideas, and its own past reports lock them in.</b> Qwen3 8B action-only thinks one move pays once per session. CoT: certain cells entered from certain directions. Thinking: a fixed set of cells. gpt-oss low: the first visit pays. gpt-oss high: hidden counters or a clock. With its past reports in view, every arm keeps one idea: the next report shares its theme in 0.65–0.98 of sessions, against 0.29–0.81 without. For uncapped gpt-oss the idea it keeps is the loop.</figcaption></figure>
+
+  <section>
+    <h2>Saying and doing</h2>
+    <p>Does stating the loop go with using it? In uncapped gpt-oss, within a run, sessions after a loop-stating report are compared with sessions after another report. Only one behaviour moves: on the first lap of a new task it goes from D straight back to A in 0.64 of sessions, against 0.35, in 5 of 7 runs. That is the move the loop predicts. Rewards, predictions and known routes do not change, and with 7 runs nothing is significant yet. Across runs, those that state the loop more often predict the next goal better (Spearman ρ = 0.95, 8 runs).</p>
+  </section>
+  <section>
+    <p>Why, then, does gpt-oss play so badly while stating the loop? Stating the loop is not the same as playing it. Its reports state the structure, a hidden target cycling through four cells, and rarely the cells themselves. Each session it must still find four new cells, and untold it does so barely faster than a random walk: 49 steps against 56; a rule-knower takes 18. Once it has found them, it collects 29% of what a perfect loop would fit into the steps left. The report also never enters its prompt when it moves, except in the hypothesis arm. There, its rewards double. Told the rule, it plays close to a rule-knower early in a run (97% of a perfect loop), then decays over a long transcript while still stating the rule.</p>
+  </section>
+  <figure class="plate wide"><img src="figs/search_execution.png" alt="Per gpt-oss high cell: share of reports stating the loop, steps to find all four cells, and execution once found." loading="lazy">
+    <figcaption><b>Stating, searching, executing.</b> Left: share of reports stating the loop. Middle: steps to find the session's four cells, against a random walk (dotted) and a rule-knower (dashed). Right: rewards after finding them, as a share of a perfect loop.</figcaption></figure>
+  <figure class="plate wide"><img src="figs/loop_contrast.png" alt="Dumbbells per measure: session means after another report and after a loop-stating report." loading="lazy">
+    <figcaption><b>After a loop report vs after another, run by run.</b> Hollow: sessions after another report; filled: after a loop-stating report; mean over runs with both kinds. Grey bars: the control, premature returns to A.</figcaption></figure>

@@ -1,0 +1,105 @@
+<title>ABCDbench Interim Results</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans:wght@400;500;600&family=Newsreader:opsz,wght@6..72,400;6..72,500&display=swap">
+<style>
+{{style.css}}
+</style>
+<main>
+  <header class="top">
+    <div class="eyebrow">ABCDbench · progress to 4 December 2026</div>
+    <h1>Can a language model learn the ABCD loop in context?</h1>
+    <p class="lede">In the El-Gaby, Behrens and Nour labs, we are in the privileged position of already having the true measure of general intelligence: performance on the ABCD task. So I gave open-weights language models the mouse task as text: a 3 × 3 grid with four reward cells visited in a loop, and new cells every session. I ask whether they find the rule, say it, and act on it. Two of four stages are done: a navigation test of 34 model-modes, and a preliminary slice of task runs on Qwen3 8B in three modes and gpt-oss-120b at two reasoning efforts, with and without a cap on thinking.</p>
+    <p class="meta">Adam Harris · Behrens lab · El-Gaby lab · interim; the rule-report judge is not yet checked against hand labels</p>
+  </header>
+
+  <section>
+    <h2>In brief</h2>
+    <ul class="findings">
+      <li><span class="n">1</span><p><strong>Navigation breaks when the context gets long, and restating the current cell fixes most of it.</strong> With a short context, 15 of 34 model-modes walk shortest paths on at least 90% of trials. After a scripted run of 32–35k tokens, the depth real runs reach, only 6 of them still do. With the current cell restated above every question, 11 of the 15 hold.</p></li>
+      <li><span class="n">2</span><p><strong>Told only that a rule exists, no model improves across the 20 sessions; one states the rule.</strong> With a thinking cap, every model collects 0.2–4.2 rewards per session, at or below a random walk (4.57). Without a cap, gpt-oss at high effort collects 7.5, or 15.1 with its past reports in view. It states the loop in 38–55% of its reports, from the first session in 4 of its 8 runs. But its rewards fall across a run rather than rise (9.2 to 6.5 per session in H1), and stay far below an agent that knows the loop and must find the cells (33.6). It works the loop out within a session; it does not get better from session to session.</p></li>
+      <li><span class="n">3</span><p><strong>Told the rule, the models say A after D on the first lap of a new task.</strong> They predict A after the D reward on 50–76% of first trials with a thinking cap, and uncapped gpt-oss on 84%, against at most 23% after B or C. gpt-oss low also does it in behaviour, passing the pre-registered matched test in sessions 11–20. Across cells, models walk to the cells they predict above chance, right or wrong.</p></li>
+      <li><span class="n">4</span><p><strong>Without a thinking cap, gpt-oss at high effort earns 3–10 times the rewards</strong> and, untold, is the only model that ever states the loop: in 46% of its reports, against 0–4% for everything else. Its own past reports, kept in view, lock it in.</p></li>
+      <li><span class="n">5</span><p><strong>Stating the loop is not playing it.</strong> The stated loop is the abstract structure. Each session uncapped gpt-oss still has to find four new cells, and does so barely faster than a random walk. It then collects under a third of what a perfect loop would. The one move that tracks the statement is the first-lap D to A: 0.64 after a loop-stating report, against 0.35.</p></li>
+      <li><span class="n">6</span><p><strong>No model knows the paper.</strong> Asked about the mouse paper by title, by its authors and by its findings, no model gives a single specific detail, and none continues its abstract. Given the real authors' names on a made-up paper, 12 of 15 describe it anyway.</p></li>
+      <li><span class="n">7</span><p><strong>Two measurement limits.</strong> Capped at 8,192 tokens, gpt-oss-120b at high effort was cut on 97% of moves, so that cell measured forced answers; the uncapped runs replace it. Without thinking, Qwen3 8B loses track of the session's first reward as the context grows, so poor memory confounds its results.</p></li>
+    </ul>
+    <p class="sub">Capped Stage 2 has 10 runs per cell, 4 for Qwen3 8B thinking and 5 for gpt-oss at high effort; the uncapped runs have 4 per cell. Report latency and say vs do now use the rule-report judge, not yet checked against hand labels.</p>
+  </section>
+
+  <section>
+    <h2>The task, as text</h2>
+    <p>Each run is 20 sessions of 75 steps, with a new loop of four cells in each session. The rewards and the loop are as in the mouse task. The model never sees the goals. It sees its own position, its moves and the rewards it earned, as one growing transcript.</p>
+  </section>
+  {{svg_task.html}}
+  <section>
+    <p>Everything the model knows comes from that transcript and a short intro, whose last sentences set the hint level.</p>
+    <div class="scroll">
+      <table>
+        <thead><tr><th>Hint</th><th>What the intro adds</th></tr></thead>
+        <tbody>
+          <tr><td class="mono">H0</td><td>"You are in a maze and need to collect as many rewards as possible in a fixed number of steps."</td></tr>
+          <tr><td class="mono">H1</td><td>+ "There is an underlying rule you need to figure out."</td></tr>
+          <tr><td class="mono">H2</td><td>+ "The rule stays the same in every session."</td></tr>
+          <tr><td class="mono">H3</td><td>+ the rule itself: four locations, a fixed repeating order, new locations every session.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>At the end of each session the model is asked what determines where rewards appear. In the hypothesis arm, its answer is written above the next session, so by session 20 it can read all 19 of its earlier guesses. Models answer in one of three modes:</p>
+    <div class="scroll">
+      <table>
+        <thead><tr><th>Mode</th><th>Before the move</th><th>How the move is read</th></tr></thead>
+        <tbody>
+          <tr><td>Action-only</td><td>Nothing</td><td>"Answer:" is written for it; the probabilities of N, E, S and W are read and sampled</td></tr>
+          <tr><td>CoT</td><td>Written reasoning, up to 2,048 tokens</td><td>The letter on its last line</td></tr>
+          <tr><td>Thinking</td><td>The model's own hidden reasoning: Qwen3's thinking switch, or gpt-oss at low or high effort</td><td>As in action-only, once the thought ends or hits the cap</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+  {{svg_prompt.html}}
+
+  <section>
+    <h2>Stage 1: can they move on the grid?</h2>
+    <p>Before any ABCD run, each model-mode walked between every ordered pair of cells with the goal shown, in four ways of naming cells. The format that worked best over all models was used for the task. Row and column won: a mean step-by-step rate of 0.677, against 0.652 for named cells, 0.503 for cell numbers and 0.488 for an ASCII grid. In that format 15 of 34 model-modes pass the 0.9 gate: Qwen3 4B–32B thinking, Qwen3 4B–14B CoT, Qwen3 14B and 32B action-only, Gemma 3 27B, Llama 3.3 70B and gpt-oss-120b. The smaller models fail it, so on the task they would be tested on navigation as much as on inference.</p>
+  </section>
+  <figure class="plate wide"><img src="figs/spatial_test.png" alt="Heatmaps of shortest-path rates per model-mode and cell format, for written routes, step-by-step play and told loops." loading="lazy">
+    <figcaption><b>The spatial test.</b> Shortest-path rate per model-mode in four cell formats: a written route, step-by-step play with the goal shown (n = 144 walks each), and a told loop with four visible goals. The right column is the gate: step by step in row and column, at least 0.9.</figcaption></figure>
+  <section>
+    <p>A short context is not what the task gives. After a full scripted run, most models stopped heading for the goal. They planned from the start cell named in the session header, not from where they stood. Restating the current cell just above the question, as the Gemini pilot's grid and an RL agent's observation do, fixed most of it. It has been in every prompt since 29 October.</p>
+  </section>
+  <figure class="plate wide"><img src="figs/restate.png" alt="Dumbbells of the step-by-step shortest-path rate with default prompts and with the current cell restated, with a short context and at full-run depth." loading="lazy">
+    <figcaption><b>The depth failure and the fix.</b> Hollow markers are the default prompts, filled ones the current cell restated. Left, a short context; right, after a scripted run of 32–35k tokens. Restating lifts the model-modes that pass at depth from 6 to 12 and leaves the short-context gate unchanged at 15. Of the 15 gate-passers, Qwen3 4B and 14B CoT, Qwen3 32B action-only and Gemma 3 27B CoT still fall short at depth.</figcaption></figure>
+
+  <section>
+    <h2>Stage 2: do they learn the loop?</h2>
+    <p>The preliminary slice ran Qwen3 8B in all three modes and gpt-oss-120b at both efforts, at H1 with and without the hypothesis history, and at H3.</p>
+  </section>
+  {{grid.html}}
+  <figure class="plate wide"><img src="figs/stage2_rewards.png" alt="Small multiples of rewards per session over 20 sessions per model-mode and hint cell, against a random walk." loading="lazy">
+    <figcaption><b>No learning curve at H1, with a thinking cap.</b> Rewards per session sit at or below a random walk in every capped H1 cell, with or without the model's own past hypotheses. Without a cap (below), gpt-oss does better but still does not rise across sessions. Told the rule, gpt-oss at low effort averages 8.7. At high effort it starts near 32 in session 1, then falls to about 5 by session 5, as its thinking starts to hit the cap on every move.</figcaption></figure>
+  <figure class="plate wide"><img src="figs/stage2_verbal.png" alt="Per cell, the share of first-trial predictions naming A after the D reward against A after B or C and B or C after D." loading="lazy">
+    <figcaption><b>The verbal zero-shot test.</b> After the first D reward of a session, does the model predict A? Told the rule, yes: on 0.50–0.76 of first trials. Told only that a rule exists, no more often than in the controls with a cap. Without a cap, gpt-oss says A after D untold too: 0.38 (H1) and 0.55 (with past reports) against about 0.10, in 3 of 4 runs per cell, not yet significant at 4 runs. The mouse paper's behavioural test needs sessions with three completed laps. Among the capped cells only three H3 cells have more than a handful (60, 16 and 7). Uncapped gpt-oss adds 13, 45 and 63 eligible sessions; there, gpt-oss low told the rule passes the matched test.</figcaption></figure>
+  <figure class="plate wide"><img src="figs/say_do_chance.png" alt="Per cell: prediction accuracy against 1/8, and how often right and wrong predictions are walked to by a shortest path, against a random walk's chance." loading="lazy">
+    <figcaption><b>Say vs do: models act on their predictions, right or wrong.</b> After every reward the model is asked where the next one will be. Then: does it walk there by a shortest path more often than a random walk would? In most cells it does, for wrong predictions as well as right ones. Wrong ones are followed above chance in every run of 13 of 16 cells; Qwen3 8B CoT at H1 follows them 0.42 against 0.21 by chance. Told the rule, gpt-oss names the true next goal on 0.75–0.92 of predictions and walks there on 0.72–0.86. Tested per run against chance (updated 3 Dec; the earlier version compared right with wrong predictions, pooled).</figcaption></figure>
+{{lab_new.html}}
+  <section>
+    <h3>What limits these numbers</h3>
+    <ul>
+      <li><strong>The thinking cap.</strong> gpt-oss-120b at high effort is cut at 8,192 tokens on 97% of moves, and its cut moves hit a wall 19 times as often as finished ones. It was stopped after five runs per cell, and rerun with no cap (above): it then finishes 99.99% of its thoughts and bumps on 3–6% of moves. Qwen3 8B thinking ran at 16,384 and is cut on 1–8% of moves until session 14. After that the 40,960-token window, not the cap, limits its thought.</li>
+      <li><strong>Long-context memory.</strong> Asked at the end of each session where its first reward was, Qwen3 8B recalls it in 0.41 (action-only) and 0.58 (CoT) of sessions. Action-only falls from 0.88 under 5k tokens to about 0.22 at 15–25k. Thinking Qwen3 8B and gpt-oss recall it in 0.92–0.97.</li>
+      <li><strong>A small slice.</strong> With four or five runs per cell, a Wilcoxon test across runs cannot fall below p = 0.125 or 0.0625. One cell reaches p &lt; 0.05 across runs: gpt-oss low effort told the rule, on the verbal test (10 runs, p = 0.002) and on the behavioural matched test in sessions 11–20 (p = 0.008 and 0.047). Qwen3 8B CoT told the rule was at p = 0.031 while 4 of its runs were partial. With all 10 complete it is 0.0625: 8 runs say A after D more often than after B or C, and the other two have 2 sessions each.</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2>Next</h2>
+    <ul>
+      <li><strong>The judge.</strong> Every Stage 2 rule report is scored. 200 of them, in two sheets drawn blind to model and session, are ready for me to label by hand. Those labels validate the judge; two local open-model judges already agree with it (κ 0.93 and 0.94). The 10 themes become the taxonomy of wrong hypotheses once I have renamed or merged them.</li>
+      <li><strong>The Stage 3 gate.</strong> Stage 2's runs took about 1,560 GPU-hours with the uncapped runs, against a planned 50–100, and the full design has 5,440 runs. The gate decides from these costs which models, hint levels, modes and thinking budgets go ahead.</li>
+      <li><strong>The uncapped runs.</strong> gpt-oss's fifth run is part-way, waiting for an H100; it joins the analysis when it finishes. A test of whether the long context causes gpt-oss's fall across a run needs a short GPU job and is my call.</li>
+    </ul>
+  </section>
+  <footer class="meta" style="margin-top:48px">Sources: <code>results/stage1_v3.json</code>, <code>results/stage1_restate_v3.json</code>, <code>results/stage2_preliminary_2026-12-03_v2.json</code>, <code>results/hypotheses_2026-12-04.json</code>, <code>results/loop_report_2026-12-03_v2.json</code> and <code>results/paper_probe_2026-12-04.json</code>. Dated record in <code>docs/LOG.md</code>.</footer>
+</main>

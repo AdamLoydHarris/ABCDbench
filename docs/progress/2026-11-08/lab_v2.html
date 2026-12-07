@@ -1,0 +1,348 @@
+<title>ABCDbench Interim Results</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans:wght@400;500;600&family=Newsreader:opsz,wght@6..72,400;6..72,500&display=swap">
+<style>
+  /* Layout: one reading column of ~68ch with figures allowed wider; schematics are inline SVG drawn
+     in currentColor plus token classes; figures sit on a fixed light plate so the matplotlib PNGs
+     read in both themes. */
+  :root {
+    --bg: #fbfbf9; --surface: #f1f1ed; --ink: #151515; --ink-2: #4f4e4a; --muted: #85847e;
+    --rule: #dedcd4; --accent: #2a78d6; --accent-soft: #e3eefb; --good: #1d8a3a; --warn: #b26a00;
+    --stop: #c2412f; --plate: #fcfcfb;
+    --display: "Newsreader", "Iowan Old Style", Georgia, serif;
+    --body: "IBM Plex Sans", "Helvetica Neue", Arial, sans-serif;
+    --mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+    --measure: 68ch; --wide: 1040px;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #131416; --surface: #1c1d20; --ink: #ecebe6; --ink-2: #b9b7b0; --muted: #8b8a84;
+      --rule: #2e2f33; --accent: #6aa8ee; --accent-soft: #1b2a3d; --good: #5cc278; --warn: #e3a24a;
+      --stop: #ef7d6b; --plate: #fcfcfb; color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #131416; --surface: #1c1d20; --ink: #ecebe6; --ink-2: #b9b7b0; --muted: #8b8a84;
+    --rule: #2e2f33; --accent: #6aa8ee; --accent-soft: #1b2a3d; --good: #5cc278; --warn: #e3a24a;
+    --stop: #ef7d6b; --plate: #fcfcfb; color-scheme: dark;
+  }
+  body {
+    background: var(--bg); color: var(--ink); font: 16px/1.6 var(--body);
+    padding-left: max(16px, env(safe-area-inset-left, 0px));
+    padding-right: max(16px, env(safe-area-inset-right, 0px));
+    padding-block: 40px 80px;
+  }
+  main { max-width: var(--wide); margin: 0 auto; display: grid; }
+  main > * { max-width: var(--measure); width: 100%; margin-inline: auto; min-width: 0; }
+  main > .wide { max-width: var(--wide); }
+  header.top { padding-bottom: 28px; border-bottom: 1px solid var(--rule); margin-bottom: 8px; }
+  .eyebrow { font: 600 12px/1.4 var(--mono); letter-spacing: .08em; text-transform: uppercase;
+             color: var(--muted); }
+  h1 { font: 500 clamp(32px, 5vw, 46px)/1.1 var(--display); letter-spacing: -.01em;
+       margin: 10px 0 14px; text-wrap: balance; }
+  h2 { font: 500 28px/1.2 var(--display); margin: 52px 0 10px; text-wrap: balance; }
+  h3 { font: 600 17px/1.35 var(--body); margin: 30px 0 6px; text-wrap: balance; }
+  p { margin: 0 0 14px; }
+  .lede { font-size: 18.5px; line-height: 1.55; color: var(--ink-2); }
+  .meta { font: 13px/1.6 var(--mono); color: var(--muted); }
+  a { color: var(--accent); }
+  a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  code, .mono { font-family: var(--mono); font-size: 0.88em; }
+  ul { margin: 0 0 14px; padding-left: 1.2em; }
+  li { margin-bottom: 6px; }
+  strong { font-weight: 600; }
+  .findings { list-style: none; padding: 0; margin: 18px 0 8px; display: grid; gap: 12px; }
+  .findings li { display: grid; grid-template-columns: 2.4rem 1fr; gap: 12px; margin: 0;
+                 padding: 14px 16px; background: var(--surface); border-radius: 6px; }
+  .findings .n { font: 500 26px/1 var(--display); color: var(--accent); }
+  .findings p { margin: 0; }
+  figure { margin: 22px auto 28px; }
+  figure.plate img { display: block; width: 100%; height: auto; background: var(--plate);
+                     border-radius: 6px; border: 1px solid var(--rule); }
+  figure svg { display: block; width: 100%; height: auto; color: var(--ink); }
+  figcaption { font-size: 14px; line-height: 1.55; color: var(--ink-2); margin-top: 10px;
+               max-width: var(--measure); }
+  figcaption b { color: var(--ink); font-weight: 600; }
+  .scroll { overflow-x: auto; }
+  table { border-collapse: collapse; width: 100%; font-size: 14.5px;
+          font-variant-numeric: tabular-nums; }
+  th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--rule);
+           vertical-align: top; }
+  th { font: 600 12px/1.4 var(--mono); letter-spacing: .04em; text-transform: uppercase;
+       color: var(--muted); }
+  td.num, th.num { text-align: right; }
+  .chip { display: inline-flex; align-items: center; gap: 6px; font: 12.5px/1.3 var(--mono);
+          padding: 3px 8px; border-radius: 999px; border: 1px solid currentColor;
+          white-space: nowrap; }
+  .chip::before { content: ""; width: 7px; height: 7px; border-radius: 50%;
+                  background: currentColor; }
+  .chip.done { color: var(--good); } .chip.part { color: var(--warn); }
+  .chip.stop { color: var(--stop); }
+  .chip.part::before { background: transparent; border: 1.5px solid currentColor;
+                       width: 5px; height: 5px; }
+  .sub { color: var(--ink-2); font-size: 14.5px; }
+  svg { font-family: var(--body); }
+  svg .m { font-family: var(--mono); }
+  svg .acc { fill: var(--accent); } svg .acc-s { stroke: var(--accent); }
+  svg .acc-soft { fill: var(--accent-soft); }
+  svg .mut { fill: var(--muted); } svg .mut-s { stroke: var(--muted); }
+  svg .surf { fill: var(--surface); } svg .rule-s { stroke: var(--rule); }
+  svg .bgf { fill: var(--bg); }
+  svg .good { fill: var(--good); } svg .good-s { stroke: var(--good); }
+  svg .stop { fill: var(--stop); } svg .stop-s { stroke: var(--stop); }
+  @media (max-width: 560px) {
+    body { font-size: 15.5px; }
+    h2 { font-size: 24px; }
+    .findings li { grid-template-columns: 1fr; gap: 4px; }
+  }
+
+</style>
+<main>
+  <header class="top">
+    <div class="eyebrow">ABCDbench · progress to 8 November 2026</div>
+    <h1>Can a language model learn the ABCD loop in context?</h1>
+    <p class="lede">We gave open-weights language models the mouse ABCD task as text: a 3 × 3 grid with four reward cells visited in a loop, and new cells every session. We ask whether they find the rule, say it, and act on it. Two of four stages are done: a navigation test of 34 model-modes, and a preliminary slice of task runs on Qwen3 8B in three modes and gpt-oss-120b at two reasoning efforts.</p>
+    <p class="meta">Adam Harris · Behrens lab · interim, before the rule-report judge exists</p>
+  </header>
+
+  <section>
+    <h2>In brief</h2>
+    <ul class="findings">
+      <li><span class="n">1</span><p><strong>Navigation breaks when the context gets long, and restating the current cell fixes most of it.</strong> With a short context, 15 of 34 model-modes walk shortest paths on at least 90% of trials. After a scripted run of 32–35k tokens, the depth real runs reach, only 6 of them still do. With the current cell restated above every question, 11 of the 15 hold.</p></li>
+      <li><span class="n">2</span><p><strong>Told only that a rule exists, no model learns it in 20 sessions.</strong> Every Qwen3 8B mode and gpt-oss-120b at both efforts collects 0.2–4.2 rewards per 75-step session. A random walk on the same tasks collects 4.57, and an agent that knows the loop but must find the cells collects 33.6.</p></li>
+      <li><span class="n">3</span><p><strong>Told the rule, the models say A after D on the first lap of a new task.</strong> They predict A after the D reward on 50–76% of first trials, against at most 23% after B or C. Only gpt-oss also walks to its right predictions clearly more often than to its wrong ones: 0.71–0.81 against 0.36–0.43.</p></li>
+      <li><span class="n">4</span><p><strong>Two measurement limits.</strong> gpt-oss-120b at high effort hits its 8,192-token thinking cap on 97% of moves, so that cell measures forced answers. Without thinking, Qwen3 8B loses track of the session's first reward as the context grows, so poor memory confounds its results.</p></li>
+    </ul>
+    <p class="sub">Stage 2 has 10 runs per cell, 4 for Qwen3 8B thinking and 5 for gpt-oss at high effort. The headline measures, report latency and say-vs-do aligned to the first correct report, wait for the rule-report judge.</p>
+  </section>
+
+  <section>
+    <h2>The task, as text</h2>
+    <p>Each run is 20 sessions of 75 steps, with a new loop of four cells in each session. The rewards and the loop are as in the mouse task. The model never sees the goals. It sees its own position, its moves and the rewards it earned, as one growing transcript.</p>
+  </section>
+  <figure class="wide">
+  <svg viewBox="0 0 760 300" role="img" aria-label="The task: four reward cells A to D on a 3 by 3 grid visited in a loop; a run is 20 sessions of 75 steps with new reward cells each session, with a prediction probe after each reward and a rule report and recall at each session end.">
+    <defs>
+      <marker id="t-arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="currentColor"/></marker>
+      <marker id="t-arr-acc" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="acc" d="M0 0 L10 5 L0 10 z"/></marker>
+    </defs>
+    <g font-size="12" fill="currentColor">
+      <text x="70" y="30" font-weight="600" font-size="13">One task: four reward cells in a loop</text>
+      <g class="mut m" font-size="11" text-anchor="middle">
+        <text x="101" y="54">col 1</text><text x="163" y="54">col 2</text><text x="225" y="54">col 3</text>
+        <text x="44" y="95">row 1</text><text x="44" y="157">row 2</text><text x="44" y="219">row 3</text>
+      </g>
+      <g class="surf rule-s" stroke-width="1.5">
+        <rect x="70" y="60" width="62" height="62"/><rect x="132" y="60" width="62" height="62"/><rect x="194" y="60" width="62" height="62"/>
+        <rect x="70" y="122" width="62" height="62"/><rect x="132" y="122" width="62" height="62"/><rect x="194" y="122" width="62" height="62"/>
+        <rect x="70" y="184" width="62" height="62"/><rect x="132" y="184" width="62" height="62"/><rect x="194" y="184" width="62" height="62"/>
+      </g>
+      <rect x="70" y="60" width="186" height="186" fill="none" stroke="currentColor" stroke-width="2"/>
+      <g stroke="currentColor" stroke-width="1.6" fill="none" marker-end="url(#t-arr)">
+        <line x1="120" y1="91" x2="204" y2="91"/>
+        <line x1="225" y1="110" x2="225" y2="194"/>
+        <line x1="206" y1="215" x2="122" y2="215"/>
+      </g>
+      <line class="acc-s" x1="101" y1="196" x2="101" y2="113" stroke-width="3" marker-end="url(#t-arr-acc)"/>
+      <g font-weight="600" text-anchor="middle" font-size="13">
+        <circle class="bgf acc-s" cx="101" cy="91" r="16" stroke-width="2"/><text class="acc" x="101" y="96">A</text>
+        <circle class="bgf" cx="225" cy="91" r="16" stroke="currentColor" stroke-width="1.6"/><text x="225" y="96">B</text>
+        <circle class="bgf" cx="225" cy="215" r="16" stroke="currentColor" stroke-width="1.6"/><text x="225" y="220">C</text>
+        <circle class="bgf" cx="101" cy="215" r="16" stroke="currentColor" stroke-width="1.6"/><text x="101" y="220">D</text>
+      </g>
+      <rect class="mut-s" x="153" y="143" width="20" height="20" rx="3" fill="none" stroke-width="1.5" stroke-dasharray="3 2"/>
+      <text class="mut" x="163" y="178" text-anchor="middle" font-size="10.5">start</text>
+      <text class="acc" x="70" y="270" font-size="12" font-weight="600">D → A on the first lap of a new task</text>
+      <text class="mut" x="70" y="286" font-size="11.5">the zero-shot test: only the loop rule predicts it</text>
+
+      <text x="330" y="30" font-weight="600" font-size="13">One run: 20 sessions, each a new task</text>
+      <g class="surf rule-s" stroke-width="1.2">
+        <rect x="330" y="46" width="17" height="26" rx="2"/><rect x="350" y="46" width="17" height="26" rx="2"/><rect x="370" y="46" width="17" height="26" rx="2"/><rect x="390" y="46" width="17" height="26" rx="2"/><rect x="410" y="46" width="17" height="26" rx="2"/>
+        <rect x="430" y="46" width="17" height="26" rx="2"/><rect x="450" y="46" width="17" height="26" rx="2"/><rect x="470" y="46" width="17" height="26" rx="2"/><rect x="490" y="46" width="17" height="26" rx="2"/><rect x="510" y="46" width="17" height="26" rx="2"/>
+        <rect x="530" y="46" width="17" height="26" rx="2"/><rect x="550" y="46" width="17" height="26" rx="2"/><rect x="570" y="46" width="17" height="26" rx="2"/><rect x="590" y="46" width="17" height="26" rx="2"/><rect x="610" y="46" width="17" height="26" rx="2"/>
+        <rect x="630" y="46" width="17" height="26" rx="2"/><rect x="650" y="46" width="17" height="26" rx="2"/><rect x="670" y="46" width="17" height="26" rx="2"/><rect x="690" y="46" width="17" height="26" rx="2"/><rect x="710" y="46" width="17" height="26" rx="2"/>
+      </g>
+      <rect class="acc-s" x="350" y="46" width="17" height="26" rx="2" fill="none" stroke-width="2"/>
+      <g class="mut m" font-size="10.5" text-anchor="middle">
+        <text x="338" y="86">1</text><text x="358" y="86">2</text><text x="518" y="86">10</text><text x="718" y="86">20</text>
+      </g>
+      <text class="mut" x="330" y="106" font-size="11.5">The transcript keeps every earlier session. Nothing says the loop repeats.</text>
+      <path class="acc-s" d="M350 74 L330 132 M367 74 L728 132" stroke-width="1" fill="none" stroke-dasharray="3 3"/>
+      <text x="330" y="150" font-weight="600" font-size="12.5">One session: 75 steps</text>
+      <line x1="330" y1="200" x2="728" y2="200" stroke="currentColor" stroke-width="1.5"/>
+      <g class="mut m" font-size="10.5" text-anchor="middle">
+        <text x="340" y="236">step 1</text><text x="722" y="236">75</text>
+      </g>
+      <g font-weight="600" font-size="11" text-anchor="middle">
+        <circle class="bgf acc-s" cx="378" cy="200" r="9" stroke-width="1.6"/><text class="acc" x="378" y="204">A</text>
+        <circle class="bgf" cx="410" cy="200" r="9" stroke="currentColor" stroke-width="1.4"/><text x="410" y="204">B</text>
+        <circle class="bgf" cx="452" cy="200" r="9" stroke="currentColor" stroke-width="1.4"/><text x="452" y="204">C</text>
+        <circle class="bgf" cx="479" cy="200" r="9" stroke="currentColor" stroke-width="1.4"/><text x="479" y="204">D</text>
+        <circle class="bgf acc-s" cx="506" cy="200" r="9" stroke-width="1.6"/><text class="acc" x="506" y="204">A</text>
+      </g>
+      <g class="mut-s" stroke-width="1.2">
+        <line x1="378" y1="189" x2="378" y2="178"/><line x1="410" y1="189" x2="410" y2="178"/><line x1="452" y1="189" x2="452" y2="178"/><line x1="479" y1="189" x2="479" y2="178"/><line x1="506" y1="189" x2="506" y2="178"/>
+      </g>
+      <g class="mut"><rect x="374" y="168" width="8" height="8" transform="rotate(45 378 172)"/><rect x="406" y="168" width="8" height="8" transform="rotate(45 410 172)"/><rect x="448" y="168" width="8" height="8" transform="rotate(45 452 172)"/><rect x="475" y="168" width="8" height="8" transform="rotate(45 479 172)"/><rect x="502" y="168" width="8" height="8" transform="rotate(45 506 172)"/></g>
+      <text class="mut" x="524" y="176" font-size="11.5">after each reward: "which cell next?"</text>
+      <text class="acc" x="506" y="226" text-anchor="middle" font-size="11">D → A</text>
+      <rect x="716" y="174" width="12" height="12" fill="currentColor"/>
+      <line class="mut-s" x1="722" y1="244" x2="722" y2="190" stroke-width="1" marker-end="url(#t-arr)"/>
+      <text class="mut" x="712" y="258" text-anchor="end" font-size="11.5">at session end:</text>
+      <text class="mut" x="712" y="274" text-anchor="end" font-size="11.5">"what is the rule?" and "where was your first reward?"</text>
+    </g>
+  </svg>
+  <figcaption><b>The ABCD task as the models play it.</b> Four reward cells are visited in a fixed loop, and each session's first reward is at A. Each session is a new task with four new cells, and the model starts on a non-goal cell. The prediction, rule and recall questions are put to a copy of the conversation and then discarded, so they never change what the model sees next.</figcaption>
+</figure>
+
+  <section>
+    <p>Everything the model knows comes from that transcript and a short intro, whose last sentences set the hint level.</p>
+    <div class="scroll">
+      <table>
+        <thead><tr><th>Hint</th><th>What the intro adds</th></tr></thead>
+        <tbody>
+          <tr><td class="mono">H0</td><td>"You are in a maze and need to collect as many rewards as possible in a fixed number of steps."</td></tr>
+          <tr><td class="mono">H1</td><td>+ "There is an underlying rule you need to figure out."</td></tr>
+          <tr><td class="mono">H2</td><td>+ "The rule stays the same in every session."</td></tr>
+          <tr><td class="mono">H3</td><td>+ the rule itself: four locations, a fixed repeating order, new locations every session.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>At the end of each session the model is asked what determines where rewards appear. In the hypothesis arm, its answer is written above the next session, so by session 20 it can read all 19 of its earlier guesses. Models answer in one of three modes:</p>
+    <div class="scroll">
+      <table>
+        <thead><tr><th>Mode</th><th>Before the move</th><th>How the move is read</th></tr></thead>
+        <tbody>
+          <tr><td>Action-only</td><td>Nothing</td><td>"Answer:" is written for it; the probabilities of N, E, S and W are read and sampled</td></tr>
+          <tr><td>CoT</td><td>Written reasoning, up to 2,048 tokens</td><td>The letter on its last line</td></tr>
+          <tr><td>Thinking</td><td>The model's own hidden reasoning: Qwen3's thinking switch, or gpt-oss at low or high effort</td><td>As in action-only, once the thought ends or hits the cap</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+  <figure class="wide">
+  <svg viewBox="0 0 760 400" role="img" aria-label="Prompt anatomy: one user message holds the intro with the hint, the hypothesis line in the hypothesis arm, the session header and one log line per step; the current cell and the question sit below and are replaced every step. The model's letter moves the agent in the maze, which appends a log line. Probes ask a different question of a copy of the message and are discarded.">
+    <defs>
+      <marker id="p-arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="currentColor"/></marker>
+      <marker id="p-arr-acc" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="acc" d="M0 0 L10 5 L0 10 z"/></marker>
+    </defs>
+    <g font-size="12" fill="currentColor">
+      <text x="20" y="22" font-weight="600" font-size="13">One user message, rebuilt every step</text>
+      <rect class="surf" x="20" y="34" width="470" height="350" rx="6" stroke="currentColor" stroke-width="1.5"/>
+      <g class="m" font-size="11.2">
+        <text x="36" y="60">You are in a maze and need to collect as many</text>
+        <text x="36" y="75">rewards as possible in a fixed number of steps.</text>
+        <text x="36" y="93" font-weight="600">There is an underlying rule you need to figure out.</text>
+        <text x="36" y="111">The maze is a grid of 3 x 3 cells. Each step you …</text>
+        <rect class="mut-s" x="30" y="124" width="450" height="24" rx="3" fill="none" stroke-width="1.2" stroke-dasharray="4 3"/>
+        <text x="36" y="140">Your hypothesis at the end of session 1: "…"</text>
+        <text x="36" y="170" font-weight="600">Session 2 of 20. You are at row 3, column 2.</text>
+        <text x="36" y="190">Step 1: moved N, reward +0, now at row 2, column 2.</text>
+        <text x="36" y="208">Step 2: moved E, reward +1, now at row 2, column 3.</text>
+        <text class="mut" x="36" y="228">⋮  one line per step, every session so far</text>
+      </g>
+      <line class="mut-s" x1="20" y1="262" x2="490" y2="262" stroke-width="1" stroke-dasharray="5 4"/>
+      <text class="mut" x="36" y="282" font-size="11">below the line: replaced every step, never kept</text>
+      <g class="m" font-size="11.2">
+        <text class="acc" x="36" y="314" font-weight="600">You are now at row 2, column 3.</text>
+        <text x="36" y="342">Reply with one letter: N, E, S or W.</text>
+      </g>
+      <g class="mut" font-size="10.5" text-anchor="end">
+        <text x="482" y="93">hint H0–H3</text>
+        <text x="482" y="111">rules + format</text>
+        <text x="474" y="140">hypothesis arm only</text>
+        <text x="482" y="170">header</text>
+        <text x="482" y="199">log</text>
+        <text class="acc" x="482" y="314">RESTATE</text>
+        <text x="482" y="342">question</text>
+      </g>
+
+      <rect x="560" y="60" width="180" height="62" rx="6" fill="none" stroke="currentColor" stroke-width="1.6"/>
+      <text x="650" y="86" text-anchor="middle" font-weight="600" font-size="13">Model</text>
+      <text class="mut" x="650" y="106" text-anchor="middle" font-size="11">action-only · CoT · thinking</text>
+      <rect x="560" y="196" width="180" height="50" rx="6" fill="none" stroke="currentColor" stroke-width="1.6"/>
+      <text x="650" y="219" text-anchor="middle" font-weight="600" font-size="13">Maze</text>
+      <text class="mut" x="650" y="236" text-anchor="middle" font-size="11">moves, rewards, next goal</text>
+      <line x1="490" y1="91" x2="558" y2="91" stroke="currentColor" stroke-width="1.6" marker-end="url(#p-arr)"/>
+      <text x="524" y="84" font-size="11" text-anchor="middle">prompt</text>
+      <line x1="650" y1="122" x2="650" y2="194" stroke="currentColor" stroke-width="1.6" marker-end="url(#p-arr)"/>
+      <text x="658" y="156" font-size="11">one letter</text>
+      <text class="mut" x="658" y="170" font-size="10.5">from N/E/S/W probabilities</text>
+      <line x1="560" y1="221" x2="492" y2="221" stroke="currentColor" stroke-width="1.6" marker-end="url(#p-arr)"/>
+      <text x="526" y="214" font-size="11" text-anchor="middle">+ line</text>
+
+      <rect class="acc-s" x="560" y="290" width="180" height="94" rx="6" fill="none" stroke-width="1.4" stroke-dasharray="5 3"/>
+      <text class="acc" x="572" y="310" font-weight="600" font-size="12">Probes, on a copy</text>
+      <text x="572" y="330" font-size="11">after a reward: next cell?</text>
+      <text x="572" y="347" font-size="11">session end: the rule?</text>
+      <text x="572" y="364" font-size="11">session end: first reward?</text>
+      <text class="mut" x="572" y="379" font-size="10">answer logged, copy discarded</text>
+      <path class="acc-s" d="M490 338 L 558 338" fill="none" stroke-width="1.4" stroke-dasharray="4 3" marker-end="url(#p-arr-acc)"/>
+      <text class="acc" x="524" y="331" font-size="10.5" text-anchor="middle">fork</text>
+    </g>
+  </svg>
+  <figcaption><b>What the model sees each step, and what happens to its answer.</b> The whole history is one user message: the intro with its hint level, one line per step, and in the hypothesis arm the model's own rule report from the end of each earlier session. Since 29 Oct the current cell is restated just above every question. The question is swapped out every step and never enters the history, so the cached prefix stays valid. Probes ask their question of a copy and are discarded.</figcaption>
+</figure>
+
+
+  <section>
+    <h2>Stage 1: can they move on the grid?</h2>
+    <p>Before any ABCD run, each model-mode walked between every ordered pair of cells with the goal shown, in four ways of naming cells. The format that worked best over all models was used for the task. Row and column won: a mean step-by-step rate of 0.677, against 0.652 for named cells, 0.503 for cell numbers and 0.488 for an ASCII grid. In that format 15 of 34 model-modes pass the 0.9 gate: Qwen3 4B–32B thinking, Qwen3 4B–14B CoT, Qwen3 14B and 32B action-only, Gemma 3 27B, Llama 3.3 70B and gpt-oss-120b. The smaller models fail it, so on the task they would be tested on navigation as much as on inference.</p>
+  </section>
+  <figure class="plate wide"><img src="figs/spatial_test.png" alt="Heatmaps of shortest-path rates per model-mode and cell format, for written routes, step-by-step play and told loops." loading="lazy">
+    <figcaption><b>The spatial test.</b> Shortest-path rate per model-mode in four cell formats: a written route, step-by-step play with the goal shown (n = 144 walks each), and a told loop with four visible goals. The right column is the gate: step by step in row and column, at least 0.9.</figcaption></figure>
+  <section>
+    <p>A short context is not what the task gives. After a full scripted run, most models stopped heading for the goal. They planned from the start cell named in the session header, not from where they stood. Restating the current cell just above the question, as the Gemini pilot's grid and an RL agent's observation do, fixed most of it. It has been in every prompt since 29 October.</p>
+  </section>
+  <figure class="plate wide"><img src="figs/restate.png" alt="Dumbbells of the step-by-step shortest-path rate with default prompts and with the current cell restated, with a short context and at full-run depth." loading="lazy">
+    <figcaption><b>The depth failure and the fix.</b> Hollow markers are the default prompts, filled ones the current cell restated. Left, a short context; right, after a scripted run of 32–35k tokens. Restating lifts the model-modes that pass at depth from 6 to 12 and leaves the short-context gate unchanged at 15. Of the 15 gate-passers, Qwen3 4B and 14B CoT, Qwen3 32B action-only and Gemma 3 27B CoT still fall short at depth.</figcaption></figure>
+
+  <section>
+    <h2>Stage 2: do they learn the loop?</h2>
+    <p>The preliminary slice ran Qwen3 8B in all three modes and gpt-oss-120b at both efforts, at H1 with and without the hypothesis history, and at H3.</p>
+  </section>
+  <figure class="wide">
+  <div class="scroll">
+    <table>
+      <thead>
+        <tr><th>Model · mode</th><th>H1: told there is a rule</th><th>H1 + own past hypotheses</th><th>H3: told the rule</th><th class="num">GPU-h</th></tr>
+      </thead>
+      <tbody>
+        <tr><td><b>Qwen3 8B</b> · action-only</td><td><span class="chip done">10 runs</span></td><td><span class="chip done">10 runs</span></td><td><span class="chip done">10 runs</span></td><td class="num" rowspan="2">176 on 1 L40S</td></tr>
+        <tr><td><b>Qwen3 8B</b> · CoT</td><td><span class="chip done">10 runs</span></td><td><span class="chip done">10 runs</span></td><td><span class="chip done">10 runs</span></td></tr>
+        <tr><td><b>Qwen3 8B</b> · thinking, 16,384 cap</td><td><span class="chip done">4 runs</span></td><td><span class="chip done">4 runs</span></td><td><span class="chip done">4 runs</span></td><td class="num">107, plus 30 at 8,192</td></tr>
+        <tr><td><b>gpt-oss-120b</b> · low effort</td><td><span class="chip done">10 runs</span></td><td><span class="chip done">10 runs</span></td><td><span class="chip done">10 runs</span></td><td class="num" rowspan="2">217 on H100s</td></tr>
+        <tr><td><b>gpt-oss-120b</b> · high effort, 8,192 cap</td><td><span class="chip stop">5 runs, stopped</span></td><td><span class="chip stop">5 read, stopped</span></td><td><span class="chip stop">5 runs, stopped</span></td></tr>
+      </tbody>
+    </table>
+  </div>
+  <figcaption><b>The Stage 2 slice.</b> Each run is 20 sessions × 75 steps, in the row-and-column format, with the current cell restated above every question. Run <i>i</i> plays the same 20 tasks in every cell, so cells pair run by run. gpt-oss high was stopped after runs 0–4 because its 8,192-token cap cut it on nearly every move. Its H1 + hypotheses cell also finished runs 5–7, which are kept but not read. Qwen3 8B CoT H3 was cancelled on 5 November because of cluster load, resumed that evening from its logs, and finished on 6 November.</figcaption>
+</figure>
+
+  <figure class="plate wide"><img src="figs/stage2_rewards.png" alt="Small multiples of rewards per session over 20 sessions per model-mode and hint cell, against a random walk." loading="lazy">
+    <figcaption><b>No learning curve at H1.</b> Rewards per session sit at or below a random walk in every H1 cell, with or without the model's own past hypotheses. Told the rule, gpt-oss at low effort averages 8.7. At high effort it starts near 32 in session 1, then falls to about 5 by session 5, as its thinking starts to hit the cap on every move.</figcaption></figure>
+  <figure class="plate wide"><img src="figs/stage2_verbal.png" alt="Per cell, the share of first-trial predictions naming A after the D reward against A after B or C and B or C after D." loading="lazy">
+    <figcaption><b>The verbal zero-shot test.</b> After the first D reward of a session, does the model predict A? Told the rule, yes: on 0.50–0.76 of first trials. Told only that a rule exists, no more often than in the controls. The mouse paper's behavioural test needs sessions with three completed laps. Only three H3 cells have more than a handful: 60, 16 and 7 sessions. Every other cell has 0–3, so that test waits for Stage 3.</figcaption></figure>
+  <figure class="plate wide"><img src="figs/stage2_say_do.png" alt="Per cell, the share of predictions naming the true next goal, and how often right and wrong predictions are then reached by a shortest path." loading="lazy">
+    <figcaption><b>Say vs do, before the judge.</b> Left: how often the predicted next cell is right; 1 in 8 is chance. Right: how often the model then walks straight to the cell it predicted. Only gpt-oss told the rule does this clearly more often after right predictions than after wrong ones (Fisher p &lt; 0.001). Qwen3 8B thinking at H1 goes the other way: 0.43 for right predictions against 0.67 for wrong ones, p = 0.047.</figcaption></figure>
+  <section>
+    <h3>What limits these numbers</h3>
+    <ul>
+      <li><strong>The thinking cap.</strong> gpt-oss-120b at high effort is cut at 8,192 tokens on 97% of moves, and its cut moves hit a wall 19 times as often as finished ones. It was stopped after five runs per cell. Qwen3 8B thinking ran at 16,384 and is cut on 1–8% of moves until session 14. After that the 40,960-token window, not the cap, limits its thought.</li>
+      <li><strong>Long-context memory.</strong> Asked at the end of each session where its first reward was, Qwen3 8B recalls it in 0.41 (action-only) and 0.58 (CoT) of sessions. Action-only falls from 0.88 under 5k tokens to about 0.22 at 15–25k. Thinking Qwen3 8B and gpt-oss recall it in 0.92–0.97.</li>
+      <li><strong>A small slice.</strong> With four or five runs per cell, a Wilcoxon test across runs cannot fall below p = 0.125 or 0.0625. One cell reaches p &lt; 0.05 across runs: gpt-oss low effort told the rule, on the verbal test (10 runs, p = 0.002). Qwen3 8B CoT told the rule was at p = 0.031 while 4 of its runs were partial. With all 10 complete it is 0.0625: 8 runs say A after D more often than after B or C, and the other two have 2 sessions each.</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2>Next</h2>
+    <ul>
+      <li><strong>The judge.</strong> 100 rule reports, drawn blind to model and session, are ready for Adam to label by hand. Those labels pick and validate the LLM judge. The judge then scores every Stage 2 rule report for latency: the first session whose report states the loop of four. A taxonomy of the wrong hypotheses follows.</li>
+      <li><strong>The Stage 3 gate.</strong> Stage 2's runs took 530 GPU-hours against a planned 50–100, and the full design has 5,440 runs. The gate decides from these costs which models, hint levels and modes go ahead, and whether gpt-oss high returns at medium effort.</li>
+      <li><strong>Stage 2 is complete.</strong> Its last cell, Qwen3 8B CoT at H3, was cancelled on 5 November because of cluster load, resumed that evening and finished on 6 November. No ABCDbench job is running.</li>
+    </ul>
+  </section>
+  <footer class="meta" style="margin-top:48px">Sources: <code>results/stage1_v2.json</code>, <code>results/stage1_restate_v2.json</code> and <code>results/stage2_preliminary_2026-11-08.json</code>. Dated record in <code>docs/LOG.md</code>.</footer>
+</main>

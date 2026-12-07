@@ -1,0 +1,17 @@
+<figure class="wide">
+  <div class="scroll">
+    <table>
+      <thead>
+        <tr><th>Model · mode</th><th>H1: told there is a rule</th><th>H1 + own past hypotheses</th><th>H3: told the rule</th><th class="num">GPU-h</th></tr>
+      </thead>
+      <tbody>
+        <tr><td><b>Qwen3 8B</b> · action-only</td><td><span class="chip done">10 runs</span></td><td><span class="chip done">10 runs</span></td><td><span class="chip done">10 runs</span></td><td class="num" rowspan="2">176 on 1 L40S</td></tr>
+        <tr><td><b>Qwen3 8B</b> · CoT</td><td><span class="chip done">10 runs</span></td><td><span class="chip done">10 runs</span></td><td><span class="chip done">10 runs</span></td></tr>
+        <tr><td><b>Qwen3 8B</b> · thinking, 16,384 cap</td><td><span class="chip done">4 runs</span></td><td><span class="chip done">4 runs</span></td><td><span class="chip done">4 runs</span></td><td class="num">107, plus 30 at 8,192</td></tr>
+        <tr><td><b>gpt-oss-120b</b> · low effort</td><td><span class="chip done">10 runs</span></td><td><span class="chip done">10 runs</span></td><td><span class="chip done">10 runs</span></td><td class="num" rowspan="2">217 on H100s</td></tr>
+        <tr><td><b>gpt-oss-120b</b> · high effort, 8,192 cap</td><td><span class="chip stop">5 runs, stopped</span></td><td><span class="chip stop">5 read, stopped</span></td><td><span class="chip stop">5 runs, stopped</span></td></tr>
+      </tbody>
+    </table>
+  </div>
+  <figcaption><b>The Stage 2 slice.</b> Each run is 20 sessions × 75 steps, in the row-and-column format, with the current cell restated above every question. Run <i>i</i> plays the same 20 tasks in every cell, so cells pair run by run. gpt-oss high was stopped after runs 0–4 because its 8,192-token cap cut it on nearly every move. Its H1 + hypotheses cell also finished runs 5–7, which are kept but not read. Qwen3 8B CoT H3 was cancelled on 5 November because of cluster load, resumed that evening from its logs, and finished on 6 November.</figcaption>
+</figure>

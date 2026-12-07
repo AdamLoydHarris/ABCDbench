@@ -1,0 +1,19 @@
+[build-system]
+requires = ["setuptools>=61.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "abcdbench"
+version = "0.1.0"
+description = "Do open-weights LLMs learn the ABCD loop schema in context, and does their behaviour follow what they report?"
+requires-python = ">=3.10"
+
+[tool.setuptools]
+package-dir = {"" = "src"}
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+markers = ["slow: long simulations", "gpu: needs a GPU and vLLM"]

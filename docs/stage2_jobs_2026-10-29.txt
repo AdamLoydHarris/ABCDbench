@@ -1,0 +1,13 @@
+# Stage 2, submitted 2026-10-29 15:28 UTC: config v3 (protocol.restate), row and column, data/stage2
+qwen3-8b: job 3863729, lane 0  action,cot H1 runs 0-9
+qwen3-8b: job 3863730, lane 0  action,cot H1+hyp runs 0-9
+qwen3-8b: job 3863731, lane 0  action,cot H3 runs 0-9
+qwen3-8b: job 3863732, lane 1  thinking H1,H1+hyp,H3 runs 0-1, H100
+qwen3-8b: job 3863733, lane 3  thinking H1,H1+hyp,H3 runs 2-3, H100
+gpt-oss-120b: job 3863734, lane 4  low,high H1 runs 0-9
+gpt-oss-120b: job 3863735, lane 5  low,high H1+hyp runs 0-9
+gpt-oss-120b: job 3863736, lane 6  low,high H3 runs 0-9
+3865013 abcd_softstop: Qwen soft stop on capped Stage 2 steps, qwen3-8b then gpt-oss-120b, 1x H100 (LOG 2026-10-30 09:33)
+# 2026-10-30 11:46 UTC: Qwen3-8B thinking restarted at --thinking_cap 16384 into data/stage2_cap16k (Adam); 3863732 and 3863733 cancelled, their 8,192 runs kept in data/stage2
+qwen3-8b: job 3865257, lane 1  thinking H1,H1+hyp,H3 runs 0-1, H100, cap 16384
+qwen3-8b: job 3865258, lane 3  thinking H1,H1+hyp,H3 runs 2-3, H100, cap 16384

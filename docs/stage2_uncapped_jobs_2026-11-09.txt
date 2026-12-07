@@ -1,0 +1,13 @@
+# Stage 2 uncapped, submitted 2026-11-09 20:11 UTC (Adam, widget: gpt-oss high, all 3 cells x 5 runs;
+# Qwen3-8B: check YaRN x2 before any Qwen run). Config ed45ce625ad3 + '-uncapped', prompt a287dd7a458d,
+# task set e3b66b1c7f5d: paired with the capped runs 0-4 in data/stage2 on the same tasks.
+# Common args: --modes high --fmt rowcol --uncapped --max_model_len 131072 --max_active 4 --out data/stage2_uncapped
+# 8-GPU cap incl. Adam's 5 other GPU jobs: each pending job takes over a GPU of ours (afterany / lane singleton).
+3995143 abcd_lane0: gpt-oss-120b high H1 runs 0-3, 1x H100, starts now
+3995144 abcd_lane1: gpt-oss-120b high H3 runs 0-3, 1x H100, starts now
+3995145 abcd_lane2: gpt-oss-120b high H1+hyp runs 0-3, 1x H100, after 3995142 (afterany)
+3995146 abcd_lane0: gpt-oss-120b high H1, H1+hyp, H3 run 4, 1x H100, after 3995143 (lane singleton)
+# Qwen3-8B YaRN checks
+3992057 abcd_yarn_qwen: YaRN x4 navigation (closed, deep done; told running) + natural length on 60 late moves
+3995142 abcd_yarn2_qwen: the same at YaRN x2 (65,536 window), after 3992057 (afterany)
+# Smoke 3994452 (done 18:22, pass): data/smoke_uncapped, gpt-oss high + Qwen3-8B YaRN x4, H1/H3 run 0, 1 session x 5 steps

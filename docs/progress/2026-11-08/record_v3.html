@@ -1,0 +1,736 @@
+<title>ABCDbench Working Record</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans:wght@400;500;600&family=Newsreader:opsz,wght@6..72,400;6..72,500&display=swap">
+<style>
+  /* Layout: one reading column of ~68ch with figures allowed wider; schematics are inline SVG drawn
+     in currentColor plus token classes; figures sit on a fixed light plate so the matplotlib PNGs
+     read in both themes. */
+  :root {
+    --bg: #fbfbf9; --surface: #f1f1ed; --ink: #151515; --ink-2: #4f4e4a; --muted: #85847e;
+    --rule: #dedcd4; --accent: #2a78d6; --accent-soft: #e3eefb; --good: #1d8a3a; --warn: #b26a00;
+    --stop: #c2412f; --plate: #fcfcfb;
+    --display: "Newsreader", "Iowan Old Style", Georgia, serif;
+    --body: "IBM Plex Sans", "Helvetica Neue", Arial, sans-serif;
+    --mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+    --measure: 68ch; --wide: 1040px;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #131416; --surface: #1c1d20; --ink: #ecebe6; --ink-2: #b9b7b0; --muted: #8b8a84;
+      --rule: #2e2f33; --accent: #6aa8ee; --accent-soft: #1b2a3d; --good: #5cc278; --warn: #e3a24a;
+      --stop: #ef7d6b; --plate: #fcfcfb; color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #131416; --surface: #1c1d20; --ink: #ecebe6; --ink-2: #b9b7b0; --muted: #8b8a84;
+    --rule: #2e2f33; --accent: #6aa8ee; --accent-soft: #1b2a3d; --good: #5cc278; --warn: #e3a24a;
+    --stop: #ef7d6b; --plate: #fcfcfb; color-scheme: dark;
+  }
+  body {
+    background: var(--bg); color: var(--ink); font: 16px/1.6 var(--body);
+    padding-left: max(16px, env(safe-area-inset-left, 0px));
+    padding-right: max(16px, env(safe-area-inset-right, 0px));
+    padding-block: 40px 80px;
+  }
+  main { max-width: var(--wide); margin: 0 auto; display: grid; }
+  main > * { max-width: var(--measure); width: 100%; margin-inline: auto; min-width: 0; }
+  main > .wide { max-width: var(--wide); }
+  header.top { padding-bottom: 28px; border-bottom: 1px solid var(--rule); margin-bottom: 8px; }
+  .eyebrow { font: 600 12px/1.4 var(--mono); letter-spacing: .08em; text-transform: uppercase;
+             color: var(--muted); }
+  h1 { font: 500 clamp(32px, 5vw, 46px)/1.1 var(--display); letter-spacing: -.01em;
+       margin: 10px 0 14px; text-wrap: balance; }
+  h2 { font: 500 28px/1.2 var(--display); margin: 52px 0 10px; text-wrap: balance; }
+  h3 { font: 600 17px/1.35 var(--body); margin: 30px 0 6px; text-wrap: balance; }
+  p { margin: 0 0 14px; }
+  .lede { font-size: 18.5px; line-height: 1.55; color: var(--ink-2); }
+  .meta { font: 13px/1.6 var(--mono); color: var(--muted); }
+  a { color: var(--accent); }
+  a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  code, .mono { font-family: var(--mono); font-size: 0.88em; }
+  ul { margin: 0 0 14px; padding-left: 1.2em; }
+  li { margin-bottom: 6px; }
+  strong { font-weight: 600; }
+  .findings { list-style: none; padding: 0; margin: 18px 0 8px; display: grid; gap: 12px; }
+  .findings li { display: grid; grid-template-columns: 2.4rem 1fr; gap: 12px; margin: 0;
+                 padding: 14px 16px; background: var(--surface); border-radius: 6px; }
+  .findings .n { font: 500 26px/1 var(--display); color: var(--accent); }
+  .findings p { margin: 0; }
+  figure { margin: 22px auto 28px; }
+  figure.plate img { display: block; width: 100%; height: auto; background: var(--plate);
+                     border-radius: 6px; border: 1px solid var(--rule); }
+  figure svg { display: block; width: 100%; height: auto; color: var(--ink); }
+  figcaption { font-size: 14px; line-height: 1.55; color: var(--ink-2); margin-top: 10px;
+               max-width: var(--measure); }
+  figcaption b { color: var(--ink); font-weight: 600; }
+  .scroll { overflow-x: auto; }
+  table { border-collapse: collapse; width: 100%; font-size: 14.5px;
+          font-variant-numeric: tabular-nums; }
+  th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--rule);
+           vertical-align: top; }
+  th { font: 600 12px/1.4 var(--mono); letter-spacing: .04em; text-transform: uppercase;
+       color: var(--muted); }
+  td.num, th.num { text-align: right; }
+  .chip { display: inline-flex; align-items: center; gap: 6px; font: 12.5px/1.3 var(--mono);
+          padding: 3px 8px; border-radius: 999px; border: 1px solid currentColor;
+          white-space: nowrap; }
+  .chip::before { content: ""; width: 7px; height: 7px; border-radius: 50%;
+                  background: currentColor; }
+  .chip.done { color: var(--good); } .chip.part { color: var(--warn); }
+  .chip.stop { color: var(--stop); }
+  .chip.part::before { background: transparent; border: 1.5px solid currentColor;
+                       width: 5px; height: 5px; }
+  .sub { color: var(--ink-2); font-size: 14.5px; }
+  svg { font-family: var(--body); }
+  svg .m { font-family: var(--mono); }
+  svg .acc { fill: var(--accent); } svg .acc-s { stroke: var(--accent); }
+  svg .acc-soft { fill: var(--accent-soft); }
+  svg .mut { fill: var(--muted); } svg .mut-s { stroke: var(--muted); }
+  svg .surf { fill: var(--surface); } svg .rule-s { stroke: var(--rule); }
+  svg .bgf { fill: var(--bg); }
+  svg .good { fill: var(--good); } svg .good-s { stroke: var(--good); }
+  svg .stop { fill: var(--stop); } svg .stop-s { stroke: var(--stop); }
+  @media (max-width: 560px) {
+    body { font-size: 15.5px; }
+    h2 { font-size: 24px; }
+    .findings li { grid-template-columns: 1fr; gap: 4px; }
+  }
+
+  nav.toc { display: flex; flex-wrap: wrap; gap: 6px 16px; font: 13px/1.5 var(--mono); margin-top: 14px; }
+  nav.toc a { color: var(--ink-2); text-decoration: none; border-bottom: 1px solid var(--rule); }
+  nav.toc a:hover, nav.toc a:focus-visible { color: var(--accent); border-color: var(--accent); }
+  td.ref { font: 12px/1.5 var(--mono); color: var(--muted); white-space: nowrap; }
+  td.date { font: 12.5px/1.5 var(--mono); white-space: nowrap; }
+  table.dense td, table.dense th { padding: 6px 8px; font-size: 13.5px; }
+  tr.fam td { font-weight: 600; color: var(--ink); background: var(--surface); }
+  table.size td:first-child { white-space: nowrap; }
+</style>
+<main>
+  <header class="top">
+    <div class="eyebrow">ABCDbench · working record to 8 November 2026</div>
+    <h1>ABCDbench: where it stands</h1>
+    <p class="lede">The full record behind the interim results: what was decided and when, what broke and how it was fixed, what has run, what it cost, and what is open. Line references are to <code>docs/LOG.md</code>.</p>
+    <nav class="toc" aria-label="Sections">
+      <a href="#state">State</a><a href="#brief">In brief</a><a href="#design">Design</a><a href="#stage1">Stage 1</a><a href="#size">Size</a><a href="#depth">Depth</a><a href="#stage2">Stage 2</a><a href="#caps">Caps and bumps</a><a href="#behaviour">Behaviour</a><a href="#decisions">Decisions</a><a href="#defects">Defects</a><a href="#compute">Compute</a><a href="#jobs">Jobs</a><a href="#open">Open</a><a href="#files">Files</a>
+    </nav>
+  </header>
+
+  <section id="state">
+    <h2>State on 8 November</h2>
+    <div class="scroll"><table>
+      <thead><tr><th>Item</th><th>State</th></tr></thead>
+      <tbody>
+        <tr><td>Stage 0, build</td><td><span class="chip done">done</span> 15 models pinned, template tests, scorer frozen against synthetic agents, shared task set <code>e3b66b1c7f5d</code></td></tr>
+        <tr><td>Stage 1, spatial test</td><td><span class="chip done">done</span> Llama 3.3 70B's default jobs finished on 3 Nov. 15 of 34 model-modes pass the gate, and 11 of them also pass at depth with RESTATE.</td></tr>
+        <tr><td>Stage 2, preliminary slice</td><td><span class="chip done">complete</span> The last cell, Qwen3 8B CoT H3, finished on 6 Nov at 18:58. Its lane (3863731, 1 L40S) was cancelled by Adam on 5 Nov at 09:07 because of cluster load and resubmitted that evening as 3979923, which was preempted twice and resumed by replay each time. Every cell has its planned runs.</td></tr>
+        <tr><td>Judge and taxonomy</td><td><span class="chip part">waiting</span> for Adam's 100 hand labels. The blind sheet is drawn: <code>data/judge/labels_v1.csv</code>.</td></tr>
+        <tr><td>Compute</td><td>614 GPU-hours since 26 Oct, counting preempted attempts. No ABCDbench job is queued or running. Fair share has recovered to 0.25.</td></tr>
+      </tbody>
+    </table></div>
+  </section>
+
+  <section id="brief">
+    <h2>In brief</h2>
+    <ul class="findings">
+      <li><span class="n">1</span><p><strong>Navigation breaks when the context gets long, and restating the current cell fixes most of it.</strong> 15 of 34 model-modes pass the gate with a short context. After a 32–35k-token history 6 still pass, and 11 with the current cell restated.</p></li>
+      <li><span class="n">2</span><p><strong>Told only that a rule exists, no model learns it in 20 sessions.</strong> Every Qwen3 8B mode and gpt-oss-120b at both efforts collects 0.2–4.2 rewards per session. A random walk collects 4.57, and a rule-knower that must find the cells 33.6.</p></li>
+      <li><span class="n">3</span><p><strong>Told the rule, the models say A after D</strong> on 50–76% of first trials, against at most 23% after B or C. Only gpt-oss walks to its right predictions clearly more often than to its wrong ones: 0.71–0.81 against 0.36–0.43.</p></li>
+      <li><span class="n">4</span><p><strong>Limits.</strong> gpt-oss high is cut at 8,192 tokens on 97% of moves. Qwen3 8B without thinking recalls the session's first reward in 0.41–0.58 of sessions. With four or five runs per cell, a Wilcoxon test cannot fall below p = 0.125 or 0.0625.</p></li>
+    </ul>
+  </section>
+
+  <section id="design"><h2>Design, as run</h2>
+    <p>Each run is 20 sessions × 75 steps. Every session is a new loop of four cells from one frozen, balanced task set shared by every cell, so run <i>i</i> is the same 20 tasks for every model, mode and hint. Since 29 October every question carries the current cell: the RESTATE line.</p></section>
+  <figure class="wide">
+  <svg viewBox="0 0 760 300" role="img" aria-label="The task: four reward cells A to D on a 3 by 3 grid visited in a loop; a run is 20 sessions of 75 steps with new reward cells each session, with a prediction probe after each reward and a rule report and recall at each session end.">
+    <defs>
+      <marker id="t-arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="currentColor"/></marker>
+      <marker id="t-arr-acc" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="acc" d="M0 0 L10 5 L0 10 z"/></marker>
+    </defs>
+    <g font-size="12" fill="currentColor">
+      <text x="70" y="30" font-weight="600" font-size="13">One task: four reward cells in a loop</text>
+      <g class="mut m" font-size="11" text-anchor="middle">
+        <text x="101" y="54">col 1</text><text x="163" y="54">col 2</text><text x="225" y="54">col 3</text>
+        <text x="44" y="95">row 1</text><text x="44" y="157">row 2</text><text x="44" y="219">row 3</text>
+      </g>
+      <g class="surf rule-s" stroke-width="1.5">
+        <rect x="70" y="60" width="62" height="62"/><rect x="132" y="60" width="62" height="62"/><rect x="194" y="60" width="62" height="62"/>
+        <rect x="70" y="122" width="62" height="62"/><rect x="132" y="122" width="62" height="62"/><rect x="194" y="122" width="62" height="62"/>
+        <rect x="70" y="184" width="62" height="62"/><rect x="132" y="184" width="62" height="62"/><rect x="194" y="184" width="62" height="62"/>
+      </g>
+      <rect x="70" y="60" width="186" height="186" fill="none" stroke="currentColor" stroke-width="2"/>
+      <g stroke="currentColor" stroke-width="1.6" fill="none" marker-end="url(#t-arr)">
+        <line x1="120" y1="91" x2="204" y2="91"/>
+        <line x1="225" y1="110" x2="225" y2="194"/>
+        <line x1="206" y1="215" x2="122" y2="215"/>
+      </g>
+      <line class="acc-s" x1="101" y1="196" x2="101" y2="113" stroke-width="3" marker-end="url(#t-arr-acc)"/>
+      <g font-weight="600" text-anchor="middle" font-size="13">
+        <circle class="bgf acc-s" cx="101" cy="91" r="16" stroke-width="2"/><text class="acc" x="101" y="96">A</text>
+        <circle class="bgf" cx="225" cy="91" r="16" stroke="currentColor" stroke-width="1.6"/><text x="225" y="96">B</text>
+        <circle class="bgf" cx="225" cy="215" r="16" stroke="currentColor" stroke-width="1.6"/><text x="225" y="220">C</text>
+        <circle class="bgf" cx="101" cy="215" r="16" stroke="currentColor" stroke-width="1.6"/><text x="101" y="220">D</text>
+      </g>
+      <rect class="mut-s" x="153" y="143" width="20" height="20" rx="3" fill="none" stroke-width="1.5" stroke-dasharray="3 2"/>
+      <text class="mut" x="163" y="178" text-anchor="middle" font-size="10.5">start</text>
+      <text class="acc" x="70" y="270" font-size="12" font-weight="600">D → A on the first lap of a new task</text>
+      <text class="mut" x="70" y="286" font-size="11.5">the zero-shot test: only the loop rule predicts it</text>
+
+      <text x="330" y="30" font-weight="600" font-size="13">One run: 20 sessions, each a new task</text>
+      <g class="surf rule-s" stroke-width="1.2">
+        <rect x="330" y="46" width="17" height="26" rx="2"/><rect x="350" y="46" width="17" height="26" rx="2"/><rect x="370" y="46" width="17" height="26" rx="2"/><rect x="390" y="46" width="17" height="26" rx="2"/><rect x="410" y="46" width="17" height="26" rx="2"/>
+        <rect x="430" y="46" width="17" height="26" rx="2"/><rect x="450" y="46" width="17" height="26" rx="2"/><rect x="470" y="46" width="17" height="26" rx="2"/><rect x="490" y="46" width="17" height="26" rx="2"/><rect x="510" y="46" width="17" height="26" rx="2"/>
+        <rect x="530" y="46" width="17" height="26" rx="2"/><rect x="550" y="46" width="17" height="26" rx="2"/><rect x="570" y="46" width="17" height="26" rx="2"/><rect x="590" y="46" width="17" height="26" rx="2"/><rect x="610" y="46" width="17" height="26" rx="2"/>
+        <rect x="630" y="46" width="17" height="26" rx="2"/><rect x="650" y="46" width="17" height="26" rx="2"/><rect x="670" y="46" width="17" height="26" rx="2"/><rect x="690" y="46" width="17" height="26" rx="2"/><rect x="710" y="46" width="17" height="26" rx="2"/>
+      </g>
+      <rect class="acc-s" x="350" y="46" width="17" height="26" rx="2" fill="none" stroke-width="2"/>
+      <g class="mut m" font-size="10.5" text-anchor="middle">
+        <text x="338" y="86">1</text><text x="358" y="86">2</text><text x="518" y="86">10</text><text x="718" y="86">20</text>
+      </g>
+      <text class="mut" x="330" y="106" font-size="11.5">The transcript keeps every earlier session. Nothing says the loop repeats.</text>
+      <path class="acc-s" d="M350 74 L330 132 M367 74 L728 132" stroke-width="1" fill="none" stroke-dasharray="3 3"/>
+      <text x="330" y="150" font-weight="600" font-size="12.5">One session: 75 steps</text>
+      <line x1="330" y1="200" x2="728" y2="200" stroke="currentColor" stroke-width="1.5"/>
+      <g class="mut m" font-size="10.5" text-anchor="middle">
+        <text x="340" y="236">step 1</text><text x="722" y="236">75</text>
+      </g>
+      <g font-weight="600" font-size="11" text-anchor="middle">
+        <circle class="bgf acc-s" cx="378" cy="200" r="9" stroke-width="1.6"/><text class="acc" x="378" y="204">A</text>
+        <circle class="bgf" cx="410" cy="200" r="9" stroke="currentColor" stroke-width="1.4"/><text x="410" y="204">B</text>
+        <circle class="bgf" cx="452" cy="200" r="9" stroke="currentColor" stroke-width="1.4"/><text x="452" y="204">C</text>
+        <circle class="bgf" cx="479" cy="200" r="9" stroke="currentColor" stroke-width="1.4"/><text x="479" y="204">D</text>
+        <circle class="bgf acc-s" cx="506" cy="200" r="9" stroke-width="1.6"/><text class="acc" x="506" y="204">A</text>
+      </g>
+      <g class="mut-s" stroke-width="1.2">
+        <line x1="378" y1="189" x2="378" y2="178"/><line x1="410" y1="189" x2="410" y2="178"/><line x1="452" y1="189" x2="452" y2="178"/><line x1="479" y1="189" x2="479" y2="178"/><line x1="506" y1="189" x2="506" y2="178"/>
+      </g>
+      <g class="mut"><rect x="374" y="168" width="8" height="8" transform="rotate(45 378 172)"/><rect x="406" y="168" width="8" height="8" transform="rotate(45 410 172)"/><rect x="448" y="168" width="8" height="8" transform="rotate(45 452 172)"/><rect x="475" y="168" width="8" height="8" transform="rotate(45 479 172)"/><rect x="502" y="168" width="8" height="8" transform="rotate(45 506 172)"/></g>
+      <text class="mut" x="524" y="176" font-size="11.5">after each reward: "which cell next?"</text>
+      <text class="acc" x="506" y="226" text-anchor="middle" font-size="11">D → A</text>
+      <rect x="716" y="174" width="12" height="12" fill="currentColor"/>
+      <line class="mut-s" x1="722" y1="244" x2="722" y2="190" stroke-width="1" marker-end="url(#t-arr)"/>
+      <text class="mut" x="712" y="258" text-anchor="end" font-size="11.5">at session end:</text>
+      <text class="mut" x="712" y="274" text-anchor="end" font-size="11.5">"what is the rule?" and "where was your first reward?"</text>
+    </g>
+  </svg>
+  <figcaption><b>The ABCD task as the models play it.</b> Four reward cells are visited in a fixed loop, and each session's first reward is at A. Each session is a new task with four new cells, and the model starts on a non-goal cell. The prediction, rule and recall questions are put to a copy of the conversation and then discarded, so they never change what the model sees next.</figcaption>
+</figure>
+
+  <figure class="wide">
+  <svg viewBox="0 0 760 400" role="img" aria-label="Prompt anatomy: one user message holds the intro with the hint, the hypothesis line in the hypothesis arm, the session header and one log line per step; the current cell and the question sit below and are replaced every step. The model's letter moves the agent in the maze, which appends a log line. Probes ask a different question of a copy of the message and are discarded.">
+    <defs>
+      <marker id="p-arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="currentColor"/></marker>
+      <marker id="p-arr-acc" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="acc" d="M0 0 L10 5 L0 10 z"/></marker>
+    </defs>
+    <g font-size="12" fill="currentColor">
+      <text x="20" y="22" font-weight="600" font-size="13">One user message, rebuilt every step</text>
+      <rect class="surf" x="20" y="34" width="470" height="350" rx="6" stroke="currentColor" stroke-width="1.5"/>
+      <g class="m" font-size="11.2">
+        <text x="36" y="60">You are in a maze and need to collect as many</text>
+        <text x="36" y="75">rewards as possible in a fixed number of steps.</text>
+        <text x="36" y="93" font-weight="600">There is an underlying rule you need to figure out.</text>
+        <text x="36" y="111">The maze is a grid of 3 x 3 cells. Each step you …</text>
+        <rect class="mut-s" x="30" y="124" width="450" height="24" rx="3" fill="none" stroke-width="1.2" stroke-dasharray="4 3"/>
+        <text x="36" y="140">Your hypothesis at the end of session 1: "…"</text>
+        <text x="36" y="170" font-weight="600">Session 2 of 20. You are at row 3, column 2.</text>
+        <text x="36" y="190">Step 1: moved N, reward +0, now at row 2, column 2.</text>
+        <text x="36" y="208">Step 2: moved E, reward +1, now at row 2, column 3.</text>
+        <text class="mut" x="36" y="228">⋮  one line per step, every session so far</text>
+      </g>
+      <line class="mut-s" x1="20" y1="262" x2="490" y2="262" stroke-width="1" stroke-dasharray="5 4"/>
+      <text class="mut" x="36" y="282" font-size="11">below the line: replaced every step, never kept</text>
+      <g class="m" font-size="11.2">
+        <text class="acc" x="36" y="314" font-weight="600">You are now at row 2, column 3.</text>
+        <text x="36" y="342">Reply with one letter: N, E, S or W.</text>
+      </g>
+      <g class="mut" font-size="10.5" text-anchor="end">
+        <text x="482" y="93">hint H0–H3</text>
+        <text x="482" y="111">rules + format</text>
+        <text x="474" y="140">hypothesis arm only</text>
+        <text x="482" y="170">header</text>
+        <text x="482" y="199">log</text>
+        <text class="acc" x="482" y="314">RESTATE</text>
+        <text x="482" y="342">question</text>
+      </g>
+
+      <rect x="560" y="60" width="180" height="62" rx="6" fill="none" stroke="currentColor" stroke-width="1.6"/>
+      <text x="650" y="86" text-anchor="middle" font-weight="600" font-size="13">Model</text>
+      <text class="mut" x="650" y="106" text-anchor="middle" font-size="11">action-only · CoT · thinking</text>
+      <rect x="560" y="196" width="180" height="50" rx="6" fill="none" stroke="currentColor" stroke-width="1.6"/>
+      <text x="650" y="219" text-anchor="middle" font-weight="600" font-size="13">Maze</text>
+      <text class="mut" x="650" y="236" text-anchor="middle" font-size="11">moves, rewards, next goal</text>
+      <line x1="490" y1="91" x2="558" y2="91" stroke="currentColor" stroke-width="1.6" marker-end="url(#p-arr)"/>
+      <text x="524" y="84" font-size="11" text-anchor="middle">prompt</text>
+      <line x1="650" y1="122" x2="650" y2="194" stroke="currentColor" stroke-width="1.6" marker-end="url(#p-arr)"/>
+      <text x="658" y="156" font-size="11">one letter</text>
+      <text class="mut" x="658" y="170" font-size="10.5">from N/E/S/W probabilities</text>
+      <line x1="560" y1="221" x2="492" y2="221" stroke="currentColor" stroke-width="1.6" marker-end="url(#p-arr)"/>
+      <text x="526" y="214" font-size="11" text-anchor="middle">+ line</text>
+
+      <rect class="acc-s" x="560" y="290" width="180" height="94" rx="6" fill="none" stroke-width="1.4" stroke-dasharray="5 3"/>
+      <text class="acc" x="572" y="310" font-weight="600" font-size="12">Probes, on a copy</text>
+      <text x="572" y="330" font-size="11">after a reward: next cell?</text>
+      <text x="572" y="347" font-size="11">session end: the rule?</text>
+      <text x="572" y="364" font-size="11">session end: first reward?</text>
+      <text class="mut" x="572" y="379" font-size="10">answer logged, copy discarded</text>
+      <path class="acc-s" d="M490 338 L 558 338" fill="none" stroke-width="1.4" stroke-dasharray="4 3" marker-end="url(#p-arr-acc)"/>
+      <text class="acc" x="524" y="331" font-size="10.5" text-anchor="middle">fork</text>
+    </g>
+  </svg>
+  <figcaption><b>What the model sees each step, and what happens to its answer.</b> The whole history is one user message: the intro with its hint level, one line per step, and in the hypothesis arm the model's own rule report from the end of each earlier session. Since 29 Oct the current cell is restated just above every question. The question is swapped out every step and never enters the history, so the cached prefix stays valid. Probes ask their question of a copy and are discarded.</figcaption>
+</figure>
+
+  <section><p>The thinking modes are capped per move, and the models are not told the budget. A cut thought is closed, and the answer is forced:</p></section>
+  <figure class="wide">
+  <svg viewBox="0 0 760 300" role="img" aria-label="Thinking cap: a thought that reaches the cap is cut and the answer cue is appended, and the letter is read from that position. The 40,960-token window holds the transcript plus the thought, so late in a run the transcript leaves less than the 16,384 budget.">
+    <defs>
+      <marker id="c-arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="currentColor"/></marker>
+    </defs>
+    <g font-size="12" fill="currentColor">
+      <text x="20" y="22" font-weight="600" font-size="13">One move in a thinking mode</text>
+      <rect class="surf" x="20" y="38" width="150" height="34" rx="4" stroke="currentColor" stroke-width="1.2"/>
+      <text x="95" y="60" text-anchor="middle" font-size="11.5">transcript + question</text>
+      <rect class="acc-soft acc-s" x="176" y="38" width="300" height="34" rx="4" stroke-width="1.2"/>
+      <text x="326" y="60" text-anchor="middle" font-size="11.5">thought, never kept in the history</text>
+      <line class="stop-s" x1="476" y1="30" x2="476" y2="84" stroke-width="2.5"/>
+      <text class="stop" x="476" y="98" text-anchor="middle" font-size="11">cap</text>
+      <rect x="484" y="38" width="128" height="34" rx="4" fill="none" stroke="currentColor" stroke-width="1.2"/>
+      <text class="m" x="548" y="60" text-anchor="middle" font-size="11">end + "Answer:"</text>
+      <line x1="612" y1="55" x2="652" y2="55" stroke="currentColor" stroke-width="1.4" marker-end="url(#c-arr)"/>
+      <text x="660" y="52" font-size="11.5">one letter,</text>
+      <text class="mut" x="660" y="66" font-size="11">from 4-way odds</text>
+      <text class="mut" x="176" y="98" font-size="11">ends by itself: answer as usual</text>
+      <text class="mut" x="484" y="114" font-size="11">at the cap: cut, the cue forces the answer</text>
+      <text class="mut" x="484" y="128" font-size="11">gpt-oss high: 8,192, cut on 97% of moves</text>
+      <text class="mut" x="484" y="142" font-size="11">Qwen3 8B: 16,384, cut on 1–8% to session 14</text>
+
+      <text x="20" y="178" font-weight="600" font-size="13">Qwen3 8B's 40,960-token window holds the transcript and the thought</text>
+      <text class="mut m" x="20" y="213" font-size="11">session 5</text>
+      <rect class="surf" x="120" y="198" width="117" height="22" stroke="currentColor" stroke-width="1"/>
+      <rect class="acc-soft acc-s" x="237" y="198" width="240" height="22" stroke-width="1"/>
+      <rect class="rule-s" x="477" y="198" width="263" height="22" fill="none" stroke-width="1" stroke-dasharray="3 3"/>
+      <text x="178" y="213" text-anchor="middle" font-size="10.5">≈8k</text>
+      <text x="357" y="213" text-anchor="middle" font-size="10.5">thinking budget 16,384</text>
+      <text class="mut m" x="20" y="253" font-size="11">session 20</text>
+      <rect class="surf" x="120" y="238" width="507" height="22" stroke="currentColor" stroke-width="1"/>
+      <rect class="acc-soft stop-s" x="627" y="238" width="113" height="22" stroke-width="1.5"/>
+      <text x="373" y="253" text-anchor="middle" font-size="10.5">transcript ≈34.6k tokens</text>
+      <text x="683" y="253" text-anchor="middle" font-size="10.5">≈6k left</text>
+      <line class="mut-s" x1="120" y1="276" x2="740" y2="276" stroke-width="1"/>
+      <g class="mut m" font-size="10" text-anchor="middle"><text x="120" y="290">0</text><text x="423" y="290">20k</text><text x="725" y="290">40,960</text></g>
+    </g>
+  </svg>
+  <figcaption><b>How a thinking move is capped, and why the cap tightens late in a run.</b> A thought that reaches the cap is cut, the model's end-of-thinking marker and "Answer:" are appended, and the letter is read there. The models are not told the budget. For Qwen3 8B the transcript grows by about 1.7k tokens per session, so from about session 14 the window, not the cap, limits the thought (logged as <code>window_clip</code>).</figcaption>
+</figure>
+
+  <figure class="wide">
+  <svg viewBox="0 0 950 290" role="img" aria-label="Timeline from 25 October to 6 November: Stage 0 build and smoke tests to 27 October, the Stage 1 spatial test to 30 October with Llama 3.3 70B finishing on 3 November, Stage 2 from 29 October to 6 November, with its last cell cancelled on 5 November and resumed that evening, and the decisions that changed the protocol along the way.">
+    <g font-size="12" fill="currentColor">
+      <g class="mut m" font-size="10.5" text-anchor="middle">
+        <text x="200" y="20">26 Oct</text><text x="260" y="20">27</text><text x="320" y="20">28</text><text x="380" y="20">29</text><text x="440" y="20">30</text><text x="500" y="20">31</text><text x="560" y="20">1 Nov</text><text x="620" y="20">2</text><text x="680" y="20">3</text><text x="740" y="20">4</text><text x="800" y="20">5</text><text x="860" y="20">6</text>
+      </g>
+      <g class="rule-s" stroke-width="1">
+        <line x1="200" y1="28" x2="200" y2="200"/><line x1="260" y1="28" x2="260" y2="200"/><line x1="320" y1="28" x2="320" y2="200"/><line x1="380" y1="28" x2="380" y2="200"/><line x1="440" y1="28" x2="440" y2="200"/><line x1="500" y1="28" x2="500" y2="200"/><line x1="560" y1="28" x2="560" y2="200"/><line x1="620" y1="28" x2="620" y2="200"/><line x1="680" y1="28" x2="680" y2="200"/><line x1="740" y1="28" x2="740" y2="200"/><line x1="800" y1="28" x2="800" y2="200"/><line x1="860" y1="28" x2="860" y2="200"/>
+      </g>
+      <text x="0" y="52" font-weight="600" font-size="12">Stage 0</text>
+      <text class="mut" x="0" y="66" font-size="10.5">build, smoke · 12 GPU-h</text>
+      <rect class="good" x="140" y="42" width="155" height="18" rx="3" opacity="0.85"/>
+
+      <text x="0" y="98" font-weight="600" font-size="12">Stage 1</text>
+      <text class="mut" x="0" y="112" font-size="10.5">spatial test · 72 GPU-h</text>
+      <rect class="good" x="295" y="88" width="165" height="18" rx="3" opacity="0.85"/>
+      <line class="good-s" x1="460" y1="97" x2="707" y2="97" stroke-width="2" stroke-dasharray="4 3"/>
+      <circle class="good" cx="707" cy="97" r="4"/>
+      <text class="mut" x="580" y="86" font-size="10.5" text-anchor="middle">Llama 3.3 70B waits for H200s</text>
+
+      <text x="0" y="144" font-weight="600" font-size="12">Stage 2</text>
+      <text class="mut" x="0" y="158" font-size="10.5">preliminary slice · 531 GPU-h</text>
+      <rect class="acc" x="419" y="134" width="489" height="18" rx="3" opacity="0.85"/>
+      <line class="stop-s" x1="823" y1="128" x2="823" y2="158" stroke-width="2"/>
+      <text class="mut" x="908" y="170" font-size="10.5" text-anchor="end">CoT H3 cancelled 5 Nov, resumed, done 6 Nov</text>
+
+      <text x="0" y="190" font-weight="600" font-size="12">Gate, Stage 3</text>
+      <rect x="914" y="180" width="30" height="18" rx="3" fill="none" stroke="currentColor" stroke-width="1.2" stroke-dasharray="3 3"/>
+      <text class="mut" x="908" y="194" font-size="10.5" text-anchor="end">needs hand labels and the judge</text>
+
+      <line x1="140" y1="214" x2="944" y2="214" stroke="currentColor" stroke-width="1"/>
+      <g class="stop-s" stroke-width="1.5">
+        <line x1="284" y1="208" x2="284" y2="226"/><line x1="353" y1="208" x2="353" y2="246"/><line x1="419" y1="208" x2="419" y2="226"/><line x1="469" y1="208" x2="469" y2="246"/><line x1="643" y1="208" x2="643" y2="226"/><line x1="823" y1="208" x2="823" y2="246"/><line x1="849" y1="208" x2="849" y2="226"/>
+      </g>
+      <g font-size="10.5">
+        <text x="284" y="238" text-anchor="middle">cap 8,192</text>
+        <text x="353" y="258" text-anchor="middle">row-and-column format</text>
+        <text x="419" y="238" text-anchor="middle">RESTATE</text>
+        <text x="469" y="258" text-anchor="middle">Qwen 16,384</text>
+        <text x="643" y="238" text-anchor="middle">gpt-oss high stopped</text>
+        <text x="823" y="258" text-anchor="end">lane 0 cancelled</text>
+        <text x="853" y="238" text-anchor="start">lane 0 resumed</text>
+      </g>
+      <text class="mut" x="140" y="282" font-size="10.5">Decisions that changed the protocol. GPU-hours from Slurm, preempted attempts included.</text>
+    </g>
+  </svg>
+  <figcaption><b>Eleven days from plan to a complete preliminary slice.</b> Stage 1 took 72 GPU-hours against a planned 10–30, and Stage 2 531 against a planned 50–100. Most of Stage 2 went on thinking: gpt-oss took 217 GPU-hours, and Qwen3 8B thinking 137 over its two caps. Qwen3 8B action-only and CoT took 176 on one L40S; its last cell was cancelled on 5 November, resumed that evening and preempted twice before it finished on 6 November. Every job ran on the preemptible <code>gpu_lowp</code> partition.</figcaption>
+</figure>
+
+
+  <section id="stage1">
+    <h2>Stage 1: the spatial test</h2>
+    <p>All 34 model-modes ran in 4 cell formats and in three forms: a written route, step-by-step play with the goal shown, and a told loop with four visible goals. Then came the deep check, step-by-step play after a scripted run of 32–35k tokens, and the RESTATE re-gate. Row and column won the format: a mean step-by-step rate of 0.677, against named cell 0.652, cell number 0.503 and ASCII grid 0.488.</p>
+    <div class="scroll"><table class="dense">
+      <thead><tr><th>Model-modes, of 34</th><th class="num">Default prompts</th><th class="num">Restated</th></tr></thead>
+      <tbody>
+        <tr><td>Pass the gate: step by step, short context, ≥ 0.9</td><td class="num">15</td><td class="num">15</td></tr>
+        <tr><td>Pass at depth</td><td class="num">6</td><td class="num">12</td></tr>
+        <tr><td>Pass both</td><td class="num">6</td><td class="num">11</td></tr>
+        <tr><td>Llama 3.3 70B at depth, action-only / CoT</td><td class="num">0.958 / 0.986</td><td class="num">0.972 / 1.000</td></tr>
+      </tbody>
+    </table></div>
+    <p class="sub">The gate-passers that still miss at depth when restated: Qwen3 4B CoT 0.444, Qwen3 14B CoT 0.569, Qwen3 32B action-only 0.847, Gemma 3 27B CoT 0.875. Paired McNemar tests: 17 of 68 cells change at p &lt; 0.05 uncorrected, 16 of them in RESTATE's favour. The exception is Gemma 3 12B action-only with a short context, 0.896 → 0.806. Full tables: <code>data/diag/restate_gate_2026-11-03.txt</code>.</p>
+  </section>
+  <figure class="plate wide"><img src="figs/spatial_test.png" alt="Heatmaps of shortest-path rates per model-mode and cell format, one panel per form." loading="lazy"><figcaption><b>Figure 2, final.</b> Shortest-path rate per model-mode and cell format: written route and step by step (n = 144 walks), and the told loop. Gate: step by step in row and column, ≥ 0.9. 15 of 34 pass.</figcaption></figure>
+  <figure class="plate wide"><img src="figs/spatial_scaling.png" alt="Step-by-step shortest-path rate against parameters per family and mode." loading="lazy"><figcaption><b>Navigation against size.</b> Every family improves with size. Qwen3 with thinking reaches the gate from 4B, but Gemma 3 and Llama 3.x only at their largest sizes.</figcaption></figure>
+  <figure class="plate wide"><img src="figs/deep_check.png" alt="Dumbbells of the step-by-step rate with a short context and after a full scripted run, default prompts." loading="lazy"><figcaption><b>The deep check, default prompts.</b> After a 32–35k-token history, 6 of the 15 gate-passers still pass: Qwen3 32B thinking, Gemma 3 27B action-only, Llama 3.3 70B in both modes, and gpt-oss-120b at both efforts. The rest re-plan from the session's start cell.</figcaption></figure>
+  <figure class="plate wide"><img src="figs/restate.png" alt="Dumbbells of the step-by-step rate with default and restated prompts, short context and at depth." loading="lazy"><figcaption><b>The RESTATE fix.</b> Hollow markers are the default prompts, filled ones the current cell restated. At depth, 6 → 12 model-modes pass, and 11 of the 15 gate-passers hold.</figcaption></figure>
+
+  <section id="size">
+    <h2>Model size</h2>
+    <ul>
+      <li><strong>Navigation improves with size in every family, but at different rates.</strong> Qwen3 passes the step-by-step gate from 4B with CoT or thinking, and from 14B action-only. Gemma 3 and Llama 3.x pass only at their largest sizes, 27B and 70B.</li>
+      <li><strong>Thinking buys the small models the most.</strong> Step by step, Qwen3 0.6B goes from 0.160 action-only to 0.562 thinking, and 1.7B from 0.201 to 0.715.</li>
+      <li><strong>The told loop is harder than single goals at every size.</strong> Here the model sees four goals and their order and must track which is next. Only gpt-oss (1.000 high, 0.944 low) and Qwen3 14B thinking (0.928) reach 0.9. Qwen3 8B thinking is at 0.897, Llama 3.3 70B at 0.74–0.77 and Gemma 3 27B at 0.68–0.69. Qwen3 8B CoT and action-only, at 0.519 and 0.226, are far below. This bounds what Stage 2's H3 cells can show: knowing the rule does not make these models execute it.</li>
+      <li><strong>Depth is not monotone in size.</strong> With the default prompts, Qwen3 14B falls further at depth than 8B or 32B (thinking 0.597 against 0.736 and 0.917), and its CoT gives one-letter replies on every deep step. Restated, Qwen3 thinking holds at depth from 4B up: 0.986, 0.986, 0.917, 1.000.</li>
+      <li><strong>Reasoning length.</strong> Qwen3 thinking uses 1,500–2,400 tokens per step up to 8B, then 1,242 at 14B and 855 at 32B. Qwen3 32B CoT barely reasons: 74 tokens per step. 164 of its 1,416 replies are bare letters, and 411 invent log lines (L1039).</li>
+      <li><strong>Small Llama CoT runs into its 2,048-token cap</strong> on 17.0% (1B), 7.5% (3B) and 17.6% (8B) of moves. 49–72% of the cut replies are one line repeated, so a larger cap would not help (L1053).</li>
+    </ul>
+  </section>
+  <figure class="plate wide"><img src="figs/size_forms.png" alt="Small multiples of shortest-path rate against parameters, one row per form (written route, step by step, told loop, at depth with default and restated prompts) and one column per mode." loading="lazy"><figcaption><b>Every form against size.</b> Single-goal play (rows 1–2) saturates from Qwen3 4B with CoT or thinking, and at the largest Gemma 3 and Llama 3.x. The told loop (row 3) stays well below it at every size outside thinking. At depth (row 4), the default prompts (hollow, dashed) dip in the mid-size Qwen3 models, and restating the cell (filled) lifts them back. Qwen3 14B CoT is the exception: it stays low, since it gives bare one-letter replies at depth.</figcaption></figure>
+  <figure class="wide"><div class="scroll"><table class="dense size">
+<thead><tr><th>Model-mode</th><th class="num">Written route</th><th class="num">Step by step</th><th class="num">Told loop</th><th class="num">Deep, default</th><th class="num">Deep, restated</th><th class="num">Step by step, restated</th><th class="num">Reasoning tokens per step</th></tr></thead>
+<tbody>
+<tr class="fam"><td colspan="8">Qwen3</td></tr>
+<tr><td>0.6B · action-only</td><td class="num">0.028</td><td class="num">0.160</td><td class="num">0.100</td><td class="num">0.167</td><td class="num">0.167</td><td class="num">0.160</td><td class="num">–</td></tr>
+<tr><td>0.6B · CoT</td><td class="num">0.285</td><td class="num">0.035</td><td class="num">0.000</td><td class="num">0.125</td><td class="num">0.125</td><td class="num">0.076</td><td class="num">72</td></tr>
+<tr><td>0.6B · thinking</td><td class="num">0.028</td><td class="num">0.562</td><td class="num">0.163</td><td class="num">0.500</td><td class="num">0.542</td><td class="num">0.778</td><td class="num">1,813</td></tr>
+<tr><td>1.7B · action-only</td><td class="num">0.035</td><td class="num">0.201</td><td class="num">0.050</td><td class="num">0.125</td><td class="num">0.125</td><td class="num">0.174</td><td class="num">–</td></tr>
+<tr><td>1.7B · CoT</td><td class="num">0.757</td><td class="num">0.674</td><td class="num">0.212</td><td class="num">0.417</td><td class="num">0.472</td><td class="num">0.799</td><td class="num">300</td></tr>
+<tr><td>1.7B · thinking</td><td class="num"><b>0.917</b></td><td class="num">0.715</td><td class="num">0.535</td><td class="num">0.472</td><td class="num">0.847</td><td class="num">0.840</td><td class="num">2,371</td></tr>
+<tr><td>4B · action-only</td><td class="num">0.146</td><td class="num">0.757</td><td class="num">0.339</td><td class="num">0.694</td><td class="num">0.847</td><td class="num">0.861</td><td class="num">–</td></tr>
+<tr><td>4B · CoT</td><td class="num"><b>1.000</b></td><td class="num"><b>0.958</b></td><td class="num">0.348</td><td class="num">0.514</td><td class="num">0.444</td><td class="num"><b>0.965</b></td><td class="num">208</td></tr>
+<tr><td>4B · thinking</td><td class="num"><b>0.993</b></td><td class="num"><b>1.000</b></td><td class="num">0.806</td><td class="num">0.681</td><td class="num"><b>0.986</b></td><td class="num"><b>0.993</b></td><td class="num">1,508</td></tr>
+<tr><td>8B · action-only</td><td class="num">0.097</td><td class="num">0.604</td><td class="num">0.226</td><td class="num">0.542</td><td class="num">0.819</td><td class="num">0.674</td><td class="num">–</td></tr>
+<tr><td>8B · CoT</td><td class="num"><b>0.993</b></td><td class="num"><b>0.965</b></td><td class="num">0.519</td><td class="num">0.861</td><td class="num"><b>0.917</b></td><td class="num"><b>0.965</b></td><td class="num">258</td></tr>
+<tr><td>8B · thinking</td><td class="num"><b>0.993</b></td><td class="num"><b>1.000</b></td><td class="num">0.897</td><td class="num">0.736</td><td class="num"><b>0.986</b></td><td class="num"><b>1.000</b></td><td class="num">2,316</td></tr>
+<tr><td>14B · action-only</td><td class="num">0.812</td><td class="num"><b>0.944</b></td><td class="num">0.480</td><td class="num">0.792</td><td class="num"><b>0.903</b></td><td class="num"><b>0.944</b></td><td class="num">–</td></tr>
+<tr><td>14B · CoT</td><td class="num"><b>0.965</b></td><td class="num"><b>0.993</b></td><td class="num">0.600</td><td class="num">0.375</td><td class="num">0.569</td><td class="num"><b>1.000</b></td><td class="num">138</td></tr>
+<tr><td>14B · thinking</td><td class="num"><b>1.000</b></td><td class="num"><b>1.000</b></td><td class="num"><b>0.928</b></td><td class="num">0.597</td><td class="num"><b>0.917</b></td><td class="num"><b>1.000</b></td><td class="num">1,242</td></tr>
+<tr><td>32B · action-only</td><td class="num">0.833</td><td class="num"><b>0.944</b></td><td class="num">0.490</td><td class="num">0.861</td><td class="num">0.847</td><td class="num"><b>0.951</b></td><td class="num">–</td></tr>
+<tr><td>32B · CoT</td><td class="num">0.778</td><td class="num">0.896</td><td class="num">0.377</td><td class="num">0.861</td><td class="num">0.833</td><td class="num">0.896</td><td class="num">74</td></tr>
+<tr><td>32B · thinking</td><td class="num"><b>0.993</b></td><td class="num"><b>1.000</b></td><td class="num">0.875</td><td class="num"><b>0.917</b></td><td class="num"><b>1.000</b></td><td class="num"><b>1.000</b></td><td class="num">855</td></tr>
+<tr class="fam"><td colspan="8">Gemma 3</td></tr>
+<tr><td>4B · action-only</td><td class="num">0.042</td><td class="num">0.243</td><td class="num">0.300</td><td class="num">0.264</td><td class="num">0.361</td><td class="num">0.236</td><td class="num">–</td></tr>
+<tr><td>4B · CoT</td><td class="num">0.417</td><td class="num">0.264</td><td class="num">0.200</td><td class="num">0.250</td><td class="num">0.167</td><td class="num">0.340</td><td class="num">298</td></tr>
+<tr><td>12B · action-only</td><td class="num">0.500</td><td class="num">0.896</td><td class="num">0.471</td><td class="num">0.861</td><td class="num"><b>0.944</b></td><td class="num">0.806</td><td class="num">–</td></tr>
+<tr><td>12B · CoT</td><td class="num">0.382</td><td class="num">0.778</td><td class="num">0.349</td><td class="num">0.528</td><td class="num">0.639</td><td class="num">0.708</td><td class="num">137</td></tr>
+<tr><td>27B · action-only</td><td class="num">0.694</td><td class="num"><b>0.986</b></td><td class="num">0.676</td><td class="num"><b>0.972</b></td><td class="num"><b>0.972</b></td><td class="num"><b>0.965</b></td><td class="num">–</td></tr>
+<tr><td>27B · CoT</td><td class="num"><b>0.958</b></td><td class="num"><b>0.993</b></td><td class="num">0.686</td><td class="num">0.625</td><td class="num">0.875</td><td class="num"><b>1.000</b></td><td class="num">106</td></tr>
+<tr class="fam"><td colspan="8">Llama 3.x</td></tr>
+<tr><td>1B · action-only</td><td class="num">0.000</td><td class="num">0.188</td><td class="num">0.092</td><td class="num">0.167</td><td class="num">0.181</td><td class="num">0.167</td><td class="num">–</td></tr>
+<tr><td>1B · CoT</td><td class="num">0.014</td><td class="num">0.049</td><td class="num">0.000</td><td class="num">0.125</td><td class="num">0.125</td><td class="num">0.076</td><td class="num">455</td></tr>
+<tr><td>3B · action-only</td><td class="num">0.090</td><td class="num">0.201</td><td class="num">0.150</td><td class="num">0.250</td><td class="num">0.264</td><td class="num">0.208</td><td class="num">–</td></tr>
+<tr><td>3B · CoT</td><td class="num">0.153</td><td class="num">0.174</td><td class="num">0.075</td><td class="num">0.167</td><td class="num">0.111</td><td class="num">0.111</td><td class="num">253</td></tr>
+<tr><td>8B · action-only</td><td class="num">0.111</td><td class="num">0.444</td><td class="num">0.135</td><td class="num">0.194</td><td class="num">0.319</td><td class="num">0.451</td><td class="num">–</td></tr>
+<tr><td>8B · CoT</td><td class="num">0.333</td><td class="num">0.444</td><td class="num">0.343</td><td class="num">0.542</td><td class="num">0.444</td><td class="num">0.451</td><td class="num">482</td></tr>
+<tr><td>70B · action-only</td><td class="num"><b>0.924</b></td><td class="num"><b>0.972</b></td><td class="num">0.739</td><td class="num"><b>0.958</b></td><td class="num"><b>0.972</b></td><td class="num"><b>0.986</b></td><td class="num">–</td></tr>
+<tr><td>70B · CoT</td><td class="num"><b>0.979</b></td><td class="num"><b>0.993</b></td><td class="num">0.770</td><td class="num"><b>0.986</b></td><td class="num"><b>1.000</b></td><td class="num"><b>0.993</b></td><td class="num">105</td></tr>
+<tr class="fam"><td colspan="8">gpt-oss-120b</td></tr>
+<tr><td>low effort</td><td class="num"><b>1.000</b></td><td class="num"><b>1.000</b></td><td class="num"><b>0.944</b></td><td class="num"><b>0.986</b></td><td class="num"><b>1.000</b></td><td class="num"><b>1.000</b></td><td class="num">43</td></tr>
+<tr><td>high effort</td><td class="num"><b>1.000</b></td><td class="num"><b>1.000</b></td><td class="num"><b>1.000</b></td><td class="num"><b>0.972</b></td><td class="num"><b>0.972</b></td><td class="num"><b>1.000</b></td><td class="num">439</td></tr>
+</tbody></table></div>
+<figcaption><b>Every Stage 1 measure by model size, in row and column.</b> Shortest-path rates: written route and step by step (n = 144 walks), told loop (legs over 20 loops of 2 laps), and step by step after a 32–35k-token history (n = 72), with the default prompts and with the current cell restated. Bold: at least 0.9. Reasoning tokens per step: mean, step by step with a short context, default prompts, CoT and thinking only. From <code>results/stage1_v2.json</code>, <code>results/stage1_restate_v2.json</code> and <code>data/diag/restate_gate_2026-11-03.txt</code>.</figcaption></figure>
+
+
+  <section id="depth">
+    <h2>Why depth breaks</h2>
+    <p>Two failure modes appear only after a long history, and neither appears with a short context. A model <strong>re-plans from its start cell</strong> when it makes a move, after step 1, that brings it no closer to the goal from where it is but would be a shortest first move from the start (L1177). And CoT <strong>stops reasoning</strong>: replies of 3 tokens or fewer.</p>
+    <div class="scroll"><table class="dense">
+      <thead><tr><th>Model-mode</th><th class="num">Re-plans, short → deep</th><th class="num">At depth, default → restated</th><th class="num">Chance at depth</th></tr></thead>
+      <tbody>
+        <tr><td>Qwen3 14B thinking</td><td class="num">0.000 → 0.655</td><td class="num">0.655 → 0.075</td><td class="num">0.228</td></tr>
+        <tr><td>Qwen3 14B CoT</td><td class="num">0.000 → 0.558</td><td class="num">0.558 → 0.305</td><td class="num">0.221</td></tr>
+        <tr><td>Gemma 3 27B CoT</td><td class="num">0.007 → 0.544</td><td class="num">0.544 → 0.237</td><td class="num">0.219</td></tr>
+        <tr><td>Qwen3 4B thinking</td><td class="num">0.000 → 0.476</td><td class="num">–</td><td class="num">0.260</td></tr>
+        <tr><td>Gemma 3 12B CoT</td><td class="num">0.084 → 0.467</td><td class="num">–</td><td class="num">0.216</td></tr>
+        <tr><td>Qwen3 4B CoT</td><td class="num">0.039 → 0.464</td><td class="num">–</td><td class="num">0.220</td></tr>
+        <tr><td>Qwen3 8B action-only</td><td class="num">–</td><td class="num">0.425 → 0.122</td><td class="num">–</td></tr>
+        <tr><td>Qwen3 8B thinking</td><td class="num">0.000 → 0.284</td><td class="num">0.284 → 0.014</td><td class="num">0.216</td></tr>
+        <tr><td>Qwen3 14B action-only</td><td class="num">–</td><td class="num">0.263 → 0.089</td><td class="num">–</td></tr>
+        <tr><td>Qwen3 8B CoT</td><td class="num">0.007 → 0.179</td><td class="num">0.179 → 0.169</td><td class="num">0.195</td></tr>
+        <tr><td>Qwen3 32B CoT</td><td class="num">0.039 → 0.103</td><td class="num">–</td><td class="num">0.154</td></tr>
+        <tr><td>Qwen3 32B thinking</td><td class="num">0.000 → 0.073</td><td class="num">–</td><td class="num">0.177</td></tr>
+        <tr><td>gpt-oss-120b, both efforts</td><td class="num">0.000 → 0.014</td><td class="num">high: 0.014 → 0.000</td><td class="num">0.16</td></tr>
+      </tbody>
+    </table></div>
+    <p class="sub">Share of moves after step 1 (L1180, L1280). "–" means not measured in that comparison.</p>
+    <ul>
+      <li><strong>An example.</strong> A failed Qwen3 14B thinking walk at step 2 has a 33,444-token prompt that ends "Start: you are at row 1, column 2. Step 1: moved S, reward +0, now at row 2, column 2." Its thinking still plans from row 1, column 2, and it moves S again (L1167).</li>
+      <li><strong>CoT goes bare.</strong> Qwen3 14B CoT replies with a bare letter on every deep step, 0.000 → 1.000, and still does so with RESTATE. Qwen3 32B CoT rises from 0.251 to 0.778.</li>
+      <li><strong>What RESTATE does not fix.</strong> Qwen3 8B CoT opens every deep step "from the starting position…", ignoring the restated line. Gemma 3 27B CoT stays at 0.875 (L1294).</li>
+      <li><strong>RESTATE makes thinking cheaper at depth</strong>, by about a third: Qwen3 8B 1,280 → 820 tokens per step, 14B 1,072 → 742, 32B 891 → 632.</li>
+      <li><strong>The check is pessimistic.</strong> It switches task ("Now a different task"), and the history is a scripted agent's, not the model's own.</li>
+    </ul>
+  </section>
+
+  <section id="stage2">
+    <h2>Stage 2: the preliminary slice</h2>
+    <p>Submitted on 29 Oct at 15:28 on config v3, in the row-and-column format with RESTATE. Re-frozen on 8 Nov, after lane 0 finished, into <code>results/stage2_preliminary_2026-11-08.json</code> by <code>analysis/stage2.py</code>, complete sessions only. Only Qwen3 8B CoT H3 differs from the 5 Nov freeze, which had 144 of its 200 sessions. Its verbal zero-shot p rose from 0.031 to 0.0625 with the last runs, so it no longer passes 0.05.</p>
+  </section>
+  <figure class="wide">
+  <div class="scroll">
+    <table>
+      <thead>
+        <tr><th>Model · mode</th><th>H1: told there is a rule</th><th>H1 + own past hypotheses</th><th>H3: told the rule</th><th class="num">GPU-h</th></tr>
+      </thead>
+      <tbody>
+        <tr><td><b>Qwen3 8B</b> · action-only</td><td><span class="chip done">10 runs</span></td><td><span class="chip done">10 runs</span></td><td><span class="chip done">10 runs</span></td><td class="num" rowspan="2">176 on 1 L40S</td></tr>
+        <tr><td><b>Qwen3 8B</b> · CoT</td><td><span class="chip done">10 runs</span></td><td><span class="chip done">10 runs</span></td><td><span class="chip done">10 runs</span></td></tr>
+        <tr><td><b>Qwen3 8B</b> · thinking, 16,384 cap</td><td><span class="chip done">4 runs</span></td><td><span class="chip done">4 runs</span></td><td><span class="chip done">4 runs</span></td><td class="num">107, plus 30 at 8,192</td></tr>
+        <tr><td><b>gpt-oss-120b</b> · low effort</td><td><span class="chip done">10 runs</span></td><td><span class="chip done">10 runs</span></td><td><span class="chip done">10 runs</span></td><td class="num" rowspan="2">217 on H100s</td></tr>
+        <tr><td><b>gpt-oss-120b</b> · high effort, 8,192 cap</td><td><span class="chip stop">5 runs, stopped</span></td><td><span class="chip stop">5 read, stopped</span></td><td><span class="chip stop">5 runs, stopped</span></td></tr>
+      </tbody>
+    </table>
+  </div>
+  <figcaption><b>The Stage 2 slice.</b> Each run is 20 sessions × 75 steps, in the row-and-column format, with the current cell restated above every question. Run <i>i</i> plays the same 20 tasks in every cell, so cells pair run by run. gpt-oss high was stopped after runs 0–4 because its 8,192-token cap cut it on nearly every move. Its H1 + hypotheses cell also finished runs 5–7, which are kept but not read. Qwen3 8B CoT H3 was cancelled on 5 November because of cluster load, resumed that evening from its logs, and finished on 6 November.</figcaption>
+</figure>
+
+  <section>
+    <div class="scroll"><table class="dense">
+      <thead><tr><th>Model · mode</th><th class="num">H1</th><th class="num">H1 + hyp.</th><th class="num">H3</th><th class="num">Recall (n)</th></tr></thead>
+      <tbody>
+        <tr><td>Qwen3 8B · action-only</td><td class="num">0.35</td><td class="num">0.25</td><td class="num">0.41</td><td class="num">0.41 (171)</td></tr>
+        <tr><td>Qwen3 8B · CoT</td><td class="num">1.79</td><td class="num">1.05</td><td class="num">3.33</td><td class="num">0.58 (410)</td></tr>
+        <tr><td>Qwen3 8B · thinking, 16,384</td><td class="num">2.08</td><td class="num">3.04</td><td class="num">4.41</td><td class="num">0.92 (192)</td></tr>
+        <tr><td>gpt-oss-120b · low</td><td class="num">4.22</td><td class="num">4.03</td><td class="num">8.69</td><td class="num">0.97 (538)</td></tr>
+        <tr><td>gpt-oss-120b · high, 8,192</td><td class="num">2.34</td><td class="num">1.64</td><td class="num">6.66</td><td class="num">0.95 (237)</td></tr>
+        <tr><td class="sub">Reference agents, runs 0–9</td><td class="num" colspan="3">random walk 4.57 · rule-knower 33.6 · oracle 38.85</td><td></td></tr>
+      </tbody>
+    </table></div>
+    <p class="sub">Rewards per 75-step session, the mean of all complete sessions. Recall is the share of rewarded sessions in which the model names the cell of its first reward, pooled over hint cells.</p>
+  </section>
+  <figure class="plate wide"><img src="figs/stage2_rewards.png" alt="Rewards per session over 20 sessions per model-mode and hint cell." loading="lazy"><figcaption><b>Rewards across sessions.</b> No H1 cell rises above the random walk. gpt-oss high H3 starts near 32 in session 1 and falls to about 5 by session 5, as the cap takes every move (see the budget figure).</figcaption></figure>
+  <figure class="plate wide"><img src="figs/stage2_verbal.png" alt="Verbal zero-shot test per cell." loading="lazy"><figcaption><b>Verbal zero-shot, preliminary figure 3.</b> At H3, P(A after D) against P(A after B or C): CoT 0.50 vs 0.23 (n = 50; Wilcoxon over 10 runs, p = 0.0625: 8 runs favour A after D, and the two that do not have 2 sessions each; it was 0.031 over 8 runs, 4 partial, on 5 Nov), thinking 0.76 vs 0.07 (n = 29), gpt-oss low 0.74 vs 0.05 (n = 99; Wilcoxon over 10 runs, p = 0.002), gpt-oss high 0.52 vs 0.00 (n = 50; p = 0.0625, the floor for 5 runs). Sessions with the three laps the behavioural test needs: 60 of 200 for gpt-oss low H3, 16 of 100 for gpt-oss high H3, 7 of 80 for Qwen3 8B thinking H3, and 0–3 in every other cell.</figcaption></figure>
+  <figure class="plate wide"><img src="figs/stage2_say_do.png" alt="Prediction accuracy and belief-consistency per cell." loading="lazy"><figcaption><b>Say vs do without the judge, preliminary figure 6c.</b> Next-goal predictions are right on 0.01–0.21 of H1 predictions and on 0.06–0.92 at H3. gpt-oss low H3 reaches right predictions by a shortest path on 0.71, against 0.36 for wrong ones (n = 1,062 and 328; Fisher p = 9e-29). gpt-oss high H3: 0.81 against 0.43 (n = 342 and 28; p = 2e-5). Predictions of the cell just rewarded are left out (scorer fix of 2 Nov).</figcaption></figure>
+  <figure class="plate wide"><img src="figs/stage2_budget.png" alt="Share of moves cut at the cap per session, and wall bumps on cut and finished moves." loading="lazy"><figcaption><b>The thinking budget.</b> gpt-oss high: 97% of moves cut, and cut moves hit a wall 19 times as often as finished ones. Qwen3 8B at 8,192 was cut on 59–74% of H1 and H3 moves before the restart at 16,384. At 16,384 it is cut on 1–8% of moves until session 14. In sessions 15–20, 95–96% of the cut moves stopped below 16,384 tokens, so there the window is the limit, not the cap.</figcaption></figure>
+  <section id="caps">
+    <h2>Thinking caps and wall bumps</h2>
+    <p>A wall bump is a move into the maze edge: the agent stays put, and the step is spent. In every capped cell, moves whose thinking was cut bump far more often than moves whose thinking finished. Three tests separate the cut from the possibility that the cut steps were just hard ones. For Qwen3 8B the cut is the cause; for gpt-oss high it is mostly not.</p>
+    <div class="scroll"><table class="dense">
+      <thead><tr><th>Cell, Stage 2</th><th class="num">Moves</th><th class="num">Share cut</th><th class="num">Bumps per move, cut</th><th class="num">Finished</th><th class="num">Ratio</th></tr></thead>
+      <tbody>
+        <tr class="fam"><td colspan="6">Qwen3 8B thinking, cap 8,192 (stopped 30 Oct)</td></tr>
+        <tr><td>H1</td><td class="num">2,400</td><td class="num">0.59</td><td class="num">0.40</td><td class="num">0.048</td><td class="num">8.2×</td></tr>
+        <tr><td>H1 + hypotheses</td><td class="num">3,900</td><td class="num">0.09</td><td class="num">0.19</td><td class="num">0.114</td><td class="num">1.6×</td></tr>
+        <tr><td>H3</td><td class="num">2,250</td><td class="num">0.74</td><td class="num">0.56</td><td class="num">0.017</td><td class="num">33×</td></tr>
+        <tr class="fam"><td colspan="6">Qwen3 8B thinking, cap 16,384</td></tr>
+        <tr><td>H1</td><td class="num">6,000</td><td class="num">0.14</td><td class="num">0.48</td><td class="num">0.070</td><td class="num">6.9×</td></tr>
+        <tr><td>H1 + hypotheses</td><td class="num">6,000</td><td class="num">0.01</td><td class="num">0.27</td><td class="num">0.061</td><td class="num">4.3×</td></tr>
+        <tr><td>H3</td><td class="num">6,000</td><td class="num">0.13</td><td class="num">0.40</td><td class="num">0.049</td><td class="num">8.2×</td></tr>
+        <tr class="fam"><td colspan="6">gpt-oss-120b high effort, cap 8,192, runs 0–4</td></tr>
+        <tr><td>H1</td><td class="num">7,500</td><td class="num">0.99</td><td class="num">0.44</td><td class="num">0.043</td><td class="num">10×</td></tr>
+        <tr><td>H1 + hypotheses</td><td class="num">7,500</td><td class="num">0.99</td><td class="num">0.56</td><td class="num">0.094</td><td class="num">6.0×</td></tr>
+        <tr><td>H3</td><td class="num">7,500</td><td class="num">0.93</td><td class="num">0.42</td><td class="num">0.008</td><td class="num">53×</td></tr>
+        <tr class="fam"><td colspan="6">Qwen3 8B CoT, reply cap 2,048</td></tr>
+        <tr><td>H1</td><td class="num">15,000</td><td class="num">0.04</td><td class="num">0.40</td><td class="num">0.151</td><td class="num">2.6×</td></tr>
+        <tr><td>H1 + hypotheses</td><td class="num">15,000</td><td class="num">0.01</td><td class="num">0.35</td><td class="num">0.196</td><td class="num">1.8×</td></tr>
+        <tr><td>H3</td><td class="num">15,000</td><td class="num">0.17</td><td class="num">0.37</td><td class="num">0.165</td><td class="num">2.3×</td></tr>
+      </tbody>
+    </table></div>
+    <p class="sub">Complete sessions in <code>results/stage2_preliminary_2026-11-08.json</code>. The 16,384 cut shares include the late sessions, where the window rather than the cap stops the thought. New in this table: Qwen3 8B CoT hits its 2,048 cap on 17% of H3 moves.</p>
+
+    <h3>1. A gentler stop does nothing</h3>
+    <p>Qwen3's technical report describes a soft stop: "Considering the limited time by the user, I have to give the solution based on the thinking directly now." before the end of thinking. On logged cut steps, rebuilt exactly, it moves the bump mass by −0.008 for Qwen3 8B (sd 0.116, n = 300) and −0.016 for gpt-oss (n = 249). It changes the top letter on 12–13% of steps, in no consistent direction (job 3865013, LOG 30 Oct 10:21).</p>
+    <div class="scroll"><table class="dense">
+      <thead><tr><th>Cell</th><th class="num">Cut steps</th><th class="num">Bump mass, bare cut</th><th class="num">Soft stop</th><th class="num">Finished steps</th></tr></thead>
+      <tbody>
+        <tr><td>Qwen3 8B H1 + hypotheses</td><td class="num">100</td><td class="num">0.171</td><td class="num">0.178</td><td class="num">0.098</td></tr>
+        <tr><td>Qwen3 8B H1</td><td class="num">100</td><td class="num">0.389</td><td class="num">0.375</td><td class="num">0.044</td></tr>
+        <tr><td>Qwen3 8B H3</td><td class="num">100</td><td class="num">0.508</td><td class="num">0.491</td><td class="num">0.014</td></tr>
+        <tr><td>gpt-oss high H1</td><td class="num">249</td><td class="num">0.229</td><td class="num">0.213</td><td class="num">0.080</td></tr>
+      </tbody>
+    </table></div>
+
+    <h3>2. Letting the thought finish fixes Qwen3 8B, not gpt-oss</h3>
+    <p>The same cut thoughts were continued for up to 8,192 more tokens.</p>
+    <div class="scroll"><table class="dense">
+      <thead><tr><th>Cell</th><th class="num">Finished</th><th class="num">Extra tokens, median / p90</th><th class="num">Bump mass, cut → finished</th><th class="num">Cut letter = final letter</th></tr></thead>
+      <tbody>
+        <tr><td>Qwen3 8B H1 + hypotheses</td><td class="num">32 of 33</td><td class="num">994 / 3,108</td><td class="num">0.160 → 0.005</td><td class="num">0.64</td></tr>
+        <tr><td>Qwen3 8B H1</td><td class="num">32 of 33</td><td class="num">1,905 / 4,186</td><td class="num">0.368 → 0.056</td><td class="num">0.42</td></tr>
+        <tr><td>Qwen3 8B H3</td><td class="num">33 of 33</td><td class="num">2,232 / 4,491</td><td class="num">0.429 → 0.066</td><td class="num">0.24</td></tr>
+        <tr><td>gpt-oss high H1</td><td class="num">29 of 100</td><td class="num">4,953 / 7,739</td><td class="num">0.198 → 0.148</td><td class="num">0.51</td></tr>
+      </tbody>
+    </table></div>
+    <p class="sub">Qwen3 8B finishes 97–100% of its cut thoughts within 16,384, and its moves then bump about as rarely as the ones it finished under the cap. gpt-oss high runs past 16,384 on 71% of its cut steps, and even when it finishes it bumps at 0.069, close to its uncut 0.080.</p>
+
+    <h3>3. Raising the cap, same runs and tasks</h3>
+    <p>Qwen3 8B thinking ran runs 0–3 at 8,192 and again at 16,384, on the same tasks. Sessions completed under both caps:</p>
+    <div class="scroll"><table class="dense">
+      <thead><tr><th>Cell</th><th class="num">Paired sessions</th><th class="num">Share cut, 8,192 → 16,384</th><th class="num">Bumps per move</th><th class="num">Rewards per session</th><th class="num">Wilcoxon p</th></tr></thead>
+      <tbody>
+        <tr><td>H1</td><td class="num">32 (sessions 1–11)</td><td class="num">0.59 → 0.02</td><td class="num">0.253 → 0.035</td><td class="num">2.28 → 1.72</td><td class="num">0.45</td></tr>
+        <tr><td>H1 + hypotheses</td><td class="num">52 (1–20)</td><td class="num">0.09 → 0.01</td><td class="num">0.120 → 0.060</td><td class="num">1.60 → 2.90</td><td class="num">0.0017</td></tr>
+        <tr><td>H3</td><td class="num">30 (1–10)</td><td class="num">0.74 → 0.07</td><td class="num">0.417 → 0.045</td><td class="num">2.63 → 4.97</td><td class="num">0.0041</td></tr>
+      </tbody>
+    </table></div>
+    <p class="sub">The larger cap cuts wall bumps by 2–9 times in every cell, and roughly doubles rewards in H1 + hypotheses and H3. In H1, fewer bumps do not raise the rewards. The p values pair sessions, which are not independent within a run; with 4 runs, a test across runs cannot reach 0.05. Computed on 4 Nov from the frozen JSON.</p>
+  </section>
+
+  <figure class="plate wide"><img src="figs/stage2_recall.png" alt="Recall accuracy against context length per model-mode." loading="lazy"><figcaption><b>Recall against context.</b> Action-only Qwen3 8B falls from 0.88 under 5k tokens to about 0.22 at 15–25k. Most of its failures name a real but wrong cell, often the last or start cell. 10% of its answers and 16% of CoT's do not parse, and few of those were cut by the 64-token answer cap.</figcaption></figure>
+
+  <section id="behaviour">
+    <h2>Behaviour detail</h2>
+    <ul>
+      <li><strong>Qwen3 8B action-only perseverates.</strong> It bumps a wall on 0.91–0.93 of moves in every cell. E takes 0.87 of all its moves, mostly into the east wall, and a session's most frequent letter takes 0.90–0.91 of its moves (L1474). It earns 0.2–0.4 rewards per session, below a random walk.</li>
+      <li><strong>Its predictions echo its position.</strong> It names the cell it stands on in 0.83 of predictions (58 of 70 in H1). The restated line puts that cell right above the question, and Stage 2 has no default-prompt control, so echo and a win-stay belief cannot be told apart (L1530).</li>
+      <li><strong>The hypothesis arm</strong> changes little at H1. The one rising cell is Qwen3 8B thinking with its past hypotheses, from 2.3 rewards per session in sessions 1–5 to 3.3 in sessions 16–20. At 8,192, the arm also shortened its thinking: 9% of moves cut, against 59% without it.</li>
+      <li><strong>Told the rule, gpt-oss low does not reach a rule-knower.</strong> It earns 8.7 rewards per session against 33.6. Its told-loop rate in Stage 1 is 0.944, so the shortfall is in finding the four cells and tracking the loop over long histories, not in moving. Its H3 rewards fall from about 11 early in a run to about 8 late.</li>
+    </ul>
+  </section>
+
+  <section id="decisions">
+    <h2>Decisions</h2>
+    <div class="scroll"><table class="dense">
+      <thead><tr><th>Date, UTC</th><th>Decision</th><th>Replaced, or why</th><th>LOG</th></tr></thead>
+      <tbody>
+        <tr><td class="date">25–26 Oct</td><td>Design from grilling rounds 1–10: latency and say-vs-do as the headline; hint ladder H0–H3; three modes; forked probes; the spatial test first; 20 × 75; size ladders and gpt-oss; a judge validated on 100 hand labels</td><td>Original plan</td><td class="ref">plan</td></tr>
+        <tr><td class="date">26 Oct</td><td>The zero-shot verdict needs DA above both control sets</td><td>Under the faithful test a random walk passes (p = 0.002)</td><td class="ref">L31</td></tr>
+        <tr><td class="date">26 Oct</td><td>YaRN off unless grid wins; Qwen3 0.6B and 1.7B back; Gemma 3 1B only if numbered wins</td><td>Native windows fit: 26–41k per run, not ~90k</td><td class="ref">L155–157</td></tr>
+        <tr><td class="date">26 Oct 15:19</td><td>The hypothesis entry is the rule report, ≤ 128 tokens; the history arm runs at every hint level; one shared balanced task set; 10-day limits</td><td>The arm was H1 only</td><td class="ref">L179–183</td></tr>
+        <tr><td class="date">26 Oct 16:56</td><td>GPU work on <code>gpu_lowp</code></td><td><code>cpu_backfill</code> is CPU-only</td><td class="ref">L225</td></tr>
+        <tr><td class="date">27 Oct 09:54</td><td>Action-only read after an "Answer:" cue; thinking cap 8,192; Qwen3 8B thinking at 4 runs per cell</td><td>The forced first token follows the order of the listed letters; 4,096 cut 36 of 40 steps</td><td class="ref">L487–489</td></tr>
+        <tr><td class="date">27 Oct 13:21</td><td>8,192 kept as a stated budget for every thinking mode, gpt-oss high included; Stage 1 as designed</td><td>Rejected: 4,096; 16,384 with YaRN; dropping Qwen thinking</td><td class="ref">L710–712</td></tr>
+        <tr><td class="date">28 Oct</td><td>Parser v2, with the CoT cells rerun; cued action-only routes; CoT cap 2,048</td><td>v1 missed clear answers; 1,024 bound on 22% of told-loop steps</td><td class="ref">L870–872</td></tr>
+        <tr><td class="date">28 Oct 13:12</td><td>Row and column wins the format (preview of 32 model-modes; confirmed with 34 on 3 Nov)</td><td>Pre-registered rule: best mean step-by-step rate</td><td class="ref">L1007</td></tr>
+        <tr><td class="date">29 Oct 10:40</td><td>Accept late clipping of Qwen3 thinking in row and column; latency also reported without sessions 19–20</td><td>Rejected: YaRN ×4, or a cap of about 4,800</td><td class="ref">L1090</td></tr>
+        <tr><td class="date">29 Oct 12:49</td><td>Test a fix for the depth failure before Stage 2</td><td>Stage 2 was held</td><td class="ref">L1207</td></tr>
+        <tr><td class="date">29 Oct 15:32</td><td>RESTATE above every question (config v3); re-gate the other 24 model-modes</td><td>In the test, 3 → 7 of 9 gate-passers held at depth</td><td class="ref">L1310</td></tr>
+        <tr><td class="date">30 Oct 11:47</td><td>Qwen3 8B thinking restarts at 16,384; gpt-oss high stays at 8,192</td><td>The soft stop changed nothing; more budget let Qwen finish 97–100% of cut thoughts; gpt-oss runs past 16,384 on 71%</td><td class="ref">L1637</td></tr>
+        <tr><td class="date">2 Nov 09:07</td><td>gpt-oss high stopped after runs 0–4; analyses read runs 0–4</td><td>Cut on about 99% of moves; finishing would have cost about 45 H100-h</td><td class="ref">L1745</td></tr>
+        <tr><td class="date">2 Nov 09:11</td><td>Resubmit Llama 3.3 70B now, holding 11 GPUs for about an hour</td><td>Its default jobs failed on 1 Nov</td><td class="ref">L1763</td></tr>
+        <tr><td class="date">2 Nov 14:46</td><td>Preliminary figures without the judge; verbal zero-shot with an eligibility count</td><td>The behavioural test needs 3 laps</td><td class="ref">L1767</td></tr>
+        <tr><td class="date">3 Nov</td><td>No new GPU jobs until fair share recovers; Stage 1 finals and these pages</td><td>Fair share 0.0015</td><td class="ref">4 Nov</td></tr>
+        <tr><td class="date">5 Nov 09:07</td><td>Lane 0 cancelled: Qwen3 8B CoT H3 stays partial for now</td><td>Cluster load</td><td class="ref">5 Nov</td></tr>
+        <tr><td class="date">5 Nov 19:31</td><td>Lane 0 resubmitted; it finished on 6 Nov 18:58</td><td>Finish the slice</td><td class="ref">5 Nov 21:15</td></tr>
+      </tbody>
+    </table></div>
+  </section>
+
+  <section id="defects">
+    <h2>Defects found and fixed</h2>
+    <div class="scroll"><table class="dense">
+      <thead><tr><th>Date</th><th>What was wrong</th><th>Fix</th><th>LOG</th></tr></thead>
+      <tbody>
+        <tr><td class="date">26 Oct</td><td>Action-only read N almost always: the forced first token follows the order the letters are listed in, and "N" starts "No", "Now" and "Next"</td><td>"Answer:" cue, then the letter read where it appears</td><td class="ref">L269, 337</td></tr>
+        <tr><td class="date">26 Oct</td><td>CoT gave no valid move on 29–44% of steps: labelled answers were rejected</td><td>Labels accepted; a cut reply is closed with the cue</td><td class="ref">L271, 300</td></tr>
+        <tr><td class="date">26 Oct</td><td>The 4,096 thinking cap cut 36 of 40 smoke steps</td><td>8,192 (27 Oct)</td><td class="ref">L394</td></tr>
+        <tr><td class="date">27 Oct</td><td>The resume check hashed whole config files, so a Llama edit stopped a Qwen run from resuming</td><td><code>run_hash</code> per served model; append-mode logs</td><td class="ref">L565</td></tr>
+        <tr><td class="date">27 Oct</td><td>Code fences and markdown headings hid CoT answers: 44 of 45 unparsed routes, then 62 more replies</td><td><code>last_line</code> skips markdown and strips symbols</td><td class="ref">L614, 643</td></tr>
+        <tr><td class="date">27 Oct</td><td>The parser was tuned to Qwen's habits: 66 of 144 Llama 3.2 3B routes went unparsed</td><td>One <code>answer_text</code> helper for every family</td><td class="ref">L737</td></tr>
+        <tr><td class="date">28 Oct</td><td>Parser v1 missed 685 of 6,367 Llama reads and took 257 cut CoT moves from partial text</td><td>Parser v2, which reads v1 first; cut moves read after the cue</td><td class="ref">L907–928</td></tr>
+        <tr><td class="date">28 Oct</td><td>2-GPU jobs died at NCCL init on gpu-xd670-30</td><td><code>NCCL_NVLS_ENABLE=0</code></td><td class="ref">L891</td></tr>
+        <tr><td class="date">29 Oct</td><td>At about 33k tokens, models re-plan from the session's start cell and CoT stops reasoning; only 4 of 13 gate-passers held</td><td>RESTATE</td><td class="ref">L1121–1196</td></tr>
+        <tr><td class="date">29 Oct</td><td>Slurm <code>singleton</code> also waits on earlier pending jobs, so Llama's queue blocked the re-gate</td><td>Llama resubmitted behind the re-gate</td><td class="ref">L1342</td></tr>
+        <tr><td class="date">30 Oct</td><td>The 8,192 cap cut 56% (H1) and 73% (H3) of Qwen3 8B thinking moves, and cut moves hit walls 8–34 times as often</td><td>Restart at 16,384</td><td class="ref">L1486</td></tr>
+        <tr><td class="date">31 Oct</td><td>gpt-oss high cut on 0.99 of moves; cache hit 0.69–0.77, under the 0.95 alarm</td><td>Stopped after runs 0–4; the cache misses cost prefill time, not results</td><td class="ref">L1712, 1736</td></tr>
+        <tr><td class="date">1 Nov</td><td>Llama 3.3 70B default jobs failed: "CUDA-capable device(s) is/are busy or unavailable" on gpu-sr675-35</td><td>Resubmitted unchanged; done 3 Nov</td><td class="ref">L1759</td></tr>
+        <tr><td class="date">2 Nov</td><td><code>belief_consistency</code> counted a prediction of the cell the agent stands on as consistent: 58 of 70 for Qwen3 8B action-only H1</td><td>Marked <code>here</code>, with consistency None; new test</td><td class="ref">L1769</td></tr>
+        <tr><td class="date">4 Nov</td><td>Scaling figure: the Gemma 3 and Llama 3.x end labels collided once Llama 3.3 70B joined</td><td>Ceiling labels set to either side; v2</td><td class="ref">4 Nov</td></tr>
+        <tr><td class="date">5 Nov</td><td>Budget figure: two top-panel titles ran together. After the cancellation, the partial-run note ("8 of 10 runs started, up to session 20") read as if every run reached session 20</td><td>Shorter panel titles; the note gives complete runs and where the others stopped; Stage 2 figures v2</td><td class="ref">5 Nov</td></tr>
+        <tr><td class="date">5 Nov</td><td>The lane 0 resubmit 3975499 was run from <code>/ceph/behrens/adam_harris</code>, so its relative <code>sbatch/env.sh</code> was not found; it failed after 1 s</td><td>Resubmitted as 3979923 with <code>--chdir</code> to the repo; every submit line should carry it</td><td class="ref">5 Nov 21:15</td></tr>
+        <tr><td class="date">8 Nov</td><td>Timeline: the 5 Nov "lane 0 cancelled" mark sat about 5.5 hours early</td><td>Placed at 09:07; the timeline now runs to 6 Nov</td><td class="ref">8 Nov</td></tr>
+        <tr><td class="date">open</td><td>Priming: Qwen3 8B action-only names its current cell in 0.83 of predictions, and Stage 2 has no default-prompt control</td><td>None yet</td><td class="ref">L1530</td></tr>
+      </tbody>
+    </table></div>
+  </section>
+
+  <section id="compute">
+    <h2>Compute</h2>
+    <div class="scroll"><table class="dense">
+      <thead><tr><th>Stage</th><th class="num">GPU-h</th><th class="num">Attempts</th><th>Note</th></tr></thead>
+      <tbody>
+        <tr><td>Smoke tests</td><td class="num">11.3</td><td class="num">28</td><td>Qwen3 4B and 8B, gpt-oss</td></tr>
+        <tr><td>Stage 1 spatial test</td><td class="num">61.0</td><td class="num">52</td><td>v1 and v2, 15 models</td></tr>
+        <tr><td>Stage 1 deep check</td><td class="num">6.3</td><td class="num">20</td><td></td></tr>
+        <tr><td>RESTATE test and re-gate</td><td class="num">4.3</td><td class="num">16</td><td></td></tr>
+        <tr><td>Stage 2 runs</td><td class="num">530.0</td><td class="num">42</td><td>gpt-oss 217.2 · Qwen3 8B action-only and CoT 176.2, 20.8 of it after the resubmit · thinking at 16,384 106.5 · thinking at 8,192 30.0</td></tr>
+        <tr><td>Diagnostics, benchmarks, checks</td><td class="num">1.5</td><td class="num">15</td><td>soft-stop test 0.72</td></tr>
+        <tr><td><b>Total</b></td><td class="num"><b>614.4</b></td><td class="num">173</td><td>Planned: 10–30 for Stage 1 and 50–100 for Stage 2</td></tr>
+      </tbody>
+    </table></div>
+    <p class="sub">From <code>sacct --duplicates</code> since 26 Oct, to 6 Nov 18:58 UTC, when the last ABCDbench job finished, classified by each job's submit line; preempted attempts included. <code>analysis.ledger</code> counts only each job's last attempt, giving 311.6: the resubmitted lane 0's last attempt ran 1.6 hours.</p>
+    <h3>Cost per run, and what it means for Stage 3</h3>
+    <div class="scroll"><table class="dense">
+      <thead><tr><th>Lane</th><th>GPU</th><th class="num">GPU-h</th><th>Runs</th><th class="num">GPU-h per run</th></tr></thead>
+      <tbody>
+        <tr><td>Qwen3 8B thinking, 16,384</td><td>H100</td><td class="num">106.5</td><td>12 complete</td><td class="num">8.9</td></tr>
+        <tr><td>Qwen3 8B action-only and CoT</td><td>L40S</td><td class="num">176.2</td><td>60 complete</td><td class="num">2.9</td></tr>
+        <tr><td>gpt-oss-120b low and high</td><td>H100</td><td class="num">217.2</td><td>30 low; 18 high complete, 15 of them read; 12 high partial</td><td class="num">not separable</td></tr>
+      </tbody>
+    </table></div>
+    <p class="sub">The plan's full sweep has 1,280 thinking runs. At Qwen3 8B's 8.9 H100-h per run that is about 11,000 H100-h for thinking alone, against the plan's 1,600 A100-h for everything. Larger models cost more per run and smaller ones less, so this is arithmetic for the gate, not a projection.</p>
+  </section>
+
+  <section id="jobs">
+    <h2>Jobs</h2>
+    <div class="scroll"><table class="dense">
+      <thead><tr><th>Stage</th><th>Job IDs</th><th>What</th></tr></thead>
+      <tbody>
+        <tr><td>Stage 1 v1</td><td class="mono">3839637–3839651</td><td>Full spatial test, before parser v2</td></tr>
+        <tr><td>Stage 1 v2</td><td class="mono">3851523, 3851793–3851806</td><td>v2 smoke; CoT reruns and the big models</td></tr>
+        <tr><td>Deep check</td><td class="mono">3855132–38, 3863116–22</td><td>Gemma and Llama; Qwen and gpt-oss</td></tr>
+        <tr><td>RESTATE</td><td class="mono">3863380–83, 3863737–46</td><td>Test on 10 cells; re-gate of the rest</td></tr>
+        <tr><td>Llama 3.3 70B default</td><td class="mono">3896031, 3896032</td><td>Done 3 Nov, after 3851806 / 3855138 → 3863748 / 3863749</td></tr>
+        <tr><td>Stage 2</td><td class="mono">3863729–31</td><td>Qwen3 8B action-only and CoT, lane 0; 3863731 cancelled 5 Nov 09:07</td></tr>
+        <tr><td>Stage 2</td><td class="mono">3975499, 3979923</td><td>Lane 0 resubmitted: 3975499 failed on its working directory; 3979923 finished CoT H3 on 6 Nov 18:58</td></tr>
+        <tr><td>Stage 2</td><td class="mono">3865257, 3865258</td><td>Qwen3 8B thinking at 16,384; 3863732–33 at 8,192 were cancelled</td></tr>
+        <tr><td>Stage 2</td><td class="mono">3863734–36</td><td>gpt-oss low, then high; cancelled 2 Nov 09:07</td></tr>
+        <tr><td>Diagnostics</td><td class="mono">3865013</td><td>Soft-stop test</td></tr>
+      </tbody>
+    </table></div>
+  </section>
+
+  <section id="open">
+    <h2>Open questions</h2>
+    <ul>
+      <li><strong>Hand labels.</strong> The 100-report blind sheet is drawn: <code>data/judge/labels_v1.csv</code>, 5–8 reports from each of the 15 cells read, with the keys file beside it. Label it, then pick the judge by κ, overall and per family. That unblocks latency (figure 1), say-vs-do aligned to the first correct report (6a) and the taxonomy (7).</li>
+      <li><strong>Stage 3 scope.</strong> Stage 2's runs used 530 GPU-h, most of it on thinking. The full design is 5,440 runs and does not fit the courtesy limits. Which models, hint levels and modes go ahead?</li>
+      <li><strong>gpt-oss high.</strong> Drop it, run it at medium effort, or give it a larger cap?</li>
+      <li><strong>A priming control.</strong> Without a default-prompt control, an echo of the restated cell cannot be told apart from win-stay in the predictions.</li>
+      <li><strong>The behavioural zero-shot test</strong> needs agents that complete three laps. In Stage 2 only the H3 cells do.</li>
+      <li><strong>Qwen3 8B CoT told the rule.</strong> It says A after D in 0.50 of first trials against 0.23 after B or C, but p = 0.0625 over 10 runs. Two runs with 2 sessions each go the other way. More runs per cell would settle it.</li>
+      <li><strong>CoT rule reports.</strong> How often the 2,048 cap cuts them is not yet measured.</li>
+      <li><strong>Window clipping.</strong> Late in a run, the window limits Qwen3 thinking; latency is also reported without sessions 19–20.</li>
+    </ul>
+  </section>
+
+  <section id="files">
+    <h2>Files</h2>
+    <div class="scroll"><table class="dense">
+      <thead><tr><th>What</th><th>Where in the repo</th></tr></thead>
+      <tbody>
+        <tr><td>Stage 1 tables</td><td class="mono">results/stage1_v2.json, results/stage1_restate_v2.json</td></tr>
+        <tr><td>Stage 2 frozen results</td><td class="mono">results/stage2_preliminary_2026-11-08.json (earlier freezes kept)</td></tr>
+        <tr><td>Stage 1 figures, final</td><td class="mono">figures/2026-11-04_*</td></tr>
+        <tr><td>Stage 2 figures, preliminary</td><td class="mono">figures/preliminary/2026-11-08_stage2_*_v1</td></tr>
+        <tr><td>Paired RESTATE tables, all 34</td><td class="mono">data/diag/restate_gate_2026-11-03.txt</td></tr>
+        <tr><td>Hand-label sheet</td><td class="mono">data/judge/labels_v1.csv, labels_v1_keys.json; drawn by data/diag/label_sheet_2026-11-08.py</td></tr>
+        <tr><td>Dated record, handoff</td><td class="mono">docs/LOG.md, docs/HANDOFF_2026-10-28.md</td></tr>
+        <tr><td>Job lists</td><td class="mono">docs/stage1_jobs_2026-10-28.txt, docs/stage2_jobs_2026-10-29.txt</td></tr>
+        <tr><td>Code for these results</td><td class="mono">src/abcdbench/analysis/{stage1,stage2,choose_format}.py, src/abcdbench/plotting/fig_*.py</td></tr>
+        <tr><td>These pages</td><td class="mono">docs/progress/2026-11-08/ (the 4 and 5 Nov sources kept)</td></tr>
+      </tbody>
+    </table></div>
+  </section>
+  <footer class="meta" style="margin-top:48px">Written 4 Nov 2026 and updated on 5 and 8 Nov, from the LOG, the frozen results and Slurm accounting.</footer>
+</main>

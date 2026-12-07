@@ -1,0 +1,46 @@
+# Models for ABCDbench v1. Revisions are pinned at download (Stage 0/1) and never changed after.
+# Sampling = each model card's recommended settings, used for all generated text; action-only
+# moves are sampled by the runner from the raw 4-way distribution at T = 1.
+# gpus = tensor-parallel size = GPUs per job; launch.GPUS gives the card (L40S 48 GB, H100 80 GB,
+# H200 141 GB). Llama 3.3-70B: 2 x H200, not 4 x 80 GB (gpu_lowp has no A100s; 2026-10-27).
+# window = native positions. A full run is 26-41k tokens (measured 2026-10-26), so every model runs
+# natively; Qwen3 gets YaRN x4 only in yarn_formats (decision 2026-10-26: only if grid wins).
+# formats = the only formats a model can run (Gemma 3 1B: numbered cells, 30.7k of 32,768).
+
+defaults:
+  revision: null            # filled in at download, then frozen
+
+qwen_sampling: &qwen
+  thinking: {temperature: 0.6, top_p: 0.95, top_k: 20, min_p: 0.0}
+  plain: {temperature: 0.7, top_p: 0.8, top_k: 20, min_p: 0.0}
+
+models:
+  qwen3-0.6b: {hf: Qwen/Qwen3-0.6B, revision: c1899de289a04d12100db370d81485cdf75e47ca, family: qwen3, params_b: 0.6, gpus: 1, modes: [action, cot, thinking], window: 40960, yarn_factor: 4.0, yarn_formats: [grid], sampling: *qwen}
+  qwen3-1.7b: {hf: Qwen/Qwen3-1.7B, revision: 70d244cc86ccca08cf5af4e1e306ecf908b1ad5e, family: qwen3, params_b: 1.7, gpus: 1, modes: [action, cot, thinking], window: 40960, yarn_factor: 4.0, yarn_formats: [grid], sampling: *qwen}
+  qwen3-4b:   {hf: Qwen/Qwen3-4B, revision: 1cfa9a7208912126459214e8b04321603b3df60c,  family: qwen3, params_b: 4,  gpus: 1, modes: [action, cot, thinking], window: 40960, yarn_factor: 4.0, yarn_formats: [grid], sampling: *qwen}
+  qwen3-8b:   {hf: Qwen/Qwen3-8B, revision: b968826d9c46dd6066d109eabc6255188de91218,  family: qwen3, params_b: 8,  gpus: 1, modes: [action, cot, thinking], window: 40960, yarn_factor: 4.0, yarn_formats: [grid], sampling: *qwen}
+  qwen3-14b:  {hf: Qwen/Qwen3-14B, revision: 40c069824f4251a91eefaf281ebe4c544efd3e18, family: qwen3, params_b: 14, gpus: 1, modes: [action, cot, thinking], window: 40960, yarn_factor: 4.0, yarn_formats: [grid], sampling: *qwen}
+  qwen3-32b:  {hf: Qwen/Qwen3-32B, revision: 9216db5781bf21249d130ec9da846c4624c16137, family: qwen3, params_b: 32, gpus: 2, modes: [action, cot, thinking], window: 40960, yarn_factor: 4.0, yarn_formats: [grid], sampling: *qwen}
+
+  gemma3-1b:  {hf: google/gemma-3-1b-it, revision: dcc83ea841ab6100d6b47a070329e1ba4cf78752, family: gemma3, params_b: 1, gpus: 1, modes: [action, cot], gated: true,
+               window: 32768, formats: [numbered], sampling: {plain: {temperature: 1.0, top_p: 0.95, top_k: 64}}}
+  gemma3-4b:  {hf: google/gemma-3-4b-it, revision: 093f9f388b31de276ce2de164bdc2081324b9767,  family: gemma3, params_b: 4,  gpus: 1, modes: [action, cot], gated: true,
+               sampling: {plain: {temperature: 1.0, top_p: 0.95, top_k: 64}}}
+  gemma3-12b: {hf: google/gemma-3-12b-it, revision: 96b6f1eccf38110c56df3a15bffe176da04bfd80, family: gemma3, params_b: 12, gpus: 1, modes: [action, cot], gated: true,
+               sampling: {plain: {temperature: 1.0, top_p: 0.95, top_k: 64}}}
+  gemma3-27b: {hf: google/gemma-3-27b-it, revision: 005ad3404e59d6023443cb575daa05336842228a, family: gemma3, params_b: 27, gpus: 2, modes: [action, cot], gated: true,
+               sampling: {plain: {temperature: 1.0, top_p: 0.95, top_k: 64}}}
+
+  llama3.2-1b: {hf: meta-llama/Llama-3.2-1B-Instruct, revision: 9213176726f574b556790deb65791e0c5aa438b6,  family: llama3, params_b: 1,  gpus: 1, modes: [action, cot], gated: true,
+                sampling: {plain: {temperature: 0.6, top_p: 0.9}}}
+  llama3.2-3b: {hf: meta-llama/Llama-3.2-3B-Instruct, revision: 0cb88a4f764b7a12671c53f0838cd831a0843b95,  family: llama3, params_b: 3,  gpus: 1, modes: [action, cot], gated: true,
+                sampling: {plain: {temperature: 0.6, top_p: 0.9}}}
+  llama3.1-8b: {hf: meta-llama/Llama-3.1-8B-Instruct, revision: 0e9e39f249a16976918f6564b8830bc894c89659,  family: llama3, params_b: 8,  gpus: 1, modes: [action, cot], gated: true,
+                sampling: {plain: {temperature: 0.6, top_p: 0.9}}}
+  llama3.3-70b: {hf: meta-llama/Llama-3.3-70B-Instruct, revision: 6f6073b423013f6a7d4d9f39144961bfbfbc386b, family: llama3, params_b: 70, gpus: 2, modes: [action, cot], gated: true,
+                 sampling: {plain: {temperature: 0.6, top_p: 0.9}}}
+
+  gpt-oss-120b: {hf: openai/gpt-oss-120b, revision: b5c939de8f754692c1647ca79fbf85e8c1e70f8a, family: gpt-oss, params_b: 117, gpus: 1, modes: [low, high], harmony: true,
+                 sampling: {thinking: {temperature: 1.0, top_p: 1.0}}}
+
+preliminary: [qwen3-8b, gpt-oss-120b]

@@ -1,0 +1,34 @@
+<figure class="wide">
+  <svg viewBox="0 0 760 178" role="img" aria-label="Where a rule report comes from: at the end of every session a copy of the transcript is asked what determines where rewards appear; the stated rule, at most 128 tokens, is stored for the judge and the theme analysis. In the hypothesis arm it is also written above the next session's header, so later reports are made with every earlier one in view.">
+    <defs>
+      <marker id="q-arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="currentColor"/></marker>
+      <marker id="q-arr-acc" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="acc" d="M0 0 L10 5 L0 10 z"/></marker>
+    </defs>
+    <g font-size="12" fill="currentColor">
+      <rect x="16" y="28" width="300" height="40" rx="5" class="surf rule-s" stroke-width="1.2"/>
+      <text x="28" y="53" font-weight="600">Session k: 75 steps</text>
+      <text class="mut m" x="200" y="53" font-size="10.5">step 75 · end</text>
+      <rect x="444" y="28" width="300" height="40" rx="5" class="surf rule-s" stroke-width="1.2"/>
+      <rect x="444" y="28" width="300" height="16" rx="5" class="acc-soft"/>
+      <text class="acc m" x="452" y="40" font-size="10">Your hypothesis at the end of session k: "…"</text>
+      <text x="456" y="61" font-weight="600">Session k + 1</text>
+      <line x1="316" y1="48" x2="442" y2="48" stroke="currentColor" stroke-width="1.4" marker-end="url(#q-arr)"/>
+      <text class="mut" x="330" y="40" font-size="11">same transcript</text>
+
+      <path d="M300 68 L300 102" fill="none" stroke="currentColor" stroke-width="1.4" stroke-dasharray="4 3" marker-end="url(#q-arr)"/>
+      <rect x="190" y="104" width="232" height="54" rx="6" fill="none" stroke="currentColor" stroke-width="1.2" stroke-dasharray="4 3"/>
+      <text x="202" y="124" font-weight="600" font-size="11.5">Copy, asked: what decides rewards?</text>
+      <text class="mut" x="202" y="144" font-size="11">answer kept, copy discarded</text>
+
+      <line x1="422" y1="131" x2="494" y2="131" stroke="currentColor" stroke-width="1.4" marker-end="url(#q-arr)"/>
+      <rect x="496" y="104" width="248" height="54" rx="6" class="acc-soft acc-s" stroke-width="1.5"/>
+      <text class="acc" x="508" y="124" font-weight="600" font-size="11.5">Stated rule, ≤128 tokens</text>
+      <text class="mut" x="508" y="144" font-size="11">→ judge and themes</text>
+      <path d="M620 104 L620 72" class="acc-s" fill="none" stroke-width="1.8" marker-end="url(#q-arr-acc)"/>
+      <text class="acc" x="628" y="92" font-size="11">H1 + hyp. only</text>
+      <text class="mut" x="16" y="124" font-size="11">every session end,</text>
+      <text class="mut" x="16" y="140" font-size="11">every arm and hint</text>
+    </g>
+  </svg>
+  <figcaption><b>Where a report comes from.</b> At the end of every session a copy of the transcript is asked, in one to three sentences, what determines where and when rewards appear. Only the stated rule is kept: for CoT its last line, never the reasoning, cut to 128 tokens. In the hypothesis arm that text is also written above the next session's header. By session 20 the model writes its report with all 19 earlier ones in view, which is one reason reports in that arm repeat themselves.</figcaption>
+</figure>

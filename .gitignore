@@ -1,0 +1,27 @@
+*.pyc
+__pycache__/
+.ipynb_checkpoints/
+
+# outputs: run logs, judge outputs, figures, slurm logs
+# data/ stays out, except the diagnostic scripts (code behind some frozen results) and two
+# hand-written inputs: the paper-probe grading rubric and the draft theme names.
+data/*
+!data/diag/
+data/diag/*
+!data/diag/*.py
+!data/diag/paper_probe_grading_2026-12-04/
+data/diag/paper_probe_grading_2026-12-04/*
+!data/diag/paper_probe_grading_2026-12-04/RUBRIC.md
+!data/judge/
+data/judge/*
+!data/judge/themes_v1.json
+figures/
+sbatch/slurm_outputs/
+ABCDbench.txt
+
+# pytest installed outside the conda env: pip install --target .test_deps pytest
+.test_deps/
+
+# secrets
+*.token
+.env

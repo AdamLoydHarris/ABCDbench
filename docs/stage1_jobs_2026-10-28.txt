@@ -1,0 +1,52 @@
+# Stage 1 v2, submitted 2026-10-28 09:53 UTC, output data/spatial_v2 (LOG 2026-10-28)
+# rerun: --plan cot=open,closed,told/action=open
+qwen3-0.6b: job 3851793, lane 0
+qwen3-1.7b: job 3851794, lane 1
+qwen3-4b: job 3851795, lane 2
+qwen3-8b: job 3851796, lane 3
+qwen3-14b: job 3851797, lane 0
+gemma3-1b: job 3851798, lane 1
+gemma3-4b: job 3851799, lane 2
+gemma3-12b: job 3851800, lane 3
+llama3.2-1b: job 3851801, lane 0
+llama3.2-3b: job 3851802, lane 1
+llama3.1-8b: job 3851803, lane 2
+# full v2 runs: every mode and form
+qwen3-32b: job 3851804, lane 0
+gemma3-27b: job 3851805, lane 1
+llama3.3-70b: job 3851806, lane 2
+# v1 Llama 3.3 70B job 3839651 (held 08:50) cancelled before this submission
+# deep-context check, row and column, submitted 2026-10-28 13:11 UTC (LOG 13:12)
+# --forms deep --formats rowcol --out data/spatial_v2; Qwen3 and gpt-oss wait for the thinking decision
+gemma3-4b: job 3855132, lane 1
+gemma3-12b: job 3855133, lane 1
+gemma3-27b: job 3855134, lane 1
+llama3.2-1b: job 3855135, lane 3
+llama3.2-3b: job 3855136, lane 3
+llama3.1-8b: job 3855137, lane 3
+llama3.3-70b: job 3855138, lane 2 (after 3851806)
+# restate test (prompts.RESTATE), row and column, closed + deep, submitted 2026-10-29 12:48 UTC (LOG 2026-10-29)
+# --restate --forms closed,deep --formats rowcol --out data/spatial_v3_restate
+qwen3-8b: job 3863380, lane 0
+qwen3-14b: job 3863381, lane 0
+gpt-oss-120b: job 3863382, lane 1
+gemma3-27b: job 3863383, lane 3
+
+# RESTATE gate + deep check, the other 24 row-and-column model-modes (Adam, 2026-10-29), lane 2 beside Llama 3.3 70B; submitted 2026-10-29 15:29 UTC
+qwen3-0.6b: job 3863737, lane 2
+qwen3-1.7b: job 3863738, lane 2
+qwen3-4b: job 3863739, lane 2
+gemma3-4b: job 3863740, lane 2
+gemma3-12b: job 3863741, lane 2
+llama3.2-1b: job 3863742, lane 2
+llama3.2-3b: job 3863743, lane 2
+llama3.1-8b: job 3863744, lane 2
+qwen3-32b: job 3863745, lane 2
+llama3.3-70b: job 3863746, lane 2
+
+# 2026-10-29 15:31 UTC: Llama 3.3 70B's two default jobs, never started, resubmitted unchanged behind the RESTATE re-gate in lane 2 (singleton waits on earlier pending jobs, so the re-gate was stuck behind them). Cancelled: 3851806, 3855138.
+llama3.3-70b: job 3863748, lane 2  (was 3851806: full Stage 1 v2)
+llama3.3-70b: job 3863749, lane 2  (was 3855138: deep check, default prompts)
+# 2026-11-02 09:10 UTC: 3863748 and 3863749 FAILED on 2026-11-01 (CUDA 'device busy or unavailable' at engine start on gpu-sr675-35, after 3 preemptions; 18 of 24 default cells were written on 2026-10-31). Resubmitted unchanged; resume skips written keys (Adam: resubmit now, despite 11 GPUs for ~1 h).
+llama3.3-70b: job 3896031, lane 2  (was 3863748: full Stage 1 v2)
+llama3.3-70b: job 3896032, lane 2  (was 3863749: deep check, default prompts)

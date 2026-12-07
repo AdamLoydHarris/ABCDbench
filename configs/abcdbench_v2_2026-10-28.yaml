@@ -1,0 +1,60 @@
+# ABCDbench protocol. One config for every model; its hash is stamped into every output.
+# Decisions: docs/PLAN_2026-10-26.md. Change nothing here mid-sweep: copy to a new version.
+# Version 1, which Stage 1 ran up to 2026-10-28, is kept as abcdbench_v1_2026-10-27.yaml.
+version: 2
+
+protocol:
+  n_sessions: 20            # one session per task (loop)
+  n_steps: 75               # steps per session
+  period: 4                 # ABCD
+  runs_per_cell: 20
+  min_laps: 3               # El-Gaby num_trials_thr = 2: more than 2 trials
+  halves: [[0, 10], [10, 20]]
+  hints: [H0, H1, H2, H3]
+  arms: {plain: [H0, H1, H2, H3], hypothesis: [H0, H1, H2, H3]}   # history arm at every level (2026-10-26)
+  modes: [action, cot, thinking]
+
+generation:
+  thinking_cap: 8192        # tokens per step, then force-closed. Was 4,096, which cut 36 of 40
+                            # smoke steps; natural thinking is ~5-6k (decision 2026-10-26)
+  cot_cap: 2048             # visible reasoning per step in prompted CoT. Was 1,024, which cut 13
+                            # of 80 Qwen3-8B smoke steps and 20-34% of Llama's Stage 1 CoT steps
+                            # (decision 2026-10-27)
+  answer_cap: {predict: 64, recall: 64, rule: 128, route: 64}
+  cued_asks: [route]        # action-only asks read after "Answer:", as action-only moves are:
+                            # uncued, Qwen3-4B opened with prose and 128-144 of 144 routes per
+                            # format hit the cap (decision 2026-10-27)
+  report_cap: 128           # tokens of a stored rule report (judge + hypothesis history)
+  date_string: "26 Oct 2026"   # fixed date for templates that insert one (Llama, gpt-oss)
+
+probes:
+  predict_after_every_reward: true
+  rule_at_session_end: true
+  recall_at_session_end: true
+
+spatial:
+  formats: [grid, rowcol, numbered, natural]
+  repeats: 2                # each of the 72 ordered pairs twice
+  closed_loop_cap: "2 * shortest + 4"
+  told_loop: {n_loops: 20, laps: 2}
+  gate: 0.9                 # closed-loop shortest-path rate in the chosen format
+
+serving:
+  kv_fraction: 0.85         # of vLLM's logged KV capacity, for the concurrency cap
+  cache_hit_alarm: 0.95
+  gpu_memory_utilization: 0.90
+
+courtesy:
+  sweep_partition: gpu_lowp   # cpu_backfill is CPU-only by cluster policy (sbatch warning 2026-10-26)
+  dev_partition: gpu
+  dev_max_gpus: 2
+  max_gpus_at_once: 8
+  never: [a100]
+  exclude_nodes: enc1-node3
+
+paths:
+  hf_home: /ceph/behrens/adam_harris/hf_cache
+  vllm_cache_root: /ceph/behrens/adam_harris/vllm_cache
+  triton_cache_dir: /ceph/behrens/adam_harris/triton_cache
+  env: /ceph/behrens/adam_harris/envs/abcdbench
+  runs: data/runs
