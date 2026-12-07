@@ -1,7 +1,5 @@
 # -*- coding: utf-8 -*-
 """
-Created on Mon Oct 26 2026
-
 @author: aharris
 
 Courteous SLURM submission (configs/abcdbench.yaml, courtesy):
@@ -71,16 +69,16 @@ def assign_lanes(models, n_lanes):
 
 def command(stage, model, lane, cfg, args='', card=None, after=None):
     """`card` overrides the GPU type, never the count (= TP size): Stage 2 puts Qwen3-8B thinking
-    on an H100, 3.3-3.7x an L40S's decode speed (LOG 2026-10-27, 13:16). `after`: job IDs
-    ('1:2') this job also waits for (afterany), so it takes over their GPUs: the 8-GPU cap counts
-    Adam's other projects too, which gpus_held does not see (uncapped runs, 2026-11-09)."""
+    on an H100 (3.3-3.7x an L40S's decode speed). `after`: job IDs ('1:2') this job also waits for
+    (afterany), so it takes over their GPUs: the 8-GPU cap counts other projects too, which
+    gpus_held does not see."""
     gres, n = GPUS[model]
     gres = card or gres
     assert n <= LANE_GPUS and gres in ('l40s', 'h100', 'h200')
     assert n == cfg['models'][model]['gpus'], f'{model}: models.yaml sets a different TP size'
     c = cfg['courtesy']
     module = {'spatial': 'abcdbench.spatial', 'runs': 'abcdbench.runner'}[stage]
-    # --wrap runs under /bin/sh, which has no `source` (all 11 first Stage 1 jobs died on it)
+    # --wrap runs under /bin/sh, which has no `source` builtin
     wrap = f'. sbatch/env.sh && python -m {module} --model {model} {args}'.strip()
     dependency = 'singleton' + (f',afterany:{after}' if after else '')
     return ['sbatch', '--parsable', '-J', f'abcd_lane{lane}', f'--dependency={dependency}',

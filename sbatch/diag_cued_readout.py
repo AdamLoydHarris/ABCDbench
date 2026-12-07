@@ -1,10 +1,8 @@
 # -*- coding: utf-8 -*-
 """
-Created on Mon Oct 26 2026
-
 @author: aharris
 
-Diagnostic 2 for the action-only readout, after diag_first_option.py (job 3833626) showed that the
+Diagnostic 2 for the action-only readout, following diag_first_option.py which showed that the
 forced first token follows the listed order. Is the move read after a written 'Answer:' cue a
 real choice, or another artefact?
 1. Order: the first-step prompts of task-set run 0 (H1, numbered cells), with the move list in

@@ -1,5 +1,5 @@
 #!/bin/bash
-# Stage 0 spatial smoke v2 (qwen3-8b, CoT only): rerun after the code-fence parse fix (LOG 2026-10-27);
+# Stage 0 spatial smoke v2 (qwen3-8b, CoT only): rerun after the code-fence parse fix;
 # numbered and grid, open/closed/told, 1 repeat, 4 told loops. Checks the fix on real replies.
 # gpu_lowp, 1 GPU.
 #SBATCH -J abcd_spatial_smoke2

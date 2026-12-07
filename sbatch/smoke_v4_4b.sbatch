@@ -1,5 +1,5 @@
 #!/bin/bash
-# Stage 0 smoke v4 (qwen3-4b): the decisions of 2026-10-26 -- action-only reads the move after the
+# Stage 0 smoke v4 (qwen3-4b): action-only reads the move after the
 # "Answer:" cue, thinking capped at 8,192 (config). 2 sessions x 15 steps, so the hypothesis line
 # reaches session 2. gpu_lowp, 1 GPU.
 #SBATCH -J abcd_smoke4_4b

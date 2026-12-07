@@ -1,7 +1,6 @@
 #!/bin/bash
-# Diagnostic: gpt-oss-120b high's natural thinking length, uncapped, on rebuilt Stage 2 requests
-# (LOG 2026-11-09; Adam: measure first, then runs per cell from a cost table). One H100; the
-# script stops when Adam's other jobs hold 8 GPUs.
+# Diagnostic: gpt-oss-120b high's natural thinking length, uncapped, on rebuilt Stage 2 requests.
+# One H100; the script stops when other running jobs already hold 8 GPUs.
 #SBATCH -J abcd_natlen_gptoss
 #SBATCH -p gpu_lowp
 #SBATCH --requeue

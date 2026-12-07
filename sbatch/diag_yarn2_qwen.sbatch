@@ -1,12 +1,12 @@
 #!/bin/bash
-# Qwen3-8B thinking with YaRN x2 (LOG 2026-11-09: x4 passed navigation but thinks 1.8-4.3x longer;
-# Adam chose to check x2 first). Same trials, plan and seeds as the x4 job, at a 65,536 window.
+# Qwen3-8B thinking with YaRN x2 (x4 passed navigation but thinks 1.8-4.3x longer).
+# Same trials, plan and seeds as the x4 job, at a 65,536 window.
 # 1) Navigation in row/column with the restated cell, served with YaRN: short closed loop, deep
 #    check, told loop, against Stage 1's 1.000 / 0.986 / 0.897 without YaRN. Pass: closed and
 #    deep >= 0.9.
 # 2) Natural thinking length, uncapped, on 60 late moves (sessions 16-20) of the 16k H1/H3 runs,
 #    the moves the window clipped; at x2 a thought has ~32k before the 65,536 window.
-# One H100; step 2 stops when Adam's other jobs hold 8 GPUs.
+# One H100; step 2 stops when other running jobs already hold 8 GPUs.
 #SBATCH -J abcd_yarn2_qwen
 #SBATCH -p gpu_lowp
 #SBATCH --requeue

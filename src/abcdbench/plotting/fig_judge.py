@@ -1,16 +1,13 @@
 # -*- coding: utf-8 -*-
 """
-Created on Thu Dec 3 2026
-
 @author: aharris
 
-Stage 2 rule reports (plan 2026-12-03): what the judge says. Two figures from the hypotheses
-freeze.
+Stage 2 rule reports: what the judge says. Two figures from the hypotheses freeze.
 
 rubric: rows the arms, columns H1 / H1 + past hypotheses / H3; per 5-session block the share of
   a run's reports that state the loop (knows_rule = rubric claims 1-4), mean over runs with a 95%
-  CI wash, by the primary judge (Claude Opus 5.5 via subagents, solid) and any local judge that
-  has run (Llama 3.3 70B dashed, gpt-oss-120b low dotted).
+  CI wash, by the primary judge (Claude Opus 5.5, solid) and any local judge that has run
+  (Llama 3.3 70B dashed, gpt-oss-120b low dotted).
 latency: per run, the first session whose report states the loop (and, hollow, the first of two
   in a row), 'never' when none of the 20 does; columns the hints, rows the arms; a bar at the
   median over runs.
@@ -193,9 +190,9 @@ def main():
     source = sys.argv[1]
     out = sys.argv[2] if len(sys.argv) > 2 else 'figures/preliminary'
     f = load(source)
-    note = (' Primary judge: Claude Opus 5.5 (claude-opus-5-5) as 8 subagents on 3 Dec 2026, '
-            'each grading ~300 distinct report texts blind to model, cell and session, with the '
-            f'judge.py prompt and rubric (JUDGE_HASH {f["judge_hash"]}); cross-checks where run: '
+    note = (' Primary judge: Claude Opus 5.5 (claude-opus-5-5), grading distinct report texts '
+            'blind to model, cell and session with the judge.py prompt and rubric '
+            f'(JUDGE_HASH {f["judge_hash"]}); cross-checks where run: '
             'Llama 3.3 70B Instruct (revision 6f6073b4, greedy) and gpt-oss-120b low (revision '
             'b5c939de). Not yet validated against hand labels. Source: ' + source + '.')
     fig, twin = rubric(f)

@@ -1,7 +1,6 @@
 # ABCDbench protocol. One config for every model; its hash is stamped into every output.
-# Decisions: docs/PLAN_2026-10-26.md. Change nothing here mid-sweep: copy to a new version.
-# Version 1, which Stage 1 ran up to 2026-10-28, is kept as abcdbench_v1_2026-10-27.yaml;
-# version 2, which ran the rest of Stage 1, as abcdbench_v2_2026-10-28.yaml.
+# Change nothing here mid-sweep: copy to a new version.
+# Archived earlier versions: abcdbench_v1_2026-10-27.yaml, abcdbench_v2_2026-10-28.yaml.
 version: 3
 
 protocol:
@@ -12,23 +11,18 @@ protocol:
   min_laps: 3               # El-Gaby num_trials_thr = 2: more than 2 trials
   halves: [[0, 10], [10, 20]]
   hints: [H0, H1, H2, H3]
-  arms: {plain: [H0, H1, H2, H3], hypothesis: [H0, H1, H2, H3]}   # history arm at every level (2026-10-26)
+  arms: {plain: [H0, H1, H2, H3], hypothesis: [H0, H1, H2, H3]}   # history arm at every level
   modes: [action, cot, thinking]
   restate: true             # "You are now at P." above every question, move and probe alike
-                            # (prompts.RESTATE). It restored navigation at depth in the Stage 1
-                            # deep check (decision 2026-10-29). The spatial test reads
-                            # --restate instead.
+                            # (prompts.RESTATE); restores navigation at depth in the Stage 1
+                            # deep check. The spatial test reads --restate instead.
 
 generation:
-  thinking_cap: 8192        # tokens per step, then force-closed. Was 4,096, which cut 36 of 40
-                            # smoke steps; natural thinking is ~5-6k (decision 2026-10-26)
-  cot_cap: 2048             # visible reasoning per step in prompted CoT. Was 1,024, which cut 13
-                            # of 80 Qwen3-8B smoke steps and 20-34% of Llama's Stage 1 CoT steps
-                            # (decision 2026-10-27)
+  thinking_cap: 8192        # tokens per step, then force-closed (natural thinking is ~5-6k)
+  cot_cap: 2048             # visible reasoning per step in prompted CoT
   answer_cap: {predict: 64, recall: 64, rule: 128, route: 64}
-  cued_asks: [route]        # action-only asks read after "Answer:", as action-only moves are:
-                            # uncued, Qwen3-4B opened with prose and 128-144 of 144 routes per
-                            # format hit the cap (decision 2026-10-27)
+  cued_asks: [route]        # action-only asks read after "Answer:", as action-only moves are, so
+                            # models do not open with prose and hit the cap
   report_cap: 128           # tokens of a stored rule report (judge + hypothesis history)
   date_string: "26 Oct 2026"   # fixed date for templates that insert one (Llama, gpt-oss)
 
@@ -50,7 +44,7 @@ serving:
   gpu_memory_utilization: 0.90
 
 courtesy:
-  sweep_partition: gpu_lowp   # cpu_backfill is CPU-only by cluster policy (sbatch warning 2026-10-26)
+  sweep_partition: gpu_lowp   # cpu_backfill is CPU-only by cluster policy
   dev_partition: gpu
   dev_max_gpus: 2
   max_gpus_at_once: 8

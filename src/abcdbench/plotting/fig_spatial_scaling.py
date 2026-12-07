@@ -1,7 +1,5 @@
 # -*- coding: utf-8 -*-
 """
-Created on Thu Oct 29 2026
-
 @author: aharris
 
 Stage 1, navigation against model size: the step-by-step shortest-path rate in the chosen ABCD
@@ -38,7 +36,7 @@ TICKS = [1, 3, 10, 30, 100]
 def end_labels(ax, ends, gap=0.08, top=0.95):
     """Family names at each line's last point: above it if the line ends at the ceiling, else to
     its right, nudged apart where they would collide. Two ceiling labels within a factor of 4 in
-    size are set to either side of their points (Gemma 3 27B and Llama 3.3 70B, 2026-11-04). A
+    size are set to either side of their points (e.g. Gemma 3 27B and Llama 3.3 70B). A
     surface backing hides the gate line."""
     text = dict(fontsize=7.5, color=style.INK_2,
                 bbox=dict(boxstyle='square,pad=0.1', fc=style.SURFACE, ec='none'))

@@ -1,10 +1,8 @@
 # -*- coding: utf-8 -*-
 """
-Created on Thu Dec 3 2026
-
 @author: aharris
 
-Stage 2 rule reports (plan 2026-12-03): an atlas of the themes. One small map per theme: its
+Stage 2 rule reports: an atlas of the themes. One small map per theme: its
 reports in the theme's hue over all reports in grey (the t-SNE of fig_themes_map), titled with
 its number, name and size, and under it the report nearest the theme's centre (the most typical
 one, picked by rule), clipped.
@@ -45,8 +43,8 @@ def figure(f):
     subtitle = ('Each panel: one theme\'s reports in its colour over all reports in grey, on the '
                 'map of the themes figure. Below: the report nearest the theme\'s centre in the '
                 'embedding space (cell and step references as written), clipped at '
-                f'{QUOTE} characters, with its arm, hint and session. Names are Claude\'s reading '
-                'of the 10 nearest reports, a draft for Adam to rename, merge or split.')
+                f'{QUOTE} characters, with its arm, hint and session. Theme names summarise '
+                'the 10 reports nearest each centroid.')
     top = block_height(subtitle, legend=False) + 0.05
     cell_h = MAP + TEXT + GAP
     height = top + n_rows * cell_h + 0.1
@@ -93,7 +91,7 @@ def main():
                f"theme's reports over all {len(f['reports']):,} (t-SNE map of the themes "
                f"figure), and the report nearest its k-means centre (cosine, in the "
                f"{f['dims']}-dimension PCA space of {f['embedder']['hf']} embeddings). Theme "
-               f"names: Claude's reading of the 10 reports nearest each centre. Source: {source}.")
+               f"names summarise the 10 reports nearest each centre. Source: {source}.")
     print(style.save(fig, 'hypotheses_themes_atlas', table=twin, caption=caption, root=out))
 
 

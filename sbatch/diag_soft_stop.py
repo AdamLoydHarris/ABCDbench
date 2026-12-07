@@ -1,23 +1,21 @@
 # -*- coding: utf-8 -*-
 """
-Created on Fri Oct 30 2026
-
 @author: aharris
 
-Diagnostic for the thinking cap (LOG 2026-10-30; Adam: test the soft stop first). Stage 2 moves
+Diagnostic for the thinking cap (soft stop vs bare cut). Stage 2 moves
 read after a thought cut at the cap bump the wall far more often than moves the model reached
 itself. Qwen3's own thinking budget (technical report, section 4.3) ends a cut thought with a
 sentence before </think>; the runner cuts it bare. On capped steps logged in Stage 2, each request
-is rebuilt with the runner's Run methods (as data/diag/stage2_restate_check_2026-10-29.py does),
-the thought is re-encoded from its logged text, and the move letter is read three ways:
+is rebuilt with the runner's Run methods, the thought is re-encoded from its logged text, and the
+move letter is read three ways:
 - bare  : closed as the runner closes it, then 'Answer:'. It should reproduce the logged read.
 - soft  : SOFT before the close. gpt-oss has no published sentence and gets Qwen's.
 - finish: on a subsample, the thought continued for up to another cap, then closed and read.
 Records ('read', 'finish', and per run the 'reference': the logged wall-bump mass of the steps
 the model finished itself) are appended to data/diag/soft_stop_<model>_2026-10-30.jsonl. The
-sample is drawn once and kept in ..._plan_2026-10-30.json, so a requeued job redoes only what is
-missing. The job yields to the 8-GPU cap: when Adam's other running jobs (any project) hold 8
-GPUs, it starts nothing new and stops.
+sample is drawn once and kept in ..._plan.json, so a requeued job redoes only what is missing.
+The job yields to the 8-GPU cap: when other running jobs already hold 8 GPUs, it starts nothing
+new and stops.
 
     python sbatch/diag_soft_stop.py qwen3-8b 'qwen3-8b__thinking__*' 300 99
     python sbatch/diag_soft_stop.py gpt-oss-120b 'gpt-oss-120b__high__*' 300 100
@@ -42,14 +40,14 @@ from abcdbench.runner import Run, read_attempts
 
 SOFT = ("\n\nConsidering the limited time by the user, I have to give the solution based on the "
         "thinking directly now.\n")
-CAP = 8                                      # GPUs across all of Adam's jobs (courtesy rule)
+CAP = 8                                      # max concurrent GPUs across all jobs (courtesy rule)
 ACTIVE = 6                                   # steps in flight
 SEED = 20261030
 OUT = 'data/diag/soft_stop_{key}_2026-10-30{suffix}'
 
 
 def over_cap():
-    """True when Adam's other running jobs hold CAP GPUs, so this one would make CAP + 1."""
+    """True when other running jobs already hold CAP GPUs, so this one would make CAP + 1."""
     out = subprocess.run(['squeue', '-u', 'aharris', '-h', '-t', 'R', '-o', '%i %b'],
                          capture_output=True, text=True).stdout.split('\n')
     held = 0

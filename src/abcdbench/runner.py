@@ -1,7 +1,5 @@
 # -*- coding: utf-8 -*-
 """
-Created on Mon Oct 26 2026
-
 @author: aharris
 
 One run = one context: n_sessions x n_steps of one model, mode, hint level, arm and format.
@@ -245,8 +243,8 @@ async def run_cell(specs, backend, cfg, out, max_active):
 
 def run_specs(model_name, modes, cells, fmt, runs, revision):
     """One spec per mode x cell x run. `cells` = 'H1,H1+hyp,H3'; an entry may carry its own runs,
-    'H1:3-3', in place of `runs` ('0-3'), so one job can take an uneven share of a cell's runs
-    (uncapped Qwen, 2026-11-10). A spec's seed depends only on model, mode, cell, format and run."""
+    'H1:3-3', in place of `runs` ('0-3'), so one job can take an uneven share of a cell's runs.
+    A spec's seed depends only on model, mode, cell, format and run."""
     specs = []
     for mode in modes.split(','):
         for entry in cells.split(','):
@@ -287,7 +285,7 @@ def overrides(a, cfg):
         model['yarn_formats'] = sorted(set(model.get('yarn_formats', [])) | {a.fmt})
         cfg['hash'] += '-yarn'
     if a.yarn_factor:
-        # YaRN x2 vs x4 (Adam, 2026-11-09): Run.run_hash carries the factor, config_hash '-yarn2'
+        # Run.run_hash carries the factor; config_hash appends e.g. '-yarn2'
         assert a.yarn, '--yarn_factor needs --yarn'
         model['yarn_factor'] = a.yarn_factor
         cfg['hash'] += f'{a.yarn_factor:g}'
@@ -312,14 +310,13 @@ def main():
     ap.add_argument('--steps', type=int, default=0, help='override n_steps (smoke tests)')
     ap.add_argument('--thinking_cap', type=int, default=0, help='override (smoke: measure length)')
     ap.add_argument('--uncapped', action='store_true',
-                    help='no thinking cap on moves or probes: a thought ends itself or at the window '
-                         '(decision 2026-11-09); needs --max_active')
+                    help='no thinking cap on moves or probes: a thought ends itself or at the '
+                         'window; needs --max_active')
     ap.add_argument('--yarn', action='store_true',
-                    help="YaRN at the model's yarn_factor in --fmt too (Qwen3 uncapped, decision "
-                         "2026-11-09); set --max_model_len to match")
+                    help="enable YaRN at the model's yarn_factor in --fmt too; set --max_model_len "
+                         "to match")
     ap.add_argument('--yarn_factor', type=float, default=0,
-                    help="override the model's yarn_factor (x2 vs x4 check, Adam 2026-11-09); "
-                         "--max_model_len at most 32,768 x factor")
+                    help="override the model's yarn_factor; --max_model_len at most 32,768 x factor")
     ap.add_argument('--out', default='data/runs')
     ap.add_argument('--max_active', type=int, default=0, help='0 = from KV capacity')
     a = ap.parse_args()

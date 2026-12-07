@@ -1,10 +1,8 @@
 # -*- coding: utf-8 -*-
 """
-Created on Thu Dec 3 2026
-
 @author: aharris
 
-Stage 2 rule reports (plan 2026-12-03): which arm states which theme. Left: a heatmap, rows the
+Stage 2 rule reports: which arm states which theme. Left: a heatmap, rows the
 themes, columns the 21 cells (7 arms x H1, H1 + past hypotheses, H3); a cell's value is the
 mean over runs of the share of that run's 20 reports in the theme (blue sequential, labelled
 where >= 10%). Right: what each theme claims, by the primary judge (Claude Opus 5.5): the share of
@@ -126,7 +124,7 @@ def main():
     caption = ('Themes of the Stage 2 rule reports by cell. Heatmap: per cell (arm x hint), the '
                'mean over runs of each run\'s share of its sessions 1-20 reports in each theme '
                '(table twin: 95% CI half-widths and runs). Dots: per theme, the share of reports '
-               'the primary judge (Claude Opus 5.5 via subagents, judge.py rubric) passes on '
+               'the primary judge (Claude Opus 5.5, judge.py rubric) passes on '
                'claims 1-5, no hypothesis and knows_rule (claims 1-4). Judge results are not yet '
                f'validated against hand labels (labels_v1 blank). Source: {source}.')
     print(style.save(fig, 'hypotheses_themes', table=twin, caption=caption, root=out))

@@ -1,7 +1,5 @@
 # -*- coding: utf-8 -*-
 """
-Created on Thu Oct 29 2026
-
 @author: aharris
 
 Stage 1, navigation at depth: the step-by-step shortest-path rate in the chosen ABCD format with a

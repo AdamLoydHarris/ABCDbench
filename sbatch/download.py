@@ -1,7 +1,5 @@
 # -*- coding: utf-8 -*-
 """
-Created on Mon Oct 26 2026
-
 @author: aharris
 
 Stage 1 weights: every model in configs/models.yaml at its pinned revision, into HF_HOME on /ceph.

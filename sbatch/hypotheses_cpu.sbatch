@@ -1,5 +1,5 @@
 #!/bin/bash
-# CPU steps of the rule-report analysis (LOG 2026-12-03): collect every Stage 2 rule report once
+# CPU steps of the rule-report analysis: collect every Stage 2 rule report once
 # (judge --collect), or embed the collected reports with one embedder.
 #   sbatch sbatch/hypotheses_cpu.sbatch collect
 #   sbatch --dependency=afterok:<collect> sbatch/hypotheses_cpu.sbatch embed qwen3-embedding-4b

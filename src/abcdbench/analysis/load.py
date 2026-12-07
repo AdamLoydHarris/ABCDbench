@@ -1,7 +1,5 @@
 # -*- coding: utf-8 -*-
 """
-Created on Mon Oct 26 2026
-
 @author: aharris
 
 Read one run's attempt files into sessions. A probe counts only if the same attempt completed what

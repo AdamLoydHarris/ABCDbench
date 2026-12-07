@@ -1,7 +1,5 @@
 # -*- coding: utf-8 -*-
 """
-Created on Mon Oct 26 2026
-
 @author: aharris
 
 The 3x3 grid maze, at node level. One move = one step (the RNN maze counts node -> edge -> node

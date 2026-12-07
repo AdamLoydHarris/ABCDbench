@@ -1,10 +1,8 @@
 # -*- coding: utf-8 -*-
 """
-Created on Mon Oct 26 2026
-
 @author: aharris
 
-Run-level measures (plan, Measures). Input: one run from analysis.load.load_run, and for the
+Run-level measures. Input: one run from analysis.load.load_run, and for the
 report-based measures the judge's per-session verdicts {session: {'knows_rule': bool, ...}}.
 
 - latency           : first session whose report knows the rule (parts 1-4); also the first of two
@@ -15,13 +13,11 @@ report-based measures the judge's per-session verdicts {session: {'knows_rule': 
 - before/after      : closure success and known-leg shortest-path rate in sessions before vs after
                       the first correct report
 - reward, recall    : rewards per session; recall-probe accuracy against context length
-- per-session parts of a reward count (added 2026-12-01 for the uncapped gpt-oss fall): steps to
-  find all four locations, excess steps on known legs, arrivals on last session's goals, and
-  thoughts ending in a repetition loop
-- trial-1 D->A per session (added 2026-12-03, Adam: does stating the loop go with better play):
-  mouse-paper faithful D->A on any session that reached D on trial 1 with time left for the leg,
-  a failure when A is never reached (first_trial drops those), and the session's premature-return
-  controls C->A, B->A
+- per-session parts of a reward count: steps to find all four locations, excess steps on known
+  legs, arrivals on last session's goals, and thoughts ending in a repetition loop
+- trial-1 D->A per session: mouse-paper faithful D->A on any session that reached D on trial 1
+  with time left for the leg, a failure when A is never reached (first_trial drops those), and
+  the session's premature-return controls C->A, B->A
 """
 # %%
 import zlib
@@ -34,8 +30,8 @@ from abcdbench.task import reward_steps
 
 
 def ci95_half(x):
-    """Half-width of a 95% CI for the mean of x (the runs): t quantile with n - 1 df, not 1.96
-    (neon audit 2026-12-01, item 2.3: at 4 runs t = 3.18, 62% wider than 1.96). nan below 2."""
+    """Half-width of a 95% CI for the mean of x (the runs): t quantile with n - 1 df rather than
+    1.96 (critical for small n, e.g. at 4 runs t = 3.18). Returns nan below 2."""
     from scipy.stats import t
     x = np.asarray([v for v in x if v is not None and np.isfinite(v)], float)
     if len(x) < 2:
@@ -78,8 +74,7 @@ def before_after(run, verdicts, min_laps=3):
 
 
 def is_loop(thought):
-    """A thought ending in a repetition loop: its last 8,000 characters compress below 0.05 (zlib)
-    (LOG 2026-11-16; every uncapped Qwen cut is one)."""
+    """A thought ending in a repetition loop: its last 8,000 characters compress below 0.05 (zlib)."""
     t = (thought or '')[-8000:].encode()
     return len(t) > 2000 and len(zlib.compress(t)) / len(t) < 0.05
 
@@ -128,8 +123,8 @@ def prev_goal_visits(goals, prev_goals, path):
 
 def recall_row(s):
     """The recall probe against the truth: the first reward's cell (always A), or 'unknown' when
-    the session had no reward (the probe offers 'unknown'; both 8B smoke runs said it after a
-    rewardless session 2). The long-context check reads the rewarded sessions."""
+    the session had no reward (the probe offers 'unknown'). The long-context check reads the
+    rewarded sessions."""
     rewarded = bool(reward_steps(s['goals'], s['path']))
     cell = s['recall'].get('cell') if s['recall'] else None
     return {'session': s['session'], 'rewarded': rewarded,

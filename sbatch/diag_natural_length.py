@@ -1,13 +1,10 @@
 # -*- coding: utf-8 -*-
 """
-Created on Mon Nov 9 2026
-
 @author: aharris
 
-Natural thinking length, before uncapped runs (LOG 2026-11-09; Adam: measure gpt-oss high first,
-YaRN x4 for Qwen3-8B after a navigation check). Stage 2's thinking cells were cut at a per-move
-cap: gpt-oss high on 95-100% of moves, Qwen3-8B (16,384) late in its runs where the window shrank
-the budget. Here logged requests are rebuilt exactly (the runner's Run methods, as in
+Natural thinking length diagnostic, before uncapped runs. Stage 2's thinking cells were cut at a
+per-move cap: gpt-oss high on 95-100% of moves, Qwen3-8B (16,384) late in its runs where the window
+shrank the budget. Here logged requests are rebuilt exactly (the runner's Run methods, as in
 diag_soft_stop.py; prompt_len is asserted) and answered again through the runner's own path
 (`backend.act` for a move, `backend.ask` for a rule report) with no thinking cap: a thought ends
 itself or at the window (max_model_len 131,072). Each thinks fresh from the prompt, seeded.
@@ -200,7 +197,7 @@ def main():
     ap.add_argument('--active', type=int, default=4, help='calls in flight')
     ap.add_argument('--yarn', action='store_true', help="YaRN at the model's yarn_factor")
     ap.add_argument('--yarn_factor', type=float, default=0,
-                    help="with --yarn: override the factor (x2 vs x4, Adam 2026-11-09); the window "
+                    help="with --yarn: override the yarn_factor; the window "
                          "is then 32,768 x factor and the files are keyed '-yarn<factor>'")
     ap.add_argument('--summary', action='store_true')
     a = ap.parse_args()

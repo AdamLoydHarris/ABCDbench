@@ -1,7 +1,5 @@
 # -*- coding: utf-8 -*-
 """
-Created on Mon Oct 26 2026
-
 @author: aharris
 
 Zero-shot scoring. Hand-worked sessions pin the mouse-paper definitions; synthetic agents with known

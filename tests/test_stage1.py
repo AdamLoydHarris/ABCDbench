@@ -1,7 +1,5 @@
 # -*- coding: utf-8 -*-
 """
-Created on Wed Oct 28 2026
-
 @author: aharris
 
 The Stage 1 merge (analysis.stage1): v2 cells come from the v2 folder; cells that depend on the
@@ -84,7 +82,7 @@ def test_wilson_intervals():
 
 
 def test_one_folder_is_read_as_v2(tmp_path):
-    """The RESTATE gate (LOG 2026-10-29): every cell from one folder, as v2, its rows stamped with
+    """The RESTATE gate: every cell from one folder, as v2, its rows stamped with
     the variant's prompt hash; only the deep check has a depth."""
     from abcdbench import prompts
     asyncio.run(run_spatial(OracleMock(), 'mock', ['action'], ['numbered'], ['closed', 'deep'],
@@ -97,7 +95,7 @@ def test_one_folder_is_read_as_v2(tmp_path):
 
 
 def test_told_loop_scores_over_the_nine_planned_legs():
-    """Neon audit 2026-12-01, item 1.1 (fixed 2026-12-03): a trial stuck after one shortest leg
+    """Told-loop denominator is all 9 planned legs: a trial stuck after one shortest leg
     scores 1/9, not 1.0; a full trial with 7 shortest legs scores 7/9."""
     from abcdbench.analysis.stage1 import score
     assert score({'legs_shortest': [True]}, 'told') == 1 / 9

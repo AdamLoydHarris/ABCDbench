@@ -1,10 +1,8 @@
 # -*- coding: utf-8 -*-
 """
-Created on Thu Dec 3 2026
-
 @author: aharris
 
-Stage 2 rule reports (plan 2026-12-03): the map of themes. Every in-scope session-end rule report
+Stage 2 rule reports: the map of themes. Every in-scope session-end rule report
 is a dot on a 2D t-SNE of its masked text's embedding (Qwen3-Embedding-4B; cell and step
 references masked). Themes are k-means clusters in the embedding space (k by the freeze's rule),
 marked by a numbered badge at each theme's median position and named in the list beside the
@@ -131,8 +129,8 @@ def main():
                f"k-means (k = {f['k']}, 50 initialisations) on the embeddings reduced to "
                f"{f['dims']} PCA dimensions; k is the highest silhouette among k = 4-16 whose "
                f"bootstrap stability (mean ARI, 20 subsamples of 80%) is at least {f['stable']}. "
-               f"Theme names are Claude's reading of the reports nearest each centre (a draft for "
-               f"Adam). Robustness (ARI at the same k): "
+               f"Theme names summarise the reports nearest each centre. "
+               f"Robustness (ARI at the same k): "
                + ', '.join(f'{key} {v:.2f}' for key, v in f['robustness_ari'].items())
                + f'. Source: {source}.')
     print(style.save(fig, 'hypotheses_themes_map', table=twin, caption=caption, root=out))

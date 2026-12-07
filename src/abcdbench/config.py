@@ -1,7 +1,5 @@
 # -*- coding: utf-8 -*-
 """
-Created on Mon Oct 26 2026
-
 @author: aharris
 
 Loads configs/abcdbench.yaml and configs/models.yaml; the hash of both is stamped into every output.
@@ -39,7 +37,6 @@ def served(model):
 
 
 def settings_hash(*parts):
-    """Hash of parsed settings (canonical JSON). Smoke v4's 8B job, preempted on 2026-10-27,
-    refused to resume because the whole-file hash had changed with an edit to Llama 3.3-70B's
-    entry, which cannot affect a Qwen run."""
+    """Hash of parsed settings (canonical JSON), so unrelated edits in config files (e.g. to
+    another model's entry) do not prevent a preempted run from resuming."""
     return hashlib.sha256(json.dumps(parts, sort_keys=True).encode()).hexdigest()[:12]

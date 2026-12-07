@@ -1,8 +1,7 @@
 #!/bin/bash
-# Stage 0 smoke v4b (qwen3-8b, thinking only): smoke v4's 8B thinking cells, rerun after the job was
-# preempted and its resume refused (config hash; LOG 2026-10-27). The decisions of 2026-10-26 -- action-only reads the move after the
-# "Answer:" cue, thinking capped at 8,192 (config). 2 sessions x 15 steps, so the hypothesis line
-# reaches session 2. gpu_lowp, 1 GPU.
+# Stage 0 smoke v4b (qwen3-8b, thinking only): smoke v4's 8B thinking cells, rerun after preemption
+# with action-only reading the move after the "Answer:" cue and thinking capped at 8,192 (config).
+# 2 sessions x 15 steps, so the hypothesis line reaches session 2. gpu_lowp, 1 GPU.
 #SBATCH -J abcd_smoke4b_8b
 #SBATCH -p gpu_lowp
 #SBATCH --requeue

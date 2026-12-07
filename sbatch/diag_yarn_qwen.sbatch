@@ -1,11 +1,11 @@
 #!/bin/bash
-# Qwen3-8B thinking with YaRN x4 (LOG 2026-11-09; Adam: YaRN x4 after a navigation check).
+# Qwen3-8B thinking with YaRN x4: navigation check followed by uncapped natural thinking length.
 # 1) Navigation in row/column with the restated cell, served with YaRN: short closed loop, deep
 #    check, told loop, against Stage 1's 1.000 / 0.986 / 0.897 without YaRN. Pass: closed and
 #    deep >= 0.9.
 # 2) Natural thinking length, uncapped, on 60 late moves (sessions 16-20) of the 16k H1/H3 runs,
 #    the moves the window clipped.
-# One H100; step 2 stops when Adam's other jobs hold 8 GPUs.
+# One H100; step 2 stops when other running jobs already hold 8 GPUs.
 #SBATCH -J abcd_yarn_qwen
 #SBATCH -p gpu_lowp
 #SBATCH --requeue

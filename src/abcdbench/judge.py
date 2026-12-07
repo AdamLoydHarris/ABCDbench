@@ -1,27 +1,24 @@
 # -*- coding: utf-8 -*-
 """
-Created on Mon Oct 26 2026
-
 @author: aharris
 
 The rule-report judge: one pinned local open model reads each session-end report and returns
 strict JSON with the five rubric parts and, for a wrong rule, a category.
 
 - 'knows the rule' = parts 1-4 (the loop of four); part 5 (locations change between sessions)
-  is scored on its own (decision 2026-10-26).
-- Before the taxonomy is frozen (Stage 2), the judge writes a short free label; Claude drafts the
-  categories from ~200 reports, Adam approves, and TAXONOMY is filled in and versioned.
-- The judge is validated against 100 reports hand-labelled by Adam, blind to model and session,
-  with kappa reported overall and per family (Stage 2; analysis/labels.py).
+  is scored on its own.
+- Before the taxonomy is frozen (Stage 2), the judge writes a short free label; categories are
+  drafted from ~200 reports, reviewed, and stored in TAXONOMY once frozen and versioned.
+- The judge is validated against 100 hand-labelled reports, blind to model and session, with kappa
+  reported overall and per family (Stage 2; analysis/labels.py).
 - The verdict is greedy. A judge that can only think (gpt-oss) first thinks with its own
-  sampling settings (temperature 1, top_p 1), so its verdicts are not deterministic (neon audit
-  2026-12-01, 1.2.6). Each judge writes one file per mode; a rerun grades only what is missing, and
-  refuses a file written under another judge prompt, rubric or taxonomy.
+  sampling settings (temperature 1, top_p 1), so its verdicts are not deterministic. Each judge
+  writes one file per mode; a rerun grades only what is missing, and refuses a file written under
+  another judge prompt, rubric or taxonomy.
 
-- Since 2026-12-03 one output file per run root, `<out>/<root name>/<judge>__<mode>.jsonl`: cell
-  names repeat across roots (gpt-oss high in data/stage2 and data/stage2_uncapped; Qwen3-8B
-  thinking in data/stage2 and data/stage2_cap16k), and the keys stay [cell, run, session], as in
-  labels_v1_keys.json.
+- One output file per run root, `<out>/<root name>/<judge>__<mode>.jsonl`: cell names repeat across
+  roots (gpt-oss high in data/stage2 and data/stage2_uncapped; Qwen3-8B thinking in data/stage2 and
+  data/stage2_cap16k), while the keys stay [cell, run, session].
 
     python -m abcdbench.judge --model llama3.3-70b --runs data/stage2,data/stage2_uncapped
 """
@@ -82,8 +79,8 @@ def parse_verdict(text):
     return None
 
 
-# The taxonomy joins the hash once it is set (neon audit 2026-12-01, 1.2.1), so verdicts written
-# without it are refused; with TAXONOMY None the hash is unchanged (50da869e47c3).
+# The taxonomy joins the hash once it is set, so verdicts written without it are refused; with
+# TAXONOMY None the hash is unchanged (50da869e47c3).
 JUDGE_HASH = hashlib.sha256((PROMPT + json.dumps(RUBRIC, sort_keys=True)
                              + (json.dumps(TAXONOMY, sort_keys=True) if TAXONOMY else '')
                              ).encode()).hexdigest()[:12]
@@ -104,9 +101,9 @@ def collect_reports(roots):
         for run_dir in sorted(Path(root).glob('*/run*')):
             for s in load_run(run_dir)['sessions']:
                 if s['rule']:
-                    report = s['rule'].get('report')    # '' stays '' (audit 1.2.2): only a
-                    if report is None:                     # record from before 'report' falls
-                        report = s['rule']['text']         # back to the raw text
+                    report = s['rule'].get('report')    # '' stays '': only a legacy record
+                    if report is None:                  # without 'report' falls back to
+                        report = s['rule']['text']      # the raw text
                     items.append({'key': [run_dir.parent.name, run_dir.name, s['session']],
                                   'report': report,
                                   'root': str(root),
@@ -116,7 +113,7 @@ def collect_reports(roots):
 
 
 def output_path(out, root, model, mode):
-    """One judge file per run root (2026-12-03)."""
+    """One judge file per run root."""
     return Path(out) / Path(root).name / f'{model}__{mode}.jsonl'
 
 

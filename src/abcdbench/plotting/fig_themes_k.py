@@ -1,10 +1,8 @@
 # -*- coding: utf-8 -*-
 """
-Created on Thu Dec 3 2026
-
 @author: aharris
 
-Stage 2 rule reports (plan 2026-12-03), methods: how many themes. Two panels against k: the
+Stage 2 rule reports, methods: how many themes. Two panels against k: the
 silhouette (cosine) of the k-means fit, and its stability (mean ARI between the full fit and fits
 to 80% subsamples, with the worst of 20 as a tick). The rule, fixed before any fit: the highest
 silhouette among k with stability >= 0.8.

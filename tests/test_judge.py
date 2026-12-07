@@ -1,7 +1,5 @@
 # -*- coding: utf-8 -*-
 """
-Created on Tue Oct 27 2026
-
 @author: aharris
 
 The judge runner and its validation, on the mock backend: every rule report is graded once and a
@@ -58,7 +56,7 @@ def test_the_sheet_is_blind_and_kappa_reads_it_back(tmp_path):
     with pytest.raises(AssertionError):
         write_sheet(chosen, sheet)
 
-    rows = list(csv.DictReader(open(sheet, newline='')))       # Adam: 'cycles' for ids 0-5
+    rows = list(csv.DictReader(open(sheet, newline='')))       # mark 'cycles' for ids 0-5
     for row in rows:
         for c in ('fixed_set', 'fixed_order', 'cycles', 'four', 'changes', 'no_hypothesis'):
             row[c] = 'n'
@@ -75,7 +73,7 @@ def test_the_sheet_is_blind_and_kappa_reads_it_back(tmp_path):
 
 
 def test_same_cell_names_under_two_roots_are_both_graded(tmp_path):
-    """2026-12-03: cell names repeat across roots (data/stage2 and data/stage2_uncapped), so each
+    """Cell names repeat across roots (data/stage2 and data/stage2_uncapped), so each
     root has its own judge file; grading one root must not mark the other's reports as done."""
     from abcdbench.judge import grade_roots, output_path
     play(tmp_path / 'stage2')
@@ -130,8 +128,8 @@ def test_gate_grades_a_spread_first(tmp_path):
 
 
 def test_label_guards(tmp_path):
-    """Neon audit 2026-12-01, 1.2.3-4 (fixed 2026-12-03): blank rows are unlabelled and left out,
-    half-filled rows stop, and an unparsed verdict counts as a miss."""
+    """Blank rows are unlabelled and left out, half-filled rows raise an error, and an unparsed
+    verdict counts as a miss."""
     items = [{'key': ['c', 'run00', s], 'report': f'rule {s}'} for s in range(1, 5)]
     sheet = tmp_path / 'labels_v9.csv'
     write_sheet(items, sheet)
@@ -166,7 +164,7 @@ def test_judge_hash_includes_a_taxonomy(monkeypatch):
 
 
 def test_rooted_keys_keep_roots_apart(tmp_path):
-    """labels_v2 (2026-12-03) keys carry the root: the same cell/run/session under two roots
+    """Rooted keys (labels_v2) carry the root: the same cell/run/session under two roots
     stays two verdicts."""
     from abcdbench.analysis.labels import merged_verdicts
     claims = dict.fromkeys(('fixed_set', 'fixed_order', 'four', 'changes', 'no_hypothesis'), False)

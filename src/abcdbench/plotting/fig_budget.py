@@ -1,16 +1,13 @@
 # -*- coding: utf-8 -*-
 """
-Created on Mon Nov 2 2026
-
 @author: aharris
 
-Stage 2, methods (LOG 2026-10-30, 2026-10-31, 2026-11-02): the thinking budget. Top: the share of
-moves whose thinking was cut at the cap, per session, one panel per hint cell, for gpt-oss-120b
-high effort at 8,192 and Qwen3-8B thinking at 8,192 (stopped 2026-10-30) and 16,384; dashed =
-8,192, solid = 16,384, in the family hue. Bottom: wall bumps per move on finished moves (hollow)
-and cut moves (filled). Pooled over runs; complete sessions only. Since 2026-12-01 also the
-no-cap arms (dotted; data/stage2_uncapped runs 0-3), where a cut is a thought that reached the
-window.
+Stage 2, methods: the thinking budget. Top: the share of moves whose thinking was cut at the cap,
+per session, one panel per hint cell, for gpt-oss-120b high effort at 8,192 and Qwen3-8B thinking
+at 8,192 (stopped early) and 16,384; dashed = 8,192, solid = 16,384, in the family hue. Bottom:
+wall bumps per move on finished moves (hollow) and cut moves (filled). Pooled over runs; complete
+sessions only. Also includes the no-cap arms (dotted; data/stage2_uncapped runs 0-3), where a cut
+is a thought that reached the context window.
 
     python -m abcdbench.plotting.fig_budget results/stage2_preliminary_2026-11-02.json [out folder]
 """
@@ -29,7 +26,7 @@ from abcdbench.plotting import style                                 # noqa: E40
 from abcdbench.plotting.prelim import (HINT_ROW, HINTS, block_height, hue, load, sessions,  # noqa: E402
                                        title_block)
 
-# Top panels are about 1.3 in wide: 'H1 + past hypotheses' ran into the next title (2026-11-05).
+# Top panels are about 1.3 in wide, so 'H1 + past hypotheses' is shortened to avoid overlap.
 PANEL_TITLE = {'H1': 'H1', 'H1+hyp': 'H1 + hypotheses', 'H3': 'H3, rule told'}
 
 ARMS = [('gpt-oss-120b', 'high', 8192, 'gpt-oss-120b high effort, 8,192'),
@@ -37,7 +34,7 @@ ARMS = [('gpt-oss-120b', 'high', 8192, 'gpt-oss-120b high effort, 8,192'),
         ('qwen3-8b', 'thinking', 8192, 'Qwen3 8B thinking, 8,192'),
         ('qwen3-8b', 'thinking', 16384, 'Qwen3 8B thinking, 16,384'),
         ('qwen3-8b', 'thinking', 'uncapped', 'Qwen3 8B thinking, no cap')]
-DASH = {8192: (0, (3, 2)), 16384: '-', 'uncapped': (0, (1, 1.5))}   # no-cap arms: 2026-12-01
+DASH = {8192: (0, (3, 2)), 16384: '-', 'uncapped': (0, (1, 1.5))}
 PANEL, ROW, FOOT, LEFT = 1.25, 0.2, 0.5, 1.9      # inches
 
 
@@ -68,7 +65,7 @@ def figure(cells):
     share = sum(s['cut'] for s in ss) / sum(s['steps'] for s in ss)
     free = [s for (arm, _), c in data.items() if arm[0] == 'gpt-oss-120b'
             and arm[2] == 'uncapped' for s in sessions(c)]
-    # guard: freezes before 2026-12-01 have no uncapped arm (neon audit 2026-12-01, 2.3)
+    # guard: earlier freezes may not contain the uncapped arm
     free_cut = sum(s['cut'] for s in free) / sum(s['steps'] for s in free) if free else None
     loops = [sum(s['loops'] for s in sessions(c)) / sum(s['cut'] for s in sessions(c))
              for (arm, _), c in data.items() if arm[0] == 'qwen3-8b' and arm[2] == 'uncapped'
@@ -82,11 +79,11 @@ def figure(cells):
                 'cap, or with no cap at the window (131,072 tokens for gpt-oss; 65,536 for Qwen '
                 f'with YaRN x2, where {loop_text}). Bottom: wall bumps per move '
                 'on moves whose thinking finished and on cut moves. gpt-oss high runs 0-4 capped, '
-                '0-3 with no cap; Qwen3-8B thinking 4 runs per arm, the 8,192 runs stopped on 30 '
-                'Oct (sessions 6-15 reached). The late rise at 16,384 is the 40,960-token window '
+                '0-3 with no cap; Qwen3-8B thinking 4 runs per arm, the 8,192 runs stopped early '
+                '(sessions 6-15 reached). The late rise at 16,384 is the 40,960-token window '
                 'shrinking the budget, not longer thoughts.')
     handles = [Line2D([], [], color=hue(arm[0]), ls=DASH[arm[2]], label=arm[3]) for arm in ARMS]
-    top = block_height(subtitle) + 0.35            # two legend rows (5 arms, 2026-12-01)
+    top = block_height(subtitle) + 0.35            # two legend rows (5 arms)
     mid = 0.6
     height = top + PANEL + mid + ROW * len(rows) + FOOT
     fig = plt.figure(figsize=(style.FULL, height))
@@ -154,13 +151,11 @@ def main():
                'was cut (then answered after the forced "Answer:" cue), per session, pooled over '
                'runs, complete sessions only. Bottom: wall bumps per move (a move into the maze '
                'edge, no change of cell) on finished and on cut moves. gpt-oss-120b high effort '
-               'runs 0-4 at 8,192 (Adam, 2026-10-30: kept; 2026-11-02: stopped after runs 0-4); '
-               'Qwen3-8B thinking 4 runs at 8,192, stopped on 2026-10-30, and 4 runs at 16,384 '
-               '(Adam, 2026-10-30). The 40,960-token window shrinks the 16,384 budget late in a '
-               'run (window_clip). No cap (dotted; data/stage2_uncapped, runs 0-3; Adam, '
-               '2026-11-09/10): gpt-oss in a 131,072-token window, Qwen3-8B in 65,536 with YaRN '
-               'x2; a cut is a thought that reached the window, for Qwen nearly always a '
-               'repetition loop (93-100% by cell; data/diag/loop_vs_play: 2026-12-03 LOG). '
+               'runs 0-4 at 8,192; Qwen3-8B thinking 4 runs at 8,192 (stopped early) and 4 runs '
+               'at 16,384. The 40,960-token window shrinks the 16,384 budget late in a run '
+               '(window_clip). No cap (dotted; runs 0-3): gpt-oss in a 131,072-token window, '
+               'Qwen3-8B in 65,536 with YaRN x2; a cut is a thought that reached the window, for '
+               'Qwen nearly always a repetition loop (93-100% by cell). '
                f'Source: {source}.')
     print(style.save(fig, 'stage2_budget', table=twin, caption=caption, root=out))
 

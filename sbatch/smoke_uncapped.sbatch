@@ -1,5 +1,5 @@
 #!/bin/bash
-# Smoke of the uncapped configs before any uncapped Stage 2 run (plan 2026-11-09, Step 3): one
+# Smoke of the uncapped configs before running uncapped Stage 2 jobs: one
 # session x 5 steps, H1 and H3, run 0, every probe. Checks: '-uncapped' (and '-yarn') in the
 # config hash, window 131,072, no thought cut, the runner's own path end to end. gpt-oss high
 # first (about 45 min at ~7 min a move), then Qwen3-8B thinking with YaRN x4 (minutes).

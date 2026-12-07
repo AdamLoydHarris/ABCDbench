@@ -1,7 +1,5 @@
 # -*- coding: utf-8 -*-
 """
-Created on Mon Oct 26 2026
-
 @author: aharris
 
 Real tokenizers, no GPU (abcdbench env, HF_HOME on /ceph): for every model whose tokenizer is
@@ -86,13 +84,12 @@ def test_template_split_and_tokenisation(key):
     letter_ids(encode)
 
 
-# Accepted (Adam, 2026-10-29; LOG 2026-10-28 10:01): at the 8,192 thinking cap a full Qwen3 run
-# does not fit 40,960 in row/column, the chosen format. The backend clips the cap late in such
-# runs (window_clip, at least 4,798 in the worst case: 44,354 needed with the restated cell,
-# 2026-10-29), and latency is also reported without sessions 19-20.
-# Moot since row/column won (config v2, LOG 2026-10-28): at the 2,048 CoT cap Gemma 3 1B's
-# longest CoT run needs 33,673 of 32,768 in numbered, its only format; it runs only if numbered
-# wins.
+# Known window overflows:
+# - At the 8,192 thinking cap a full Qwen3 run exceeds 40,960 in row/column (44,354 needed with
+#   the restated cell); the backend clips the cap late in such runs (window_clip), and latency is
+#   also reported without sessions 19-20.
+# - At the 2,048 CoT cap Gemma 3 1B's longest CoT run needs 33,673 of 32,768 in numbered (unused
+#   once row/column was selected).
 OPEN = {('qwen3', 'rowcol'), ('gemma3', 'numbered')}
 
 

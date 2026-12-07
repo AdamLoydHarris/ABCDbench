@@ -1,7 +1,5 @@
 # -*- coding: utf-8 -*-
 """
-Created on Mon Oct 26 2026
-
 @author: aharris
 
 Synthetic agents with known signatures, for the scorer's acceptance tests. Each sees only its

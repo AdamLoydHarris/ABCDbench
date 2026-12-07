@@ -1,5 +1,5 @@
 #!/bin/bash
-# Paper/task knowledge probe (LOG 2026-12-03; Adam: is the mouse paper in the training data?).
+# Paper/task knowledge probe (checks whether the mouse paper is in the models' training data).
 # Every model in turn, one process each (GPU memory freed between models); a rerun skips what is
 # done. Short limit so backfill can place it.
 #   sbatch --gres=gpu:h200:1 sbatch/probe_paper.sbatch 1 <models...>

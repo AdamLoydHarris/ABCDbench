@@ -1,12 +1,10 @@
 # -*- coding: utf-8 -*-
 """
-Created on Thu Dec 3 2026
-
 @author: aharris
 
-Say vs do against chance, per run (replaces fig_say_do's pooled right-vs-wrong Fisher test; neon
-audit 2026-12-01, item 2.2). The question is whether a model walks to the cell it predicts, right
-or wrong, more often than chance would put it there. From the loop-report JSON (say_do):
+Say vs do against chance, per run (replaces fig_say_do's pooled right-vs-wrong Fisher test).
+The question is whether a model walks to the cell it predicts, right or wrong, more often than
+chance would put it there. From the loop-report JSON (say_do):
   left: share of predictions naming the true next goal, leaving out predictions of the cell the
         model stands on (chance 1/8);
   middle, right: for right and for wrong predictions, the share then walked to by a shortest path
@@ -110,7 +108,7 @@ def main():
     f = json.loads(Path(source).read_text())
     fig, twin = figure(f)
     print(twin.to_string(index=False))
-    caption = ('Say vs do against chance, per run (neon audit 2026-12-01, item 2.2). Predictions: the '
+    caption = ('Say vs do against chance, per run. Predictions: the '
                'forked probe after every reward. Accuracy leaves out predictions of the current '
                'cell. Walked there: on the predicted cell exactly d steps later (d = distance), no '
                'bump, with at least d steps left (score.belief_consistency "followed"); chance: '

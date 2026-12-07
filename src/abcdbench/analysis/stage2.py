@@ -1,23 +1,21 @@
 # -*- coding: utf-8 -*-
 """
-Created on Mon Nov 2 2026
-
 @author: aharris
 
-Stage 2 preliminary results (LOG 2026-11-02): one frozen JSON for the figures that need no judge.
+Stage 2 preliminary results: one frozen JSON for the figures that need no judge.
 Per cell, run and complete session: rewards, the verbal first-trial row, the belief rows, the
 recall row, and the moves cut at the thinking cap with the wall bumps on cut and finished moves.
 Reference agents (random walk, rule-knower, oracle) play runs 0-9's tasks.
 
-- gpt-oss high: runs 0-4 only (Adam, 2026-11-02: stopped after runs 0-4; runs 5-9 are partial).
-- Qwen3-8B thinking at 8,192 (data/stage2, stopped 2026-10-30) is kept with cap 8192 for the
-  budget figure; every other figure reads the 16,384 runs (data/stage2_cap16k).
+- gpt-oss high: runs 0-4 only (runs 5-9 are partial).
+- Qwen3-8B thinking at 8,192 (data/stage2) is kept with cap 8192 for the budget figure; every
+  other figure reads the 16,384 runs (data/stage2_cap16k).
 - A cell with fewer complete runs than planned is marked partial.
-- Uncapped cells (data/stage2_uncapped, LOG 2026-11-09/10; header config_hash '...-uncapped') get
-  cap 'uncapped', their window and YaRN factor, and RUNS_UNCAPPED runs (2026-12-01: runs 0-3; gpt-oss
-  run 4 was still running). Every session row also carries the parts of its reward count (prompt
-  and thought tokens, loops, steps to find all four locations, known legs, arrivals on last
-  session's goals), and the random walk's parts on the same tasks are frozen beside it.
+- Uncapped cells (data/stage2_uncapped; header config_hash '...-uncapped') get cap 'uncapped',
+  their window and YaRN factor, and RUNS_UNCAPPED runs (runs 0-3). Every session row also carries
+  the parts of its reward count (prompt and thought tokens, loops, steps to find all four
+  locations, known legs, arrivals on last session's goals), and the random walk's parts on the
+  same tasks are frozen beside it.
 
     python -m abcdbench.analysis.stage2 data/stage2 data/stage2_cap16k
         results/stage2_preliminary_2026-11-02.json
@@ -42,7 +40,7 @@ from abcdbench.task import play, reward_steps
 from abcdbench.taskset import load as load_tasks
 
 RUNS = {'high': 5, 'thinking': 4}                # planned runs read per cell; 10 otherwise
-RUNS_UNCAPPED = 4                                # runs 0-3 (2026-12-01); 5 once gpt-oss run 4 lands
+RUNS_UNCAPPED = 4                                # runs 0-3 (increase when additional runs complete)
 WINDOW = {'gpt-oss-120b': 131072, 'qwen3-8b': 65536}   # uncapped job args (docs/stage2_uncapped_*)
 REFERENCE = ('random_walk', 'rule_knower', 'oracle')
 
@@ -54,7 +52,7 @@ def parts(goals, path, prev_goals):
             'n_known': n_known, 'known_excess': excess,
             'prev_goal_visits': prev_goal_visits(goals, prev_goals, path),
             'arrivals': sum(path[t] != path[t - 1] for t in range(1, len(path))),
-            **{f'{k}_trial1': v for k, v in first_da(goals, path).items()}}   # 2026-12-03
+            **{f'{k}_trial1': v for k, v in first_da(goals, path).items()}}
 
 
 def session_row(s, min_laps=3, prev_goals=None):
@@ -67,7 +65,7 @@ def session_row(s, min_laps=3, prev_goals=None):
     ft = first_trial(s['goals'], s['path'], min_laps)
     return {'session': s['session'], 'rewards': len(events),
             'zero_shot_eligible': ft['included'],
-            'first_trial': ft,                    # behavioural zero-shot, kept since 2026-12-03
+            'first_trial': ft,                    # behavioural zero-shot scores
             'verbal': verbal_first_trial(s['goals'], s['path'], s['predictions']),
             'belief': belief_consistency(s['goals'], s['path'], s['predictions']),
             'recall': recall_row(s) if s['recall'] else None,
@@ -135,9 +133,8 @@ def reference(n_runs=10, n_steps=75, seed=0, with_parts=False, agents=None):
 
 def reference_expected(n_runs=10, n_steps=75, seeds=200):
     """The random walk's EXPECTED rewards and parts per session (mean over `seeds` walks per task).
-    One seeded walk per task (reference) is noisy: its block means of 20 tasks swing by about
-    +-0.9 rewards, which drew a spurious early-high, late-low line in the context figure (Adam,
-    2026-12-03)."""
+    One seeded walk per task (`reference`) is noisy: its block means of 20 tasks swing by about
+    +-0.9 rewards, which can draw a spurious early-high, late-low trend in the context figure."""
     keys = ('rewards', 'trial1_steps', 'known_legs', 'stale')
     acc = np.full((seeds, n_runs, 20, len(keys)), np.nan)
     for k in range(seeds):
@@ -159,7 +156,7 @@ def reference_expected(n_runs=10, n_steps=75, seeds=200):
 
 def plain(x):
     if isinstance(x, float) and not np.isfinite(x):
-        return None                    # JSON has no NaN (neon audit 2026-12-01, 2.3): null
+        return None                    # JSON has no NaN: serialize non-finite floats as null
     if isinstance(x, np.floating) and not np.isfinite(x):
         return None
     if isinstance(x, dict):

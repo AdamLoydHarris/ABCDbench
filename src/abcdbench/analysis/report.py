@@ -1,7 +1,5 @@
 # -*- coding: utf-8 -*-
 """
-Created on Mon Oct 26 2026
-
 @author: aharris
 
 Measurement table for a set of runs (smoke, preliminary): one row per cell, numbers that size the

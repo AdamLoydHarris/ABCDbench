@@ -1,11 +1,9 @@
 # -*- coding: utf-8 -*-
 """
-Created on Mon Oct 26 2026
-
 @author: aharris
 
-Pins the validated figure tokens: changing any of them needs a fresh run of the dataviz skill's
-validate_palette script (see plotting/style.py), and an update here.
+Pins the validated figure tokens: re-verify palette contrast before changing any of them
+(see plotting/style.py), and update the expectations here.
 """
 import matplotlib
 

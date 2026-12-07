@@ -1,7 +1,5 @@
 # -*- coding: utf-8 -*-
 """
-Created on Mon Oct 26 2026
-
 @author: aharris
 
 Four ways of showing location (the spatial test picks one for all ABCD runs), and strict parsers
@@ -64,7 +62,7 @@ def where(fmt, node, goal=None):
 
 # %% strict parsers
 
-PARSER = 'v2'           # stamped into every output; Stage 1 jobs up to 2026-10-28 ran v1
+PARSER = 'v2'           # stamped into every output; earlier Stage 1 runs used v1
 
 
 def content_lines(text):
@@ -75,10 +73,9 @@ def content_lines(text):
 
 def last_line(text):
     """The reply's last line with content, markdown and symbols stripped from its ends. Lines that
-    are only markdown are skipped: Qwen3 often closes with a code block ('### Final Answer:\n```\nE
-    \n```'), and the closing fence hid the answer in 44 of 45 unparsed CoT routes (spatial smoke,
-    2026-10-27). A heading or a mark in front ('### ✅ Final Answer: **E**') lost 27 of 382 CoT
-    moves in spatial smoke v2. A '(' opens a coordinate and a ')' closes one, so both stay."""
+    are only markdown are skipped: models often close with a code block ('### Final Answer:\n```\nE
+    \n```'), where a closing fence would hide the answer, or add headings/marks in front
+    ('### ✅ Final Answer: **E**'). A '(' opens a coordinate and a ')' closes one, so both stay."""
     lines = content_lines(text)
     return lines[-1] if lines else ''
 
@@ -97,10 +94,9 @@ def answer_text(text):
     shortest sequence of moves is:', 'So, the first move is'), or is a connective ('Therefore,').
     Each label must name the answer itself, so in 'Answer: N, because the goal is S' only
     'Answer:' is one. The parsers take what is left only if it is the answer and nothing else.
-    Families word their answers differently. In the Stage 1 pre-flight (2026-10-27) such labels
-    hid 29 of the 66 unparsed Llama 3.2 3B CoT routes ('Sequence: S E', 'The shortest sequence of
-    moves is: N E') and 10 of the 22 unparsed Gemma 3 4B ones ('The final answer is
-    $\\boxed{S E}$'). Rejecting these would charge a family's wording to its navigation.
+    Families word their answers differently (e.g. 'Sequence: S E', 'The shortest sequence of
+    moves is: N E', or 'The final answer is $\\boxed{S E}$'). Rejecting these labels would charge
+    a family's wording to its navigation.
     """
     line = LATEX.sub(r'\1', last_line(text))
     line = CONNECTIVE.sub('', re.sub(r'[*_`$]|\\[()\[\]]', '', line).strip())
@@ -111,11 +107,8 @@ def answer_text(text):
     return line[cut:].strip()
 
 
-# v2: readings tried only where v1's finds no answer, so no v1 answer changes (decision
-# 2026-10-27). On the 12 models' Stage 1 v1 replies they read 1,002 more CoT moves (Llama 3.1 8B
-# 322, Qwen3 1.7B 237, 4B 193, 0.6B 157, Llama 3.2 1B 50, 3B 29, Qwen3 14B 9, 8B 5) and 9 more
-# routes, 6 of them replies cut at the cap, which v2 does not parse (backend `answer_cut`); a
-# hand-read sample was right (LOG 2026-10-28).
+# v2: fallback readings tried only where v1 finds no answer, so no v1 answer changes. Truncated
+# replies are skipped by the caller (backend `answer_cut`).
 ANSWER_WORD_V2 = re.compile(ANSWER_WORD.pattern + r'|\bstep\b(?!\s*\d)', re.I)
 MODAL_MOVE = r'\s+(?:should|would|will|must)\s+(?:move|go)\b\s*:?\s*'     # a label by itself
 SEPARATOR_V2 = re.compile(r'\s*[:=]\s*|\s+(?:is|are|should be|would be|will be|must be)\b\s*:?\s*|'

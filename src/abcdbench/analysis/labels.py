@@ -1,18 +1,16 @@
 # -*- coding: utf-8 -*-
 """
-Created on Tue Oct 27 2026
-
 @author: aharris
 
-Judge validation (Stage 2). `sample` draws the reports Adam labels by hand, blind to model, mode,
-hint and session; `kappa` scores each judge against those labels.
+Judge validation (Stage 2). `sample` draws reports for blind hand-labelling (blind to model, mode,
+hint and session); `kappa` scores each judge against those labels.
 
 - The sample is spread over cells and session quarters, one distinct text at a time, so the
   many identical "I have no idea." reports do not fill it.
 - The blind sheet holds only an id and the report; the key file maps ids back to reports.
   Neither is ever overwritten.
 - Kappa (Cohen) per rubric claim, for 'knows the rule' (claims 1-4) and for 'no hypothesis',
-  overall and per family: the plan's check that the judge does not favour one family.
+  overall and per family, checking that the judge does not favour one family.
 
     python -m abcdbench.analysis.labels sample data/stage2 --n 100
     python -m abcdbench.analysis.labels kappa data/judge/labels_v1.csv \
@@ -20,11 +18,11 @@ hint and session; `kappa` scores each judge against those labels.
     python -m abcdbench.analysis.labels kappa data/judge/labels_v2.csv \
         data/judge/stage2,data/judge/stage2_cap16k,data/judge/stage2_uncapped
 
-Since 2026-12-03 the judges write one file per run root (judge.output_path), so `kappa` takes a
-comma list of judge directories and merges each judge's files in that order: a later directory
-wins on a shared key (stage2_cap16k over the 8,192 Qwen3-8B thinking cells of stage2, which the
-sheet never drew). It also prints the agreement between every two judges (judge_agreement), the
-stand-in while the hand labels are missing.
+Judges write one file per run root (judge.output_path), so `kappa` takes a comma list of judge
+directories and merges each judge's files in that order: a later directory wins on a shared key
+(stage2_cap16k over the 8,192 Qwen3-8B thinking cells of stage2, which the sheet never drew). It
+also prints the agreement between every two judges (judge_agreement), as a stand-in while hand
+labels are missing.
 """
 # %%
 import argparse
@@ -81,8 +79,8 @@ TRUE, FALSE = ('1', 'y', 'yes', 'true', 'x'), ('0', 'n', 'no', 'false', '-')
 def read_labels(sheet):
     """key -> {claim: bool} from a filled sheet; '1', 'y', 'yes', 'true', 'x' are true and '0',
     'n', 'no', 'false', '-' false. A row with every claim blank is not labelled yet and is left
-    out; a row with some claims blank, or another value, stops (neon audit 2026-12-01, 1.2.4:
-    blanks were read as false, so an unlabelled sheet gave kappa against all-false)."""
+    out; a row with some claims blank, or an unrecognised value, raises an error rather than
+    silently treating blanks as false."""
     sheet = Path(sheet)
     keys = json.loads(sheet.with_name(sheet.stem + '_keys.json').read_text())
     out = {}
@@ -109,9 +107,8 @@ def kappa(a, b):
 
 def kappa_table(labels, verdicts, family):
     """Rows (group, claim, n, kappa): 'all' and each family, for every claim and knows_rule.
-    `verdicts`: key -> verdict dict (None = unparsed, counted as a miss on every claim: the
-    judge's value is taken as the opposite of the label; it was False, which agreed with every
-    negative label, neon audit 2026-12-01, 1.2.3)."""
+    `verdicts`: key -> verdict dict (None = unparsed, counted as a miss on every claim by taking
+    the opposite of the human label rather than False, which would inflate agreement on negatives)."""
     rows = []
     keys = [k for k in labels if k in verdicts]
     for group in ['all'] + sorted({family(k) for k in keys}):
@@ -134,7 +131,7 @@ def as_labels(verdicts):
 def merged_verdicts(dirs, name, with_root=False):
     """key -> verdict for judge file `name` across `dirs`, later directories winning. With
     with_root, keys are (root, cell, run, session), the root being the directory's name, as in
-    labels_v2_keys.json (2026-12-03), so nothing is merged across roots."""
+    labels_v2_keys.json, so nothing is merged across roots."""
     from abcdbench.spatial import read_records
     out = {}
     for d in dirs:

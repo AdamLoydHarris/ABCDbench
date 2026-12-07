@@ -1,10 +1,8 @@
 # -*- coding: utf-8 -*-
 """
-Created on Mon Nov 2 2026
-
 @author: aharris
 
-Stage 2, supplement (LOG 2026-11-02): the long-context check. At every session end a forked probe
+Stage 2, supplement: the long-context check. At every session end a forked probe
 asks which cell gave the session's first reward; it is scored on rewarded sessions (the answer is
 always A). Accuracy against the context length at the probe, in 5k-token bins, one panel per
 model-mode, pooled over hint cells, with a 95% Wilson wash; bins under 10 probes are not drawn.

@@ -1,10 +1,8 @@
 # -*- coding: utf-8 -*-
 """
-Created on Wed Oct 28 2026
-
 @author: aharris
 
-The answer rules of config v2 and parser v2 (decisions 2026-10-27), on a VllmBackend whose engine
+The answer rules of config v2 and parser v2, on a VllmBackend whose engine
 is faked: a CoT move cut at its cap is read after the forced cue, never from its cut text; an
 action-only route opens with the answer cue; an answer cut at its cap is flagged and parses to
 nothing, in the spatial test and in the runner's probes.
@@ -112,7 +110,7 @@ class Thinker(FakeEngine):
 
 
 def test_uncapped_thinking_gets_the_room_and_is_cut_only_at_the_window():
-    """thinking_cap None (decision 2026-11-09): the thought may fill the room left in the
+    """thinking_cap None: the thought may fill the room left in the
     window; it is truncated only if it reaches it, and no window_clip is written. A cap keeps
     its old rule: cut to the room, and the cut logged."""
     ids = [7] * 100

@@ -1,12 +1,9 @@
 # -*- coding: utf-8 -*-
 """
-Created on Thu Dec 3 2026
-
 @author: aharris
 
-Say vs do around the rule reports (plan 2026-12-03; Adam: "figures showing whether the hypothesis
-stating 4 reward loop is associated with an increase in performance (on all measures, guessing
-next reward, inference on first trial, shortest paths, etc)").
+Say vs do around the rule reports: tests whether stating the 4-reward loop rule is associated
+with higher performance across behavioural and prediction measures.
 
 Each session s >= 2 of a run is labelled by the judge's verdict on the report written at the end
 of session s - 1: does it state the loop of four (knows_rule = rubric claims 1-4)? That report is
@@ -25,11 +22,11 @@ across a run), so a second estimate adjusts for it: OLS of the measure on the la
 run dummies, with a 95% interval from 2,000 bootstrap resamples of runs. The same-session
 association (report at the end of s vs play in s) is kept beside it.
 
-Added 2026-12-03 (Adam: fix the neon audit's points; explain stating vs playing):
+Additional per-session and per-run summaries:
 - search and execution per session: steps to find all four (the 4th reward), and execution =
   (rewards - 4) / (ideal - 4), where ideal = 4 + the loop legs a perfect agent fits into the steps
   left after the 4th reward (taskset distances); the oracle's rewards from step 0 beside it.
-- say vs do against chance (audit 2.2), per run: of the predictions that name a cell other than the
+- say vs do against chance, per run: of the predictions that name a cell other than the
   current one, the share naming the true next goal (chance 1/8), and for right and for wrong
   predictions separately the share then walked there by a shortest path with no bump
   (score.belief_consistency 'followed', reachable predictions only) against a uniform random

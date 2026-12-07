@@ -1,7 +1,5 @@
 # -*- coding: utf-8 -*-
 """
-Created on Mon Oct 26 2026
-
 @author: aharris
 
 Decode throughput on one GPU, for the thinking cost projection: N concurrent sequences, each with

@@ -1,7 +1,7 @@
 #!/bin/bash
-# Smoke of the Stage 1 v2 rerun (parser v2, CoT cap 2,048, cued action-only routes, answer_cut;
-# decisions 2026-10-27, LOG 2026-10-28): qwen3-0.6b, then llama3.1-8b, with the rerun plan
-# (CoT all forms, action-only routes), numbered and grid, 1 repeat, 2 told loops.
+# Smoke of the Stage 1 v2 rerun (parser v2, CoT cap 2,048, cued action-only routes, answer_cut):
+# qwen3-0.6b, then llama3.1-8b, with the rerun plan (CoT all forms, action-only routes), numbered
+# and grid, 1 repeat, 2 told loops.
 # gpu_lowp, 1 GPU.
 #SBATCH -J abcd_spatial_v3
 #SBATCH -p gpu_lowp

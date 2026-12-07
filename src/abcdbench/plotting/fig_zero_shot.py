@@ -1,11 +1,9 @@
 # -*- coding: utf-8 -*-
 """
-Created on Thu Dec 3 2026
-
 @author: aharris
 
-The behavioural zero-shot test, three ways (neon audit 2026-12-01, items 2.1 and 2.3; added
-2026-12-03). On the first trial of a session with >= 3 laps: does the agent go from D straight to A
+The behavioural zero-shot test, three ways. On the first trial of a session with >= 3 laps: does
+the agent go from D straight to A
 (DA) more often than it returns to A early (CA, BA: 'return') or heads for another known goal (DB,
 DC: 'known')? Versions: faithful (mouse paper), matched (pre-registered headline: only sessions
 whose control legs cannot be cut short by their own goal), and matched at equal distance (matched,

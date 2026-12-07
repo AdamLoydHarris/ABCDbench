@@ -1,7 +1,5 @@
 # -*- coding: utf-8 -*-
 """
-Created on Tue Oct 27 2026
-
 @author: aharris
 
 The launcher's GPU requests match each model's tensor-parallel size, and stay within a lane.
@@ -22,7 +20,7 @@ def test_gpu_requests_match_tensor_parallel_size():
 
 
 def test_the_wrapped_command_runs_under_sh():
-    """sbatch --wrap uses /bin/sh: `source` killed all 11 first Stage 1 jobs (2026-10-27)."""
+    """sbatch --wrap executes under /bin/sh, which does not support bash's `source` builtin."""
     import subprocess
     wrap = command('spatial', 'qwen3-0.6b', 0, load())[-1]
     assert not wrap.startswith('source')

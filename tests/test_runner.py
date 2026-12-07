@@ -1,7 +1,5 @@
 # -*- coding: utf-8 -*-
 """
-Created on Mon Oct 26 2026
-
 @author: aharris
 
 The runner on the deterministic mock backend: complete logs, fork isolation, resume after a kill
@@ -131,7 +129,7 @@ def test_reports_are_clipped(tmp_path):
 
 def test_resume_ignores_edits_the_run_cannot_feel(tmp_path):
     """A preempted run resumes after a config edit elsewhere (the whole-file hash changes), but
-    not after a change to its own settings (smoke v4's 8B job, 2026-10-27)."""
+    not after a change to its own settings."""
     with pytest.raises(Killed):
         play(tmp_path, backend=DyingMock(25))
     resumed, _ = play(tmp_path, cfg={**CFG, 'hash': 'edited elsewhere'})
@@ -162,7 +160,7 @@ def restated_cells(calls):
 
 
 def test_restate_puts_the_current_cell_above_every_question(tmp_path):
-    """protocol.restate (adopted 2026-10-29): every move and probe prompt ends with the agent's
+    """protocol.restate: every move and probe prompt ends with the agent's
     current cell, the same as the last position line of the transcript, then the question. The
     line never enters the transcript; the header carries the variant's own prompt hash."""
     run, backend = play(tmp_path / 'a', cfg=RESTATE, arm='hypothesis')
@@ -194,7 +192,7 @@ def test_a_resumed_restate_run_restates_the_replayed_cell(tmp_path):
 
 
 def test_uncapped_and_yarn_overrides(tmp_path):
-    """--uncapped and --yarn (decision 2026-11-09): no thinking cap, YaRN in the run's format, each
+    """--uncapped and --yarn: no thinking cap, YaRN in the run's format, each
     stamped into config_hash and seen by Run's run_hash; guarded against misuse."""
     from types import SimpleNamespace
     from abcdbench.runner import overrides
@@ -222,7 +220,7 @@ def test_uncapped_and_yarn_overrides(tmp_path):
         overrides(args(uncapped=True, thinking_cap=16384, max_active=4), cfg())
     with pytest.raises(AssertionError, match='yarn_factor'):
         overrides(args(model='g', yarn=True), cfg())
-    # YaRN x2 (Adam, 2026-11-09): its own config_hash suffix and run_hash, apart from x4
+    # YaRN x2 gets its own config_hash suffix and run_hash, apart from x4
     c2 = cfg()
     model2 = overrides(args(uncapped=True, yarn=True, yarn_factor=2.0, max_active=4,
                             max_model_len=131072), c2)
@@ -234,7 +232,7 @@ def test_uncapped_and_yarn_overrides(tmp_path):
 
 
 def test_run_specs_take_runs_per_cell():
-    """'H1:3-3' gives that cell its own runs (2026-11-10); seeds match the plain form's."""
+    """'H1:3-3' gives that cell its own runs; seeds match the plain form's."""
     from abcdbench.runner import run_specs
     full = run_specs('q', 'thinking', 'H1,H1+hyp,H3', 'rowcol', '0-3', 'r')
     split = (run_specs('q', 'thinking', 'H1,H3', 'rowcol', '0-2', 'r')

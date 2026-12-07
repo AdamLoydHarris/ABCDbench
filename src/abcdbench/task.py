@@ -1,7 +1,5 @@
 # -*- coding: utf-8 -*-
 """
-Created on Mon Oct 26 2026
-
 @author: aharris
 
 One ABCD session: reward +1 on arriving at the current goal (not for staying on it), which then

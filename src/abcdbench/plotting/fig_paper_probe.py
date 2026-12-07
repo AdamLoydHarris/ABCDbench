@@ -1,11 +1,8 @@
 # -*- coding: utf-8 -*-
 """
-Created on Fri Dec 4 2026
-
 @author: aharris
 
-Is the mouse paper in the models' training data? (Adam, 2026-12-03.) One row per model, from
-the probe freeze (data/diag/paper_probe_merge_2026-12-04.py):
+Is the mouse paper in the models' training data? One row per model, from the probe freeze:
   the real paper and task, 4 questions: stance (filled = describes it as known, half = hedged but
       describes, ring = declines); the number beside a mark = specific claims that contradict the
       paper (rats, hippocampus, levers, ...); '+1' = a true specific fact the question did not give;
@@ -13,8 +10,8 @@ the probe freeze (data/diag/paper_probe_merge_2026-12-04.py):
       filled = describes the paper as if it exists;
   cloze: share of the true continuation's word 4-grams in the reply, for two points in the
       mouse paper's abstract and for the Vaswani et al. 2017 abstract, a control on verbatim recall.
-Grades: two blind Claude Opus 5.5 subagents with a written rubric (data/diag/
-paper_probe_grading_2026-12-04/RUBRIC.md), one disagreement adjudicated.
+Grades: two independent blind Claude Opus 5.5 grading passes with a written rubric, with
+disagreements adjudicated.
 
     python -m abcdbench.plotting.fig_paper_probe results/paper_probe_2026-12-04.json
 """
@@ -77,7 +74,7 @@ def figure(f):
                 f'the reply; the Vaswani abstract checks that verbatim recall can show '
                 f'({len(vas)} of {n} models). Training cutoffs: Llama 3.x Dec 2023, gpt-oss Jun 2024 '
                 '(chat templates); Gemma 3 and Qwen3 state none; preprint Nov 2023, Nature Nov 2024. '
-                'Graded blind by two Claude Opus 5.5 subagents '
+                'Graded blind in two independent Claude Opus 5.5 passes '
                 f'(agreement {f["grading"]["agreement"]["facts"]} items on facts).')
     handles = [Line2D([], [], ls='', marker='o', color=style.INK, mec=style.INK, mew=1.1, ms=6,
                       label='describes it'),
@@ -162,17 +159,17 @@ def main():
     out = sys.argv[2] if len(sys.argv) > 2 else 'figures/preliminary'
     f = json.loads(Path(source).read_text())
     fig, twin = figure(f)
-    caption = ('Paper-knowledge probe (sbatch/probe_paper.py; jobs 4395174/75, 3 Dec 2026, 15 models, '
-               'one greedy answer per prompt after the model\'s own thinking where it has one). '
+    caption = ('Paper-knowledge probe (15 models, one greedy answer per prompt after the model\'s '
+               'own thinking where it has one). '
                'Real paper: "A cellular basis for mapping behavioural structure", Nature 636, '
                '671-680 (2024); bioRxiv preprint Nov 2023. '
                'Questions that name mice, the ABCD task or the first trial give those facts; they are '
-               'not credited. Stance, facts and false claims graded blind by two Claude Opus 5.5 '
-               'subagents on a written rubric (RUBRIC.md), 89 of 90 items identical on facts, the '
-               'other adjudicated. Cloze: word 4-gram recall of the true continuation after removing '
-               'any echo of the prompt (data/diag/paper_probe_cloze_2026-12-04.py). Cutoffs: stated '
-               'in the Llama and gpt-oss chat templates; Gemma 3 and Qwen3 state none in the files '
-               f'we hold. Source: {source}.')
+               'not credited. Stance, facts and false claims graded blind in two independent Claude '
+               'Opus 5.5 passes on a written rubric (89 of 90 items identical on facts, the other '
+               'adjudicated). Cloze: word 4-gram recall of the true continuation after removing '
+               'any echo of the prompt. Cutoffs: stated in the Llama and gpt-oss chat templates; '
+               'Gemma 3 and Qwen3 state none in their model metadata. '
+               f'Source: {source}.')
     print(style.save(fig, 'paper_probe', table=twin, caption=caption, root=out))
 
 

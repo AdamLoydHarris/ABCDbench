@@ -1,10 +1,8 @@
 # -*- coding: utf-8 -*-
 """
-Created on Mon Nov 2 2026
-
 @author: aharris
 
-Shared pieces of the Stage 2 preliminary figures (LOG 2026-11-02), which read the frozen JSON of
+Shared pieces of the Stage 2 preliminary figures, which read the frozen JSON of
 analysis/stage2.py: the cells in display order, their labels and hues, the per-session records,
 and the title block (title, wrapped subtitle, legend row) used by every figure in the set.
 Qwen3-8B thinking is read at the 16,384 cap; the 8,192 runs are only drawn by fig_budget.
@@ -38,7 +36,7 @@ def load(path):
 
 def cell(cells, model, mode, hint, cap=None):
     """The default cap of a thinking cell is 16,384 and of gpt-oss high 8,192; cap='uncapped'
-    gives the uncapped runs (2026-12-01)."""
+    gives the uncapped runs."""
     if cap is None:
         cap = 16384 if mode == 'thinking' else 8192 if mode == 'high' else None
     return cells.get((model, mode, hint, cap))
@@ -59,9 +57,8 @@ def hue(model):
 
 
 def runs_note(cells, n_sessions=20):
-    """Subtitle sentence: runs read per cell, and the partial cells: their complete runs, and the
-    complete sessions of the runs that stopped early. (Until 2026-11-05 it said 'N runs started,
-    up to session k', which read as if every run reached session k once lane 0 was cancelled.)"""
+    """Subtitle sentence: runs read per cell, and the partial cells (their complete runs, plus
+    the session counts of any runs that stopped early)."""
     partial = []
     for c in cells.values():
         if not c['partial'] or (c['mode'] == 'thinking' and c['cap'] == 8192) \

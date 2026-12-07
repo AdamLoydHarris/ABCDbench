@@ -1,7 +1,5 @@
 # -*- coding: utf-8 -*-
 """
-Created on Mon Oct 26 2026
-
 @author: aharris
 
 Stage 1 decision: the ABCD format is the one with the best mean closed-loop shortest-path rate over

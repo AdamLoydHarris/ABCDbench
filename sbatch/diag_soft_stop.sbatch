@@ -1,6 +1,6 @@
 #!/bin/bash
-# Diagnostic: Qwen's soft stop on Stage 2 steps cut at the thinking cap (LOG 2026-10-30).
-# One H100 (gpt-oss-120b needs it); the script stops when Adam's other jobs hold 8 GPUs.
+# Diagnostic: Qwen's soft stop on Stage 2 steps cut at the thinking cap.
+# One H100 (gpt-oss-120b needs it); the script stops when other running jobs already hold 8 GPUs.
 #SBATCH -J abcd_softstop
 #SBATCH -p gpu_lowp
 #SBATCH --requeue

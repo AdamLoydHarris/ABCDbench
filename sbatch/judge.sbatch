@@ -1,10 +1,10 @@
 #!/bin/bash
-# The rule-report judge (LOG 2026-12-03; Adam: "run scoring with llm judge"). One judge model over
-# every Stage 2 rule report, read from the JSON that `judge --collect` wrote on CPU. The first 50
-# reports of each root (spread over cells) are a gate: over 5% unparsed or cut stops the job.
+# The rule-report judge: run one judge model over every Stage 2 rule report, read from the JSON
+# that `judge --collect` wrote on CPU. The first 50 reports of each root (spread over cells) are
+# a gate: over 5% unparsed or cut stops the job.
 #   sbatch --gres=gpu:h200:2 --mem=128G --cpus-per-task=8 sbatch/judge.sbatch llama3.3-70b
 #   sbatch --gres=gpu:h200:1 sbatch/judge.sbatch gpt-oss-120b
-# H200s, not H100s: gpt-oss run 4 (3995146) waits for an H100.
+# Uses H200s rather than H100s to avoid competing with H100-bound Stage 2 runs.
 #SBATCH -J abcd_judge
 #SBATCH -p gpu_lowp
 #SBATCH --requeue

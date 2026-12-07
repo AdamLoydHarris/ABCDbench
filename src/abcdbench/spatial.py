@@ -1,7 +1,5 @@
 # -*- coding: utf-8 -*-
 """
-Created on Mon Oct 26 2026
-
 @author: aharris
 
 Stage 1, the spatial test: can each model navigate the 3x3 grid at all, and under which way of
@@ -138,7 +136,7 @@ _HISTORY = {}
 
 async def deep_closed_loop(backend, mode, fmt, start, goal, key, restate=False):
     """Closed loop after a full scripted ABCD run: does navigation survive the depth real runs
-    reach (26-41k tokens, LOG 2026-10-26)? Thinking caps are clipped to the room left."""
+    reach (26-41k tokens)? Thinking caps are clipped to the room left."""
     template = backend.template(mode)
     if (mode, fmt) not in _HISTORY:
         _HISTORY[(mode, fmt)] = list(template.prefix) + template.encode(scripted_history(fmt))
@@ -173,8 +171,8 @@ async def told_loop(backend, mode, fmt, goals, start, laps, key, restate=False):
 
 def trials(model, mode, fmt, form, repeats, n_loops, laps, restate=False):
     """(key, coroutine factory) for every trial of one model, mode, format and form. A '-yarn'
-    form is its base form served with YaRN, keyed apart (YaRN check, decision 2026-11-09): one
-    repeat of each pair, as for the deep check."""
+    form is its base form served with YaRN, keyed apart: one repeat of each pair, as for the
+    deep check."""
     yarn, form_ = form.endswith('-yarn'), form.removesuffix('-yarn')
     if form_ in ('open', 'closed', 'deep'):
         fn = {'open': open_loop, 'deep': deep_closed_loop}.get(form_, closed_loop)
@@ -269,12 +267,11 @@ def main():
                     help="Qwen only: serve with YaRN; each of --forms (closed, deep, told) is "
                          "written as '<form>-yarn'. Default form: closed")
     ap.add_argument('--yarn_factor', type=float, default=0,
-                    help="with --yarn: override the model's yarn_factor (x2 vs x4 check, Adam "
-                         "2026-11-09); serves at 32,768 x factor, which keys run_hash apart; "
-                         "needs its own --out")
+                    help="with --yarn: override the model's yarn_factor; serves at 32,768 x "
+                         "factor, which keys run_hash apart; needs its own --out")
     ap.add_argument('--restate', action='store_true',
-                    help="restate the current cell above each step's instruction (prompts.RESTATE, "
-                         "tested 2026-10-29); needs its own --out")
+                    help="restate the current cell above each step's instruction (prompts.RESTATE); "
+                         "needs its own --out")
     ap.add_argument('--repeats', type=int, default=0, help='override (smoke)')
     ap.add_argument('--loops', type=int, default=0, help='told loops, override (smoke)')
     a = ap.parse_args()

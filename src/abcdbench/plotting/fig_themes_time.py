@@ -1,10 +1,8 @@
 # -*- coding: utf-8 -*-
 """
-Created on Thu Dec 3 2026
-
 @author: aharris
 
-Stage 2 rule reports (plan 2026-12-03): each theme's share across a run, untold. One panel per
+Stage 2 rule reports: each theme's share across a run, untold. One panel per
 theme; x the 5-session blocks; one line per arm (Qwen3 8B in blue steps by mode, gpt-oss in ink
 greys), over the untold cells (H1 and H1 + past hypotheses; each run's block share, mean over
 runs of both cells). 95% CIs over runs are in the table twin, not drawn (seven washes would

@@ -1,10 +1,8 @@
 # -*- coding: utf-8 -*-
 """
-Created on Thu Dec 3 2026
-
 @author: aharris
 
-Say vs do around the rule reports (plan 2026-12-03; analysis/loop_report.py). Three figures:
+Say vs do around the rule reports (analysis/loop_report.py). Four figures:
 
 contrast: one panel per measure; rows the cells in which at least two runs have sessions both
   after a loop-stating report and after another report; hollow = mean of the run means after
@@ -308,7 +306,7 @@ def main():
     import json
     from pathlib import Path
     f = json.loads(Path(source).read_text())
-    cap = (' Judge: Claude Opus 5.5 via subagents, blind to model and session, judge.py rubric; '
+    cap = (' Judge: Claude Opus 5.5, blind to model and session, judge.py rubric; '
            'not yet validated against hand labels. Stage 2 measures from ' + f['source'] +
            f'. Source: {source}.')
     fig, twin = contrast(f)

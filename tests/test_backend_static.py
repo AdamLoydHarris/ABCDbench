@@ -1,12 +1,10 @@
 # -*- coding: utf-8 -*-
 """
-Created on Mon Oct 26 2026
-
 @author: aharris
 
 Static checks on backend.py, which the CPU tests never exercise on the vLLM side: one definition
-per class, the expected VllmBackend methods, and no undefined module-level names. A bad splice on
-2026-10-26 left two VllmBackend classes, and the stale one crashed smoke v3 with a NameError.
+per class, the expected VllmBackend methods, and no undefined module-level names (guards against
+duplicate class definitions or stale references).
 """
 import ast
 import builtins

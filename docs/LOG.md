@@ -2929,3 +2929,9 @@ gpt-oss run 4 (3995146) is still pending (Priority).
 - 89 replacements in 39 files, same rules as at 15:57: the 26 Oct plan (both copies) and handoff, and the page sources and builds in `docs/progress/2026-11-04` to `2026-12-04`. Left as they are: lab names, the probe questions as asked, the decision row that records naming Mohamady, the frozen `RUBRIC.md`, the hashed `configs/*.yaml` comments, and Adam's words quoted in this LOG.
 - Git: the two commits squashed into one new root commit and force-pushed to `main`. The old commits `b5d1907` and `5505797` are on no branch; GitHub may still serve them by hash until it garbage-collects.
 - Full test suite (code of the first commit): 207 passed, 7 xfailed, 31.6 min; the Qwen3 0.6B template test alone takes 10.7 min.
+
+## 2026-12-07 (17:27) — Comment and docstring tidy committed; gpt-oss run 4 complete
+
+- Another session tidied comments, docstrings, argparse help and figure captions in 92 files (src, sbatch, tests, configs). Checked before committing: 79 files parse to the same code with docstrings removed; the other 13 (incl. `runner.py`, `spatial.py`) differ only in string text; both YAML configs load to identical values. No new secrets. One citation it added named the mouse paper by author; reworded to the title (`sbatch/probe_paper.py`).
+- The config hash is taken over the raw YAML text, so new runs stamp `a03627e46ae5` where earlier ones carry `ed45ce625ad3`. Resume does not check it (it checks prompt, run and task-set hashes, `runner.py:174-178`), and no run is in progress.
+- gpt-oss high uncapped run 4: job 3995146 ended COMPLETED at 09:20 UTC today; all three cells at 1,500 of 1,500 steps. The re-freeze with `RUNS_UNCAPPED = 5` is now unblocked.

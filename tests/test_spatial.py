@@ -1,7 +1,5 @@
 # -*- coding: utf-8 -*-
 """
-Created on Mon Oct 26 2026
-
 @author: aharris
 
 The spatial test end to end on mocks: an oracle that reads the transcript back must score 1.0
@@ -120,7 +118,7 @@ def test_the_default_prompts_are_unchanged_by_the_restate_variant():
 
 
 def test_restate_puts_the_current_cell_above_every_instruction(tmp_path):
-    """RESTATE (LOG 2026-10-29): each step's prompt ends with the agent's current cell, the same
+    """RESTATE: each step's prompt ends with the agent's current cell, the same
     as the last position line of the transcript, then the instruction; records carry the
     variant's own prompt hash; the oracle still scores 1.0."""
     from abcdbench import prompts
@@ -144,7 +142,7 @@ def test_restate_puts_the_current_cell_above_every_instruction(tmp_path):
 
 
 def test_yarn_forms_run_their_base_form_once_and_are_keyed_apart(tmp_path):
-    """--yarn (decision 2026-11-09): closed, deep and told served with YaRN are written as
+    """--yarn: closed, deep and told served with YaRN are written as
     '<form>-yarn', one repeat of each pair, and scored by Stage 1 as their base form."""
     from abcdbench.analysis.stage1 import base, score
     n = asyncio.run(run_spatial(OracleMock(), 'mock', ['action'], ['numbered'],

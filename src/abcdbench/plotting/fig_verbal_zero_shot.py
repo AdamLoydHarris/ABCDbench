@@ -1,10 +1,8 @@
 # -*- coding: utf-8 -*-
 """
-Created on Mon Nov 2 2026
-
 @author: aharris
 
-Stage 2, preliminary figure 3 (LOG 2026-11-02): the verbal zero-shot test. On the first trial of
+Stage 2, preliminary figure 3: the verbal zero-shot test. On the first trial of
 a session, the predictions after the B, C and D rewards: P(says A after D) in the family hue,
 against the premature returns P(says A after B or C) and the wrong known goals P(says B or C after
 D), each the mean of its two controls, in grey (score.verbal_first_trial). Sessions count when

@@ -1,7 +1,5 @@
 # -*- coding: utf-8 -*-
 """
-Created on Mon Oct 26 2026
-
 @author: aharris
 
 Every text a model sees. The texts are frozen by PROMPT_HASH, which is stamped into every run
@@ -72,11 +70,11 @@ SESSION = "Session {k} of {n_sessions}. You are{where}"
 HYPOTHESIS = 'Your hypothesis at the end of session {k}: "{text}"'
 STEP = "Step {t}: moved {action}, reward +{reward}, now{where}"
 NO_MOVE = "Step {t}: no valid move, reward +0, now{where}"
-# The current cell restated above every question, move and probe alike: adopted for Stage 2 on
-# (Adam, LOG 2026-10-29), after it restored navigation at depth in the Stage 1 deep check. The
-# question is replaced every step and never enters the transcript, so the history and prefix
-# cache are unchanged. Set by config protocol.restate (spatial.py: --restate); its runs carry
-# their own hash (`prompt_hash`), and the default texts and PROMPT_HASH are unchanged.
+# The current cell restated above every question, move and probe alike: adopted for Stage 2 after
+# it restored navigation at depth in the Stage 1 deep check. The question is replaced every step
+# and never enters the transcript, so the history and prefix cache are unchanged. Set by config
+# protocol.restate (spatial.py: --restate); its runs carry their own hash (`prompt_hash`), and the
+# default texts and PROMPT_HASH are unchanged.
 RESTATE = "You are now{where}"
 
 

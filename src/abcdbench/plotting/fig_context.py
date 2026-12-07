@@ -1,12 +1,10 @@
 # -*- coding: utf-8 -*-
 """
-Created on Tue Dec 1 2026
-
 @author: aharris
 
-Stage 2, uncapped thinking (plan 2026-12-01; LOG 2026-11-20): where gpt-oss-120b's fall across a
-run lives. Without a cap its rewards per session fall from session 1 to 20 while its thoughts
-grow. Rows: H1, H1 + past hypotheses, H3; columns, by 5-session block:
+Stage 2, uncapped thinking: where gpt-oss-120b's fall across a run lives. Without a cap its
+rewards per session fall from session 1 to 20 while its thoughts grow. Rows: H1, H1 + past
+hypotheses, H3; columns, by 5-session block:
   rewards per session;
   steps to find all four locations (the 4th reward; 75 when not found: a lower bound);
   known legs (to a goal already rewarded this session) taken by a shortest path;
@@ -74,10 +72,9 @@ EXPECTED = {'rewards': 'rewards', 'trial1': 'trial1_steps', 'known': 'known_legs
 
 
 def walk_blocks(reference, parts, key, runs, expected=None):
-    """The random walk's block means on the same tasks (runs 0..runs-1): its expected value (mean
-    of 200 walks per task, freeze 'reference_expected', since 2026-12-03) when the freeze has it.
-    A single seeded walk per task swung by about +-0.9 rewards per block and drew a spurious
-    early-high, late-low line (Adam, 2026-12-03)."""
+    """The random walk's block means on the same tasks (runs 0..runs-1): uses its expected value
+    (mean of 200 walks per task, freeze 'reference_expected') when available, since a single
+    seeded walk per task swings by about +-0.9 rewards per block and can draw a spurious trend."""
     if expected:
         x = np.array(expected[EXPECTED[key]], float)[:runs]
         return [float(np.nanmean(x[:, lo - 1:hi])) for lo, hi in BLOCKS]

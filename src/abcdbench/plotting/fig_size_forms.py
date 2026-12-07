@@ -1,10 +1,8 @@
 # -*- coding: utf-8 -*-
 """
-Created on Wed Nov 4 2026
-
 @author: aharris
 
-Stage 1 against model size, every form (LOG 2026-11-04): small multiples with one row per form
+Stage 1 against model size, every form: small multiples with one row per form
 (written route, step by step, told loop, step by step at depth) and one column per mode, in the
 chosen ABCD format. x = parameters on a log axis; one line per family in its hue, with 95% Wilson
 whiskers; gpt-oss-120b, low and high effort, as ink diamonds in the thinking column. The depth row

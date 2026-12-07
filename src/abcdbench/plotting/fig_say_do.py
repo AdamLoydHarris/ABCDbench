@@ -1,15 +1,13 @@
 # -*- coding: utf-8 -*-
 """
-Created on Mon Nov 2 2026
-
 @author: aharris
 
-Stage 2, preliminary figure 6c (LOG 2026-11-02): say vs do without the judge. After each reward
+Stage 2, preliminary figure 6c: say vs do without the judge. After each reward
 the model predicts the cell of the next reward. Left: the share of predictions that name the true
 next goal, with a 95% Wilson interval; a model that names one of the other 8 cells at random is
 right 1 time in 8. Right: how often the next moves reach the predicted cell by a shortest path,
 for right predictions (family hue) and wrong ones (grey); a prediction of the cell just rewarded
-is met whatever the agent does and is left out (score.belief_consistency, 2026-11-02). Groups of
+is met whatever the agent does and is left out (score.belief_consistency). Groups of
 fewer than 10 predictions are not drawn; the last column gives the counts and Fisher's exact p.
 
     python -m abcdbench.plotting.fig_say_do results/stage2_preliminary_2026-11-02.json [out folder]

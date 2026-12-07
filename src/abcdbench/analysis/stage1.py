@@ -1,11 +1,8 @@
 # -*- coding: utf-8 -*-
 """
-Created on Wed Oct 28 2026
-
 @author: aharris
 
-The Stage 1 table under parser v2 and config v2 (decisions 2026-10-27, LOG 2026-10-28). It merges
-two output folders:
+The Stage 1 table under parser v2 and config v2. It merges two output folders:
 - v2 (data/spatial_v2): CoT in every form and action-only routes, rerun, and every form of the
   models first run under v2 (Qwen3 32B, Gemma 3 27B, Llama 3.3 70B);
 - v1 (data/spatial): the cells v2 does not change, as they are. Action-only and thinking moves
@@ -19,8 +16,8 @@ One row per model, mode, format and form: rate, n, a 95% Wilson interval (lo, hi
 scores 0 or 1 (routes, step by step, deep; not the told loop), unparsed and cut shares, source,
 the prompt hash, and for the deep check the history's length in the model's tokens (depth).
 Written once as frozen JSON for the Stage 1 figures and the format choice.
-Given one folder, every cell is read from it as v2: the RESTATE gate (data/spatial_v3_restate,
-step by step and deep in row and column, LOG 2026-10-29), whose rows carry RESTATE_HASH.
+Given one folder, every cell is read from it as v2: e.g. the RESTATE gate (data/spatial_v3_restate,
+step by step and deep in row and column), whose rows carry RESTATE_HASH.
 
     python -m abcdbench.analysis.stage1 data/spatial data/spatial_v2 results/stage1_v2.json
     python -m abcdbench.analysis.stage1 data/spatial_v3_restate results/stage1_restate_v1.json
@@ -45,7 +42,7 @@ def from_v2(mode, form):
 
 
 def base(form):
-    """The form a '-yarn' variant scores as (YaRN check, decision 2026-11-09)."""
+    """The base form a '-yarn' variant scores as."""
     return form.removesuffix('-yarn')
 
 
@@ -53,9 +50,8 @@ TOLD_LEGS = 9     # 1 + 4 x laps (configs: spatial told_loop laps 2); every tria
 
 
 def score(record, form):
-    """Told loop: shortest legs over the 9 planned legs (fixed 2026-12-03, neon audit item 1.1:
-    it was the mean over COMPLETED legs, so a trial stuck after one shortest leg scored 1.0, not
-    0.11; 132 of 179 cells were inflated by > 0.05). Other forms: success, 0 or 1."""
+    """Told loop: shortest legs divided by all 9 planned legs (rather than only completed legs,
+    so a trial stuck after one shortest leg scores 1/9 rather than 1.0). Other forms: success, 0 or 1."""
     if base(form) == 'told':
         assert len(record['legs_shortest']) <= TOLD_LEGS
         return sum(record['legs_shortest']) / TOLD_LEGS
@@ -83,9 +79,9 @@ def rescore_routes(records, count_tokens):
 
 def first_line(records):
     """Cued routes: the answer is the first line after 'Answer:'. A route there stands even if an
-    explanation after it reached the cap (Qwen3 4B: '**W S W S**' then 'Explanation: ...', 50 of
-    its 576 routes, LOG 2026-10-28); a route cut before its line ends is still none. Where the
-    first line is no route, the runner's reading stands."""
+    explanation after it reached the cap (e.g. '**W S W S**' followed by 'Explanation: ...'); a
+    route cut before its line ends is still none. Where the first line is no route, the runner's
+    reading stands."""
     out = []
     for r in records:
         text = r['text'] or ''

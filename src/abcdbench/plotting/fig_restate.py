@@ -1,10 +1,8 @@
 # -*- coding: utf-8 -*-
 """
-Created on Fri Oct 30 2026
-
 @author: aharris
 
-Stage 1, the RESTATE fix (LOG 2026-10-29, 2026-10-30): the step-by-step shortest-path rate in the
+Stage 1, the RESTATE fix: the step-by-step shortest-path rate in the
 chosen ABCD format with the default prompts (hollow marker) and with the current cell restated
 above every question (filled marker), per model-mode, as dumbbells in the family hue; gpt-oss-120b
 in ink. One panel with a short context, one after a full scripted ABCD run; rows grouped by family
@@ -157,8 +155,8 @@ def main():
                f'"You are now at ..." (filled). Left: a short context (72 ordered start-goal '
                f'pairs, twice); right: the same walks once each after a full scripted ABCD run of '
                f'{lo:.0f}-{hi:.0f}k tokens (H1, 20 sessions x 75 steps, a rule-knowing agent). '
-               f'The two prompts walk the same start-goal pairs with the same seeds; paired '
-               f"McNemar tests in docs/LOG.md, 2026-10-30. Dashed line: the {gate} gate. Tables: "
+               f'The two prompts walk the same start-goal pairs with the same seeds. '
+               f'Dashed line: the {gate} gate. Tables: '
                f'{default} and {restated}.'
                + (f" Not yet run: {'; '.join(missing)}." if missing else ''))
     print(style.save(fig, 'restate', table=twin, caption=caption, root=out))

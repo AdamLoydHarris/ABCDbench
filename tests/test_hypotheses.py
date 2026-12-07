@@ -1,7 +1,5 @@
 # -*- coding: utf-8 -*-
 """
-Created on Thu Dec 3 2026
-
 @author: aharris
 
 The rule-report analysis (analysis/hypotheses.py): masking keeps the idea and drops the session's

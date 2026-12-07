@@ -1,10 +1,8 @@
 # -*- coding: utf-8 -*-
 """
-Created on Tue Dec 1 2026
-
 @author: aharris
 
-Shared pieces of the uncapped-thinking figures (plan 2026-12-01, LOG 2026-11-09/10): each
+Shared pieces of the uncapped-thinking figures: each
 uncapped cell paired with its capped twin on the same runs (gpt-oss-120b high at 8,192 from
 data/stage2, Qwen3-8B thinking at 16,384 from data/stage2_cap16k), per-run means, and the
 runs-higher count. Reads the frozen JSON of analysis/stage2.py through prelim.load.

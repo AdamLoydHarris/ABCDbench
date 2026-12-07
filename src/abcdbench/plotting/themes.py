@@ -1,17 +1,15 @@
 # -*- coding: utf-8 -*-
 """
-Created on Thu Dec 3 2026
-
 @author: aharris
 
-Shared pieces of the rule-report figures (plan 2026-12-03; analysis/hypotheses.py freeze).
+Shared pieces of the rule-report figures (analysis/hypotheses.py freeze).
 
 Colour jobs:
-- theme identity: the dataviz reference categorical order, 8 slots (validated 2026-12-03 on
-  #fcfcfb, adjacent pairs: worst CVD dE 11.8, normal-vision 20.5; contrast WARN for orange, aqua,
-  yellow and magenta, so every theme mark carries a visible label or number). Used only where
-  themes sit side by side (stacks, alluvial strata); never in a scatter, where all pairs meet
-  and only 3 hues pass: the maps carry theme identity by position and label, not colour.
+- theme identity: 8-slot categorical palette (on #fcfcfb, adjacent pairs: worst CVD dE 11.8,
+  normal-vision 20.5; lower contrast for orange, aqua, yellow and magenta, so every theme mark
+  carries a visible label or number). Used only where themes sit side by side (stacks, alluvial
+  strata); never in a scatter, where all pairs meet and only 3 hues pass: the maps carry theme
+  identity by position and label, not colour.
 - arm: family hue (Qwen blue, gpt-oss ink, as every Stage 2 figure), mode by lightness step.
 """
 # %%

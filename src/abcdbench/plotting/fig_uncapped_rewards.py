@@ -1,10 +1,8 @@
 # -*- coding: utf-8 -*-
 """
-Created on Tue Dec 1 2026
-
 @author: aharris
 
-Stage 2, uncapped thinking (plan 2026-12-01): rewards per 75-step session over sessions 1-20, as
+Stage 2, uncapped thinking: rewards per 75-step session over sessions 1-20, as
 small multiples: rows gpt-oss-120b high effort and Qwen3-8B thinking, columns the hint cells.
 Solid: uncapped, mean over runs with a 95% CI wash; dashed: the capped twin on the same runs and
 tasks (gpt-oss 8,192, Qwen 16,384); both in the family hue (gpt-oss in ink). Dotted: a random
@@ -118,8 +116,8 @@ def main():
                f'runs) and with one (dashed; the same runs and tasks: gpt-oss-120b high effort at '
                f'8,192 tokens per move, data/stage2; Qwen3-8B thinking at 16,384, '
                f'data/stage2_cap16k). Uncapped: data/stage2_uncapped, gpt-oss in a 131,072-token '
-               f'window, Qwen3-8B in a 65,536-token window with YaRN x2 (Adam, 2026-11-09 and '
-               f'2026-11-10). Dotted: a uniform random walk on the same tasks (runs 0-9), '
+               f'window, Qwen3-8B in a 65,536-token window with YaRN x2. '
+               f'Dotted: a uniform random walk on the same tasks (runs 0-9), '
                f'{walk:.2f}. Panel text: means over all sessions of the runs, and the runs whose '
                f'uncapped mean is higher. Source: {source}.')
     base = style.save(fig, 'stage2_uncapped_rewards', table=twin, caption=caption, root=out)

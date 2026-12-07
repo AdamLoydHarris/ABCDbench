@@ -1,7 +1,5 @@
 # -*- coding: utf-8 -*-
 """
-Created on Mon Oct 26 2026
-
 @author: aharris
 
 The shared task set: every cell gets the same tasks for the same run index, and the frozen set

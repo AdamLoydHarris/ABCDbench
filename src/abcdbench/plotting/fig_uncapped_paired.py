@@ -1,10 +1,8 @@
 # -*- coding: utf-8 -*-
 """
-Created on Tue Dec 1 2026
-
 @author: aharris
 
-Stage 2, uncapped thinking (plan 2026-12-01): each measure with and without the thinking cap, on
+Stage 2, uncapped thinking: each measure with and without the thinking cap, on
 the same runs and tasks, as dumbbells (capped hollow -> uncapped filled, family hue; gpt-oss in
 ink). Rows: gpt-oss-120b high effort and Qwen3-8B thinking x H1, H1+hyp, H3. Columns:
   rewards per session; wall bumps per move (all moves: what the agent did, cut or not; fig_budget

@@ -1,7 +1,5 @@
 # -*- coding: utf-8 -*-
 """
-Created on Mon Oct 26 2026
-
 @author: aharris
 
 Strict parsing, the four location formats, and the no-priming rule for prompt texts.
@@ -37,7 +35,7 @@ def test_parse_action_is_strict(reply, action):
     ('**N, E, S, or W** → **S**', None), ('N, E, S or W.', None),
     ('I will go north but the goal is S', None)])
 def test_v2_reads_answers_v1_missed(reply, action):
-    """Stage 1 v1 CoT moves (LOG 2026-10-28): Llama states its move in a sentence, Qwen3 adds a
+    """Stage 1 v1 CoT moves: Llama states its move in a sentence, Qwen3 adds a
     bracketed remark or aside. v2 reads these where v1 found nothing; it stays strict where the
     reply names two moves or lists the options."""
     assert parse_action(reply) == action
@@ -68,7 +66,7 @@ def test_parse_cell_takes_a_labelled_final_line(fmt, reply, cell):
 
 
 def test_a_closing_code_fence_does_not_hide_the_answer():
-    """Qwen3's CoT often ends in a code block (spatial smoke, 2026-10-27)."""
+    """Qwen3's CoT often ends in a code block."""
     from abcdbench.formats import parse_moves
     fenced = lambda body: f'reasoning\n\n### Final Answer:\n```\n{body}\n```'   # noqa: E731
     assert parse_moves(fenced('E E S')) == ['E', 'E', 'S']
@@ -83,7 +81,7 @@ def test_a_closing_code_fence_does_not_hide_the_answer():
     ('reasoning\n### ✅ Answer: **W**\n✅', 'W'), ('➡️ **N**', 'N'),
     ('So, the first move is **E**', 'E'), ('### ✅ Final Answer: **E or S**', None)])
 def test_a_heading_or_mark_does_not_hide_the_move(reply, action):
-    """Qwen3's CoT answers in spatial smoke v2 (2026-10-27): 27 of 382 moves were lost this way."""
+    """Headings or leading symbols before the answer label should not hide the move."""
     assert parse_action(reply) == action
 
 
@@ -96,7 +94,7 @@ def test_a_heading_or_mark_does_not_hide_the_move(reply, action):
     ('S is the best letter to move in this situation', None), ('N, E', None), ('A', None),
     ('G', None), ('The goal is S', None)])
 def test_labels_in_any_wording_name_the_move(reply, action):
-    """Llama 3.2 3B and Gemma 3 4B CoT moves in the Stage 1 pre-flight (2026-10-27): a label may be
+    """Different model families word answer labels differently: a label may be
     any text that names the answer; an 'is' after other words is not a label."""
     assert parse_action(reply) == action
 

@@ -1,7 +1,5 @@
 # -*- coding: utf-8 -*-
 """
-Created on Mon Oct 26 2026
-
 @author: aharris
 
 Model access: one interface (act, ask), a vLLM implementation and a deterministic mock for tests.
@@ -19,9 +17,8 @@ Prompts are token ids, never text: prefix + content + tail + suffix.
 Moves:
 - action  : the reply opens with the answer cue 'Answer:'; the log-probabilities of N/E/S/W (and
             ' N' ...) are read with `logprob_token_ids` where the model writes its letter, and
-            renormalised; the runner samples from them with its own RNG. Read at the first reply
-            token instead, the choice followed the listed order of the moves (diagnostics 1-2,
-            2026-10-26).
+            renormalised; the runner samples from them with its own RNG. Reading at the first reply
+            token instead causes the choice to follow the listed order of the moves.
 - cot     : thinking off; the model reasons in its reply and the final line is parsed strictly.
 - thinking: phase 1 thinks until the end-of-thinking token or the cap (then the token is added);
             phase 2 writes the answer cue and reads the 4-way distribution as for action. Thinking
@@ -31,7 +28,7 @@ Every generation cap is cut to the room left in the model's window (`capped`): v
 generation silently at the window but rejects a prompt that reaches it, so thinking that ran into
 the window would make the answer request fail, and a requeued run would fail again at the same
 step. A cut is logged as `window_clip` (tokens removed from the cap). Uncapped thinking
-(`thinking_cap: None`, runner --uncapped, decision 2026-11-09) gets the whole room: a thought then
+(`thinking_cap: None`, runner `--uncapped`) gets the whole room: a thought then
 ends itself, or reaches the window and is `truncated`; no `window_clip` is written.
 """
 # %%
@@ -205,9 +202,9 @@ class VllmBackend:
             rope.update(rope_type='yarn', factor=model['yarn_factor'],
                         original_max_position_embeddings=YARN_ORIGINAL)
             # vLLM 0.32 takes a YaRN model's max_position_embeddings as already scaled (it no
-            # longer multiplies by `factor`), so without this it refuses any window over 40,960
-            # (job 3991997, 2026-11-09). The rotary embedding itself reads only `factor` and
-            # original_max_position_embeddings, so this sets the allowed length, not the rope.
+            # longer multiplies by `factor`), so without this it refuses any window over 40,960.
+            # The rotary embedding itself reads only `factor` and original_max_position_embeddings,
+            # so this sets the allowed length, not the rope.
             args['hf_overrides'] = {'rope_parameters': rope, 'max_position_embeddings':
                                     int(YARN_ORIGINAL * model['yarn_factor'])}
         if model['family'] == 'gemma3':
@@ -297,10 +294,10 @@ class VllmBackend:
         """
         Let the model write its answer in its own format (greedy, up to LETTER_SCAN tokens) and
         read the 4-way distribution at the first position where it writes a move letter.
-        Reading at a fixed position failed in the 2026-10-26 smoke runs: Qwen3 opens with '**'
-        or 'Answer', so 33-100% of the mass sat off the letters, and 'N' doubled as the start
-        of 'No', 'Now', 'Next'. Returns (probs, off_format, letter position, text, cached);
-        probs is None when no letter appears.
+        Reading at a fixed position fails because Qwen3 opens with '**' or 'Answer', putting
+        33-100% of the mass off the letters, and 'N' doubles as the start of 'No', 'Now', 'Next'.
+        Returns (probs, off_format, letter position, text, cached); probs is None when no letter
+        appears.
         """
         from vllm import SamplingParams
         flat = sorted(i for v in self.letters.values() for i in v)
@@ -333,18 +330,17 @@ class VllmBackend:
             reply.truncated, reply.cached = o.finish_reason == 'length', out.num_cached_tokens
             if reply.truncated:
                 # cut at the cap, like thinking: close with the answer cue and read the letter.
-                # The cut text is not parsed: its last line is mid-reasoning ('Move 18: N'), and
-                # v1 took 257 Stage 1 moves from it (LOG 2026-10-28)
+                # The cut text is not parsed because its last line is mid-reasoning ('Move 18: N').
                 closed = list(ids) + list(o.token_ids) + self.encode(FORCE_ANSWER)
                 return await self.answer(reply, closed, rng)
             reply.action = parse_action(o.text)
             return reply
         if self.thinks(mode):
-            # after thinking (closed by the model or at the cap) the answer opens with the cue:
-            # cut at 4,096, Qwen3 otherwise carried its reasoning on into the answer (smoke v3)
+            # after thinking (closed by the model or at the cap) the answer opens with the cue,
+            # otherwise Qwen3 carries its reasoning on into the answer when cut at the cap
             ids = await self.think(mode, ids, rng, reply)
         # action-only too: without the cue Qwen3 opens with prose, and a letter forced at the
-        # first token follows the listed order (decision 2026-10-26)
+        # first token follows the listed order
         return await self.answer(reply, list(ids) + self.encode(ANSWER_CUE), rng)
 
     async def ask(self, mode, ids, kind, rng):

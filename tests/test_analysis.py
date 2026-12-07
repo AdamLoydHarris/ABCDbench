@@ -1,7 +1,5 @@
 # -*- coding: utf-8 -*-
 """
-Created on Mon Oct 26 2026
-
 @author: aharris
 
 Loading runs (attempts, orphaned probes), verbal zero-shot and belief-consistency.
@@ -33,7 +31,7 @@ def test_belief_consistency_follows_the_path_not_the_reward():
     # after C (t5, at node 8) it predicts 2, though D=4 is next, and walks 8 -> 5 -> 2: consistent, wrong
     said = {5: 2, 9: 2}
     rows = {r['step']: r for r in belief_consistency(DIAMOND['goals'], DIAMOND['path'], said)}
-    # strict fields (2026-12-03): d, reachable, followed (on the cell exactly d steps later, no
+    # strict fields: d, reachable, followed (on the cell exactly d steps later, no
     # bump), chance (shortest paths / 4^d: 4 -> 2 has 2 of 16; 8 -> 2 one of 16)
     assert rows[9] == {'step': 9, 'cell': 2, 'correct': True, 'here': False, 'consistent': True,
                        'd': 2, 'reachable': True, 'followed': True, 'chance': 0.125}
@@ -120,7 +118,7 @@ def test_recall_after_a_rewardless_session_is_unknown():
     assert not recall_row({**dry, 'recall': None})['correct']
 
 
-# %% uncapped freeze (2026-12-01)
+# %% uncapped freeze
 
 def test_session_parts_by_hand():
     """DIAMOND: rewards at t1 (A=2), t3, t5, t9 (D=4), t11 (A again, a known leg of 2 = shortest)."""
@@ -170,7 +168,7 @@ def test_freeze_reads_uncapped_cells_as_their_own(tmp_path):
 
 
 def test_first_da_by_hand():
-    """2026-12-03. DIAMOND: D (node 4) at t9, A (node 2) at t11 by 4-1-2: a shortest D->A leg (2
+    """DIAMOND: D (node 4) at t9, A (node 2) at t11 by 4-1-2: a shortest D->A leg (2
     steps); faithful CA 1, BA 0. Cut at D: no time for the leg (None). After D, 4 steps that
     never reach A: a failure (0), with no fifth reward for the controls."""
     from abcdbench.analysis.measures import first_da

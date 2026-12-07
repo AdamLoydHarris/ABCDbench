@@ -1,20 +1,18 @@
 # -*- coding: utf-8 -*-
 """
-Created on Mon Oct 26 2026
-
 @author: aharris
 
-Figure tokens and matplotlib setup. Values come from the dataviz skill's reference palette and were
-validated with its validate_palette script on 2026-10-26 (light surface #fcfcfb):
-- FAMILY, 3 slots, --pairs all: PASS (worst CVD dE 9.2, normal-vision dE 24.0). A 4th slot
+Figure tokens and matplotlib setup. Palette values were checked for perceptual separation and
+colour-vision deficiency (CVD) contrast on light surface #fcfcfb:
+- FAMILY, 3 slots (all pairs): PASS (worst CVD dE 9.2, normal-vision dE 24.0). A 4th slot
   (yellow) FAILS all-pairs against orange (dE 13.7 < 15), so gpt-oss is an ink reference marker.
 - aqua sits at 2.74:1 on the surface, so families are always direct-labelled too.
 - the blue ramp steps 250/400/550/700 pass as an ordinal ramp.
-Re-run the validator before changing any value here (tests/test_style.py pins them).
+Re-verify palette contrast before changing any value here (tests/test_style.py pins them).
 
-Encoding rules (docs/PLAN_2026-10-26.md, Figures): hue = family only; size = x position or row
-order; mode = facets or marker shape; hint = x position or facets; DA in the family hue vs
-controls in MUTED; status colours only for the spatial gate, with an icon and a label.
+Encoding rules: hue = family only; size = x position or row order; mode = facets or marker shape;
+hint = x position or facets; DA in the family hue vs controls in MUTED; status colours only for
+the spatial gate, with an icon and a label.
 """
 # %%
 from datetime import date

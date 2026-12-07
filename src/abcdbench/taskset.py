@@ -1,11 +1,9 @@
 # -*- coding: utf-8 -*-
 """
-Created on Mon Oct 26 2026
-
 @author: aharris
 
 The shared task set: 20 runs x 20 sessions of (goals A-D, start), the same for every model, mode,
-hint level and arm (run i always means the same 20 tasks; decision 2026-10-26).
+hint level and arm (run i always means the same 20 tasks).
 
 Built once by a seeded simulated-annealing search over the 756 canonical loops, their rotations and
 the start nodes (all 400 loops distinct), balancing:
@@ -132,7 +130,7 @@ def load(path='configs/taskset_v1.json'):
 
 
 def balance_report(taskset):
-    """The numbers the plan's balance table reports."""
+    """Summary statistics for the taskset balance table."""
     runs = taskset['runs']
     flat = [t for run in runs for t in run]
     role = collections.Counter((t['goals'][k], k) for t in flat for k in range(4))

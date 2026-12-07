@@ -1,26 +1,22 @@
 # -*- coding: utf-8 -*-
 """
-Created on Thu Dec 3 2026
-
 @author: aharris
 
-Stage 2 rule reports (plan 2026-12-03; Adam: "lets look at the hypotheses"): the judge's rubric
-scores, unsupervised themes, and examples picked by rule.
+Stage 2 rule reports: the judge's rubric scores, unsupervised themes, and examples picked by rule.
 
 - Reports: every session-end rule report ('report', the stated rule the hypothesis arm carries),
   collected once on CPU by `judge --collect` into data/judge/reports_<date>.json.
 - Scope: the cells and runs the Stage 2 freeze reads (analysis/stage2.py RUNS, RUNS_UNCAPPED),
-  without the superseded Qwen3-8B thinking cells at 8,192 (as the label sheet,
-  data/diag/label_sheet_2026-11-08.py).
+  without the superseded Qwen3-8B thinking cells at 8,192.
 - Themes: each report's text with its cell and step references masked (so a theme is an idea,
   not this session's coordinates), embedded by Qwen3-Embedding-4B with an instruction, then
   k-means on the run's reports (duplicates kept, so a common text weighs as often as it was
-  written). k is fixed by a rule set before looking at the themes: the highest silhouette among
-  the k whose bootstrap stability (ARI) is >= 0.8. Robustness: ARI against Qwen3-Embedding-0.6B
-  and against TF-IDF at the same k. Themes are numbered by size; their names come from reading
-  the reports nearest each centroid (data/judge/themes_v<k>.json), a draft taxonomy for Adam.
+  written). k is fixed by a pre-specified rule: the highest silhouette among the k whose bootstrap
+  stability (ARI) is >= 0.8. Robustness: ARI against Qwen3-Embedding-0.6B and against TF-IDF at
+  the same k. Themes are numbered by size; their names come from reading the reports nearest each
+  centroid (data/judge/themes_v<k>.json).
 - Judge: knows_rule (claims 1-4), claim 5 and no_hypothesis per cell and block, report latency
-  per run, the two judges' agreement and the self-preference check (judge.py; LOG 2026-12-03).
+  per run, the two judges' agreement and the self-preference check (judge.py).
 - The run is the unit: shares are per run, then a mean over runs with a 95% CI (t, n - 1 df).
 
     python -m abcdbench.analysis.hypotheses embed data/judge/reports_2026-12-03.json qwen3-embedding-4b
@@ -38,7 +34,7 @@ import numpy as np
 from abcdbench.analysis.stage2 import RUNS, RUNS_UNCAPPED
 from abcdbench.analysis.measures import ci95_half
 
-EMBEDDERS = {   # pinned 2026-12-03 (data/diag/embedder_download_2026-12-03.log)
+EMBEDDERS = {   # pinned HuggingFace revisions
     'qwen3-embedding-4b': {'hf': 'Qwen/Qwen3-Embedding-4B',
                            'revision': '5cf2132abc99cad020ac570b19d031efec650f2b'},
     'qwen3-embedding-0.6b': {'hf': 'Qwen/Qwen3-Embedding-0.6B',
@@ -172,7 +168,7 @@ def main_embed(a):
 # %% themes
 
 KS = range(4, 17)
-STABLE = 0.8              # bootstrap ARI a k must reach (rule fixed 2026-12-03, before any fit)
+STABLE = 0.8              # minimum bootstrap ARI a k must reach (pre-specified selection threshold)
 DIMS = 50
 STOP = ['cell', 'cells', 'row', 'rows', 'column', 'columns', 'step', 'steps', 'reward',
         'rewards', 'rewarded', 'appear', 'appears', 'session', 'sessions', 'grid']
@@ -344,8 +340,7 @@ def flows(rows, lag=5):
 
 # %% judge
 
-# Claude (Opus 5.5 via subagents) is the primary judge since 2026-12-03 (Adam: skip the GPU
-# queue); the two local judges, when they run, are pinned cross-checks.
+# Claude Opus 5.5 is the primary judge; the two local judges, when run, are pinned cross-checks.
 JUDGES = {'claude': 'claude-opus-5-5__subagent.jsonl', 'llama': 'llama3.3-70b__cot.jsonl',
           'gpt-oss': 'gpt-oss-120b__low.jsonl'}
 PRIMARY = 'claude'

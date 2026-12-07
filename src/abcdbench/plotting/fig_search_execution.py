@@ -1,14 +1,11 @@
 # -*- coding: utf-8 -*-
 """
-Created on Thu Dec 3 2026
-
 @author: aharris
 
-Stating the loop vs playing it (Adam, 2026-12-03: "struggling to marry the amount of runs for oss
-high that state the rule vs how bad it seems to be at actually performing the task"). A session's
-rewards need two things the stated rule does not supply: finding this session's four cells
-(search) and walking the loop once they are found (execution). Three panels per row, from the
-loop-report JSON (analysis/loop_report.py):
+Stating the loop vs playing it: decomposes the gap between stating the rule and collecting
+rewards. A session's rewards need two things the stated rule does not supply: finding this
+session's four cells (search) and walking the loop once they are found (execution). Three panels
+per row, from the loop-report JSON (analysis/loop_report.py):
   share of the cell's reports that state the loop (Claude judge);
   steps to find all four cells (75 when never), against the expected random walk and a
   rule-knower on the same tasks;

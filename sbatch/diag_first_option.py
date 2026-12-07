@@ -1,10 +1,8 @@
 # -*- coding: utf-8 -*-
 """
-Created on Mon Oct 26 2026
-
 @author: aharris
 
-Diagnostic for the action-only readout (smoke v1-v3, 2026-10-26). On the first-step prompts of the
+Diagnostic for the action-only readout. On the first-step prompts of the
 20 sessions of task-set run 0 (H1, numbered cells, action mode):
 1. forced choice at the first answer token, with the instruction listing the moves in 4 rotated
    orders: does the preferred letter follow the first-listed option (a first-option bias)?

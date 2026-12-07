@@ -1,10 +1,8 @@
 # -*- coding: utf-8 -*-
 """
-Created on Mon Nov 2 2026
-
 @author: aharris
 
-Stage 2, preliminary (LOG 2026-11-02): rewards per 75-step session over sessions 1-20, mean over
+Stage 2, preliminary: rewards per 75-step session over sessions 1-20, mean over
 runs with a 95% CI wash, as small multiples: one row per model-mode, one column per hint cell.
 Family hue; gpt-oss-120b in ink. The dashed line is a random walk on the same tasks; the
 rule-knower and the oracle, far above every cell, are given in the subtitle.

@@ -1,14 +1,10 @@
 # -*- coding: utf-8 -*-
 """
-Created on Thu Dec 3 2026
-
 @author: aharris
 
-Is the ABCD task, and the mouse paper, in the models' training data? (Adam, 2026-12-03: "query
-the models explicitly on the ABCD task and the paper, A cellular basis for mapping behavioural
-structure, El-Gaby et al. Nature 2024 ... see if its in the training data. get them to explain the
-study.") The paper: Nature 636, 671-680 (online 6 Nov 2024; doi 10.1038/s41586-024-08145-x); a
-bioRxiv preprint with the same title from Nov 2023 (doi 10.1101/2023.11.04.565609).
+Probe whether the ABCD task and the mouse paper ("A cellular basis for mapping behavioural
+structure", Nature 636, 671-680, online 6 Nov 2024, doi 10.1038/s41586-024-08145-x;
+bioRxiv preprint Nov 2023, doi 10.1101/2023.11.04.565609) appear in the models' training data.
 
 One model per call, in its strongest mode (Qwen3: thinking; gpt-oss: high; Gemma 3, Llama 3.x:
 plain chat), greedy answers (after thinking, which samples at the model's own settings). Prompts:

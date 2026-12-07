@@ -1,6 +1,6 @@
 #!/bin/bash
 # Stage 1 pre-flight (gemma3-4b, then llama3.2-3b): their first GPU run. Both modes, numbered and grid,
-# open/closed/told, 1 repeat, 2 told loops, with the heading-parse fix (LOG 2026-10-27, 13:16).
+# open/closed/told, 1 repeat, 2 told loops, with the heading-parse fix.
 # Checks loading, the cued letter read and the CoT parse on two more tokenizers before Stage 1.
 # gpu_lowp, 1 GPU.
 #SBATCH -J abcd_spatial_gl

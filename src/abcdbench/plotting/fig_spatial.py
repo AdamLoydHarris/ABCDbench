@@ -1,7 +1,5 @@
 # -*- coding: utf-8 -*-
 """
-Created on Mon Oct 26 2026
-
 @author: aharris
 
 Figure 2, the spatial test: shortest-path rate per model-mode (rows, grouped by family, small to

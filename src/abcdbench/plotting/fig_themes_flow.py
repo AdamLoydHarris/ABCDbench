@@ -1,10 +1,8 @@
 # -*- coding: utf-8 -*-
 """
-Created on Thu Dec 3 2026
-
 @author: aharris
 
-Stage 2 rule reports (plan 2026-12-03): how the themes move across a run. Alluvial panels, rows
+Stage 2 rule reports: how the themes move across a run. Alluvial panels, rows
 H1, H1 + past hypotheses and H3, columns the seven arms. Each panel's four columns are the
 5-session blocks; a stratum is the share of the block's reports in a theme (stacked in theme
 order, so neighbours are adjacent palette slots); a ribbon joins a report to the same run's

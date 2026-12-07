@@ -1,7 +1,5 @@
 # -*- coding: utf-8 -*-
 """
-Created on Mon Oct 26 2026
-
 @author: aharris
 
 Behavioural scores of ABCD sessions. A session is {'goals': (A, B, C, D), 'path': [start, node
@@ -24,11 +22,10 @@ matched  : the headline. A comparison uses only sessions in which no shortest ro
            not pass C; D -> B and D -> C must not pass A). DA and the controls come from the same
            sessions. 49% of ABCD tasks enter the CA/BA comparison, 56% the DB/DC one.
            The verdict needs DA to beat both control sets (zero_shot_verdict).
-           Known bias (neon audit 2026-12-01, item 2.1; checked 2026-12-03): no control leg that
-           survives the matching is ever distance 4 (opposite corners put every cell on a
-           shortest path), so D -> A is on average longer (2.24 / 2.38 vs 1.72 / 1.70 steps) and
-           a shortest path is harder: the test leans against DA.
-matched_distance : matched, then compared within equal distances (added 2026-12-03): per run,
+           Known bias: no control leg that survives the matching is ever distance 4 (opposite
+           corners put every cell on a shortest path), so D -> A is on average longer (2.24 / 2.38
+           vs 1.72 / 1.70 steps) and a shortest path is harder: the test leans against DA.
+matched_distance : matched, then compared within equal distances: per run,
            DA in each distance stratum against the controls of that distance, weighted by DA's
            sessions per stratum; strata without controls (all of distance 4) drop out.
 
@@ -90,8 +87,7 @@ def run_zero_shot(sessions, halves=((0, 10), (10, 20)), min_laps=3):
 
 
 def summarise_first_trials(scored, halves=((0, 10), (10, 20)), names=('early', 'late')):
-    """run_zero_shot's summary from first_trial() results in session order (the Stage 2 freeze
-    stores them per session since 2026-12-03)."""
+    """run_zero_shot's summary from first_trial() results in session order."""
     out = {}
     for name, (lo, hi) in zip(names, halves):
         part = [s for s in scored[lo:hi] if s['included']]
@@ -195,12 +191,11 @@ def belief_consistency(goals, path, predicted):
     Returns [{'step', 'cell', 'correct', 'here', 'consistent', 'd', 'reachable', 'followed',
     'chance'}]; correct = the cell is the next
     goal; here = the cell is the one just rewarded, where the agent stands. Such a prediction is
-    met at distance 0 whatever the agent does next, so its consistent is None (fixed 2026-11-02:
-    it was True, and Qwen3-8B action-only H1 made 58 of its 70 predictions this way).
-    Added 2026-12-03 (neon audit 2.2), the strict form used against chance: reachable = at least d
-    steps are left in the session; followed = reachable and on the cell exactly d steps later, no
-    bump collapsing (so a shortest path with no bump); chance = the probability that a uniform
-    random walk does that, (number of shortest paths) / 4^d.
+    met at distance 0 whatever the agent does next, so its consistent is None.
+    Strict form (used against chance): reachable = at least d steps are left in the session;
+    followed = reachable and on the cell exactly d steps later, no bump collapsing (so a shortest
+    path with no bump); chance = the probability that a uniform random walk does that,
+    (number of shortest paths) / 4^d.
     """
     next_goal = {t: goals[(g + 1) % len(goals)] for t, g in reward_steps(goals, path)}
     out = []

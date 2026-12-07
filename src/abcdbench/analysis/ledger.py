@@ -1,7 +1,5 @@
 # -*- coding: utf-8 -*-
 """
-Created on Mon Oct 26 2026
-
 @author: aharris
 
 GPU-hour ledger (courtesy rule): every abcd_* job since a date, with its GPUs, elapsed time and
