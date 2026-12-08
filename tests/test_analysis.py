@@ -144,19 +144,23 @@ def test_is_loop():
     assert not is_loop(''.join(rng.choice(list('abcdefghij NESW,.'), 9000)))
 
 
-def test_freeze_reads_uncapped_cells_as_their_own(tmp_path):
+def test_freeze_reads_uncapped_cells_as_their_own(tmp_path, monkeypatch):
     """A cell whose header hash says '-uncapped' freezes with cap 'uncapped' and reads
-    RUNS_UNCAPPED runs; a capped cell keeps its cap; prelim.cell finds each without collision."""
-    from abcdbench.analysis.stage2 import RUNS_UNCAPPED, cell_rows
+    its model's RUNS_UNCAPPED runs; a capped cell keeps its cap; prelim.cell finds each without
+    collision."""
+    from abcdbench.analysis import stage2
+    from abcdbench.analysis.stage2 import cell_rows
     from abcdbench.plotting.prelim import cell
-    for run in range(RUNS_UNCAPPED + 1):
+    monkeypatch.setitem(stage2.RUNS_UNCAPPED, 'mock', 4)
+    n = stage2.RUNS_UNCAPPED['mock']
+    for run in range(n + 1):
         asyncio.run(Run(spec(run=run, seed=run), MockBackend(), {**CFG, 'hash': 'h-uncapped'},
                         tmp_path / 'unc').play())
     asyncio.run(Run(spec(), MockBackend(), CFG, tmp_path / 'cap').play())
     unc = cell_rows(tmp_path / 'unc' / 'mock__action__H1__numbered')
     cap = cell_rows(tmp_path / 'cap' / 'mock__action__H1__numbered')
-    assert unc['cap'] == 'uncapped' and unc['runs_planned'] == RUNS_UNCAPPED
-    assert [r['run'] for r in unc['runs']] == [f'run{i:02d}' for i in range(RUNS_UNCAPPED)]
+    assert unc['cap'] == 'uncapped' and unc['runs_planned'] == n
+    assert [r['run'] for r in unc['runs']] == [f'run{i:02d}' for i in range(n)]
     assert cap['cap'] is None and cap['config_hash'] == 'test' and unc['yarn'] is None
     rows = unc['runs'][0]['sessions']
     assert rows[0]['prev_goal_visits'] is None and isinstance(rows[1]['prev_goal_visits'], int)

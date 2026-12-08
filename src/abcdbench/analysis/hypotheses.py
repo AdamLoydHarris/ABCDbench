@@ -52,7 +52,7 @@ def in_scope(root, cell, run):
     k = int(run.removeprefix('run'))
     root = Path(root).name
     if root == 'stage2_uncapped':
-        return k < RUNS_UNCAPPED
+        return k < RUNS_UNCAPPED[model]
     if root == 'stage2_cap16k':
         return k < RUNS['thinking']
     if root == 'stage2':

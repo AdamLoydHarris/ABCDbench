@@ -14,6 +14,7 @@ from abcdbench.plotting.prelim import cell, sessions
 
 ARMS = [('gpt-oss-120b', 'high'), ('qwen3-8b', 'thinking')]
 CAP = {'gpt-oss-120b': 8192, 'qwen3-8b': 16384}
+SHORT = {'gpt-oss-120b': 'gpt-oss', 'qwen3-8b': 'Qwen3 8B'}
 UNCAPPED_LABEL = {'gpt-oss-120b': 'uncapped, 131k window',
                   'qwen3-8b': 'uncapped, 65k window (YaRN x2)'}
 
@@ -48,10 +49,15 @@ def runs_higher(unc, cap, value):
     return sum(a[k] > b[k] for k in common), len(common)
 
 
-def run_names(cells):
-    unc = cell(cells, *ARMS[0], 'H3', cap='uncapped')
-    names = sorted(r['run'] for r in unc['runs'])
-    return f"runs {int(names[0][3:])}-{int(names[-1][3:])}"
+def run_names(cells, arms=ARMS):
+    """'runs a-b' over the uncapped cells of `arms`, or per model when their runs differ."""
+    spans = []
+    for arm in arms:
+        names = sorted(r['run'] for r in cell(cells, *arm, 'H3', cap='uncapped')['runs'])
+        spans.append((arm[0], f"{int(names[0][3:])}-{int(names[-1][3:])}"))
+    if len({s for _, s in spans}) == 1:
+        return f'runs {spans[0][1]}'
+    return 'runs ' + ' and '.join(f'{s} for {SHORT[m]}' for m, s in spans)
 
 
 def mean_of(c, value):

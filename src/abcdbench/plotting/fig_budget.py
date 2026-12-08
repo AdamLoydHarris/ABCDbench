@@ -6,8 +6,8 @@ Stage 2, methods: the thinking budget. Top: the share of moves whose thinking wa
 per session, one panel per hint cell, for gpt-oss-120b high effort at 8,192 and Qwen3-8B thinking
 at 8,192 (stopped early) and 16,384; dashed = 8,192, solid = 16,384, in the family hue. Bottom:
 wall bumps per move on finished moves (hollow) and cut moves (filled). Pooled over runs; complete
-sessions only. Also includes the no-cap arms (dotted; data/stage2_uncapped runs 0-3), where a cut
-is a thought that reached the context window.
+sessions only. Also includes the no-cap arms (dotted; data/stage2_uncapped, gpt-oss runs 0-4,
+Qwen 0-3), where a cut is a thought that reached the context window.
 
     python -m abcdbench.plotting.fig_budget results/stage2_preliminary_2026-11-02.json [out folder]
 """
@@ -78,8 +78,8 @@ def figure(cells):
     subtitle = ('Top: share of moves whose thinking was cut, per session, pooled over runs: at the '
                 'cap, or with no cap at the window (131,072 tokens for gpt-oss; 65,536 for Qwen '
                 f'with YaRN x2, where {loop_text}). Bottom: wall bumps per move '
-                'on moves whose thinking finished and on cut moves. gpt-oss high runs 0-4 capped, '
-                '0-3 with no cap; Qwen3-8B thinking 4 runs per arm, the 8,192 runs stopped early '
+                'on moves whose thinking finished and on cut moves. gpt-oss high runs 0-4, capped '
+                'and with no cap; Qwen3-8B thinking 4 runs per arm, the 8,192 runs stopped early '
                 '(sessions 6-15 reached). The late rise at 16,384 is the 40,960-token window '
                 'shrinking the budget, not longer thoughts.')
     handles = [Line2D([], [], color=hue(arm[0]), ls=DASH[arm[2]], label=arm[3]) for arm in ARMS]
@@ -153,9 +153,9 @@ def main():
                'edge, no change of cell) on finished and on cut moves. gpt-oss-120b high effort '
                'runs 0-4 at 8,192; Qwen3-8B thinking 4 runs at 8,192 (stopped early) and 4 runs '
                'at 16,384. The 40,960-token window shrinks the 16,384 budget late in a run '
-               '(window_clip). No cap (dotted; runs 0-3): gpt-oss in a 131,072-token window, '
-               'Qwen3-8B in 65,536 with YaRN x2; a cut is a thought that reached the window, for '
-               'Qwen nearly always a repetition loop (93-100% by cell). '
+               '(window_clip). No cap (dotted; gpt-oss runs 0-4, Qwen 0-3): gpt-oss in a '
+               '131,072-token window, Qwen3-8B in 65,536 with YaRN x2; a cut is a thought that '
+               'reached the window, for Qwen nearly always a repetition loop (93-100% by cell). '
                f'Source: {source}.')
     print(style.save(fig, 'stage2_budget', table=twin, caption=caption, root=out))
 

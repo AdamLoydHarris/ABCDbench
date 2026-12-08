@@ -23,7 +23,9 @@ def test_scope_matches_the_freeze_and_the_label_sheet():
     assert not hy.in_scope('data/stage2', 'gpt-oss-120b__high__H1__rowcol', 'run05')
     assert not hy.in_scope('data/stage2', 'qwen3-8b__thinking__H1__rowcol', 'run00')   # 8,192
     assert hy.in_scope('data/stage2_cap16k', 'qwen3-8b__thinking__H1__rowcol', 'run03')
-    assert not hy.in_scope('data/stage2_uncapped', 'gpt-oss-120b__high__H3__rowcol', 'run04')
+    assert hy.in_scope('data/stage2_uncapped', 'gpt-oss-120b__high__H3__rowcol', 'run04')
+    assert not hy.in_scope('data/stage2_uncapped', 'gpt-oss-120b__high__H3__rowcol', 'run05')
+    assert not hy.in_scope('data/stage2_uncapped', 'qwen3-8b__thinking__H3__rowcol', 'run04')
     assert hy.in_scope('data/stage2', 'qwen3-8b__cot__H3__rowcol', 'run09')
     assert hy.arm('data/stage2_uncapped', 'qwen3-8b__thinking__H1__rowcol') == \
         ('qwen3-8b', 'thinking', 'uncapped')

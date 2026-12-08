@@ -67,11 +67,13 @@ def figure(cells):
     bump = {arm: np.mean([x[arm]['bumps'][0] for x in oss]) for arm in ('capped', 'uncapped')}
     title = (f'No cap: gpt-oss hits walls on {bump["uncapped"]:.0%} of moves, not '
              f'{bump["capped"]:.0%}; Qwen3 8B changes little')       # <= 84 chars: 7.2 in
+    runs = run_names(cells)
+    runs = runs[0].upper() + runs[1:]                   # 'Runs 0-4 ...'
     subtitle = (f'Each measure on the same runs and tasks with a thinking cap (hollow; gpt-oss '
                 f'8,192, Qwen3 8B 16,384) and without (filled). Verbal: P(the prediction after '
                 f'the first D reward is A) minus the mean for B and C, over sessions with trial 1 '
                 f'complete; 0 = no preference for A. Predictions are forked probes after every '
-                f'reward. Groups under {MIN_N} are not drawn. {run_names(cells).capitalize()} per cell.')
+                f'reward. Groups under {MIN_N} are not drawn. {runs} per cell.')
     handles = [Line2D([], [], ls='', marker='o', mfc=style.SURFACE, mec=style.INK_2, mew=1.5,
                       label='capped'),
                Line2D([], [], ls='', marker='o', mfc=style.INK_2, mec=style.INK_2,
@@ -95,10 +97,10 @@ def figure(cells):
                         zorder=2)
             if 'capped' in ok:
                 ax.plot([ok['capped']], [i], ls='', marker='o', mfc=style.SURFACE, mec=c,
-                        mew=1.5, zorder=3)
+                        mew=1.5, zorder=3, clip_on=False)
             if 'uncapped' in ok:
                 ax.plot([ok['uncapped']], [i], ls='', marker='o', mfc=c, mec=style.SURFACE,
-                        zorder=4)
+                        zorder=4, clip_on=False)
         if key == 'verbal':
             ax.axvline(0, color=style.MUTED, lw=0.75, zorder=1)
         if key == 'accuracy':

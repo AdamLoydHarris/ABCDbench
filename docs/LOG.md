@@ -2935,3 +2935,26 @@ gpt-oss run 4 (3995146) is still pending (Priority).
 - Another session tidied comments, docstrings, argparse help and figure captions in 92 files (src, sbatch, tests, configs). Checked before committing: 79 files parse to the same code with docstrings removed; the other 13 (incl. `runner.py`, `spatial.py`) differ only in string text; both YAML configs load to identical values. No new secrets. One citation it added named the mouse paper by author; reworded to the title (`sbatch/probe_paper.py`).
 - The config hash is taken over the raw YAML text, so new runs stamp `a03627e46ae5` where earlier ones carry `ed45ce625ad3`. Resume does not check it (it checks prompt, run and task-set hashes, `runner.py:174-178`), and no run is in progress.
 - gpt-oss high uncapped run 4: job 3995146 ended COMPLETED at 09:20 UTC today; all three cells at 1,500 of 1,500 steps. The re-freeze with `RUNS_UNCAPPED = 5` is now unblocked.
+
+## 2026-12-07 (19:24) — Stage 2 re-frozen with gpt-oss uncapped run 4
+
+**Adam:** "push it and run the re-freeze". `58400e2` pushed.
+
+**Code.** `RUNS_UNCAPPED` is now per model, `{'gpt-oss-120b': 5, 'qwen3-8b': 4}` (`analysis/stage2.py`); a single 5 would have marked Qwen's uncapped cells, which only ever had runs 0-3, as partial. `hypotheses.in_scope` reads the same table, so the next hypotheses freeze takes gpt-oss uncapped run 4 in (test updated: run04 in, run05 out, Qwen run04 out). `plotting/uncapped.run_names` names the runs per model when they differ ("runs 0-4 for gpt-oss and 0-3 for Qwen3 8B"; it read the gpt-oss cell only); `fig_context` keeps gpt-oss only; `fig_budget` text no longer says "runs 0-3"; `fig_uncapped_paired` markers at the axis edge are no longer clipped. `tests/test_analysis.py` + `tests/test_hypotheses.py`: 19 passed.
+
+**Freeze.** `results/stage2_preliminary_2026-12-07.json` (log `data/diag/stage2_freeze_2026-12-07.log`, 26 min, 1.2 GB). Compare with the 12-03 v2 freeze (`data/diag/stage2_refreeze_compare_2026-12-07.py` + `.txt`): 2,934 old sessions, 0 differing; added exactly run04 of the three gpt-oss uncapped cells (60 sessions); runs_planned/complete 4 -> 5 in those cells only; reference identical.
+
+**Run 4** (`data/diag/uncapped_run4_2026-12-07.txt`), gpt-oss high rewards per session, uncapped vs capped on the same tasks:
+
+| Hint | Run 4 uncapped | Run 4 capped | Runs 0-4 uncapped | Runs 0-4 capped | Runs higher uncapped |
+|---|---|---|---|---|---|
+| H1 | 4.8 | 1.5 | 7.0 | 2.3 | 5/5 |
+| H1 + hypotheses | 4.3 | 2.0 | 12.9 | 1.6 | 5/5 |
+| H3 | 19.1 | 6.5 | 20.4 | 6.7 | 5/5 |
+
+- Uncapped beats capped in 15 of 15 runs (12/12 before). Run 4 is the weakest untold run (H1 + hypotheses 4.3 against 9.8-22.1 for runs 0-3); told, it is typical.
+- The H3 fall holds with run 4: 29.3 -> 13.3 rewards per session from sessions 1-5 to 16-20 (runs 0-3: 29.4 -> 12.8), known legs by shortest path 0.96 -> 0.58; rewards fall in 13 of 15 uncapped runs (slope over sessions < 0).
+
+**Figures** (from the 12-07 freeze): `2026-12-07_stage2_uncapped_rewards_v2`, `_uncapped_paired_v3`, `_uncapped_context_v1`, `_budget_v1`. (`_rewards_v1` and `_paired_v1` said "runs 0-4" for Qwen too; `_paired_v2` lower-cased "Qwen3 8B".)
+
+**Not yet with run 4:** the hypotheses and loop-report freezes (they need judge verdicts for run 4's rule reports: the Claude judge graded none, run 4 being out of scope on 3 Dec; the local judges graded the 41 of 60 that existed then) and the pages.

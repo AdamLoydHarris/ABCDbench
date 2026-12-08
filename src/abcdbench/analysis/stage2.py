@@ -12,7 +12,7 @@ Reference agents (random walk, rule-knower, oracle) play runs 0-9's tasks.
   other figure reads the 16,384 runs (data/stage2_cap16k).
 - A cell with fewer complete runs than planned is marked partial.
 - Uncapped cells (data/stage2_uncapped; header config_hash '...-uncapped') get cap 'uncapped',
-  their window and YaRN factor, and RUNS_UNCAPPED runs (runs 0-3). Every session row also carries
+  their window and YaRN factor, and RUNS_UNCAPPED runs per model. Every session row also carries
   the parts of its reward count (prompt and thought tokens, loops, steps to find all four
   locations, known legs, arrivals on last session's goals), and the random walk's parts on the
   same tasks are frozen beside it.
@@ -40,7 +40,7 @@ from abcdbench.task import play, reward_steps
 from abcdbench.taskset import load as load_tasks
 
 RUNS = {'high': 5, 'thinking': 4}                # planned runs read per cell; 10 otherwise
-RUNS_UNCAPPED = 4                                # runs 0-3 (increase when additional runs complete)
+RUNS_UNCAPPED = {'gpt-oss-120b': 5, 'qwen3-8b': 4}   # runs read per uncapped cell: 0-4 and 0-3
 WINDOW = {'gpt-oss-120b': 131072, 'qwen3-8b': 65536}   # uncapped job args (docs/stage2_uncapped_*)
 REFERENCE = ('random_walk', 'rule_knower', 'oracle')
 
@@ -89,7 +89,7 @@ def cell_rows(cell):
     paths = sorted(cell.glob('run*'))
     config = first_header(paths[0])['config_hash']
     uncapped = 'uncapped' in config
-    planned = RUNS_UNCAPPED if uncapped else RUNS.get(mode, 10)
+    planned = RUNS_UNCAPPED[model] if uncapped else RUNS.get(mode, 10)
     if uncapped:
         cap = 'uncapped'
     else:

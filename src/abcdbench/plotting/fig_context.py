@@ -30,16 +30,24 @@ from matplotlib.lines import Line2D                                  # noqa: E40
 
 from abcdbench.plotting import style                                 # noqa: E402
 from abcdbench.plotting.prelim import HINTS, block_height, load, title_block  # noqa: E402
-from abcdbench.plotting.uncapped import pair, run_names              # noqa: E402
+from abcdbench.plotting.uncapped import ARMS, pair              # noqa: E402
+from abcdbench.plotting.uncapped import run_names as arm_runs           # noqa: E402
 from abcdbench.analysis.measures import ci95_half                   # noqa: E402
 
 PANEL, FOOT, LEFT = 1.05, 0.6, 0.85             # inches
 BLOCKS = [(1, 5), (6, 10), (11, 15), (16, 20)]
 DASH, DOT = (0, (3, 2)), (0, (1, 2))
+
+
 def stale(p):
     """Share of arrivals on last session's goals; None in a run's first session."""
     return (p['prev_goal_visits'] / p['arrivals']
             if p['prev_goal_visits'] is not None and p['arrivals'] else None)
+
+
+def run_names(cells):
+    """The runs of the gpt-oss cells, the only model drawn here."""
+    return arm_runs(cells, ARMS[:1])
 
 
 MEASURES = [('rewards', 'Rewards\nper session', lambda s: s['rewards']),
