@@ -368,6 +368,25 @@ def judge_verdicts(judge_dir='data/judge'):
     return out
 
 
+def attach_verdicts(rows, verdicts):
+    """r['judge'][j] = judge j's verdict on the report. None: j graded it but its reply did not
+    parse, which counts as a miss. No entry: j never graded it (Llama's last 19 of gpt-oss
+    uncapped run 4 on 18 Dec), so the report is left out of j's shares, rates and latency."""
+    for r in rows:
+        key = (r['root'], r['cell'], r['run'], r['session'])
+        r['judge'] = {j: v[key]['verdict'] for j, v in verdicts.items() if key in v}
+
+
+def graded(rows, judge):
+    return [r for r in rows if judge in r['judge']]
+
+
+def judge_counts(rows, verdicts):
+    """Per judge: reports graded with an unparsed reply, and reports never graded."""
+    return ({j: sum(1 for r in graded(rows, j) if r['judge'][j] is None) for j in verdicts},
+            {j: len(rows) - len(graded(rows, j)) for j in verdicts})
+
+
 def latency(rows, judge=PRIMARY, claim='knows_rule'):
     """Per run: the first session whose report passes `claim`, and the first of two consecutive
     passes; 21 = never within the 20 sessions (censored)."""
@@ -446,9 +465,7 @@ def main_freeze(a):
             f'{a.names} names another clustering'
         names = {int(t['id']): t for t in spec['themes']}
     verdicts = judge_verdicts()
-    for r in rows:
-        key = (r['root'], r['cell'], r['run'], r['session'])
-        r['judge'] = {j: (v[key]['verdict'] if key in v else None) for j, v in verdicts.items()}
+    attach_verdicts(rows, verdicts)
     themes = []
     for c in range(k):
         g = [r for r in rows if r['theme'] == c]
@@ -461,7 +478,8 @@ def main_freeze(a):
                        for x in ARMS},
             'by_hint': {h: sum(1 for r in g if r['hint'] == h) for h in HINTS},
             'cut': sum(r['cut'] for r in g),
-            'judge': {j: {cl: float(np.mean([bool((r['judge'].get(j) or {}).get(cl)) for r in g]))
+            'judge': {j: {cl: float(np.mean([bool((r['judge'][j] or {}).get(cl))
+                                             for r in graded(g, j)]))
                           for cl in CLAIMS} for j in verdicts}})
     from abcdbench.config import load as load_cfg
     models = load_cfg()['models']
@@ -479,10 +497,10 @@ def main_freeze(a):
         from abcdbench.judge import JUDGE_HASH, RUBRIC
         out['rubric'] = RUBRIC
         out['judge_hash'] = JUDGE_HASH
-        out['judge_unparsed'] = {j: sum(1 for r in rows if key_missing(r, j)) for j in verdicts}
-        out['latency'] = {j: latency(rows, j) for j in verdicts}
-        out['judge_shares'] = {j: {cl: shares(rows, 2, value=lambda r, j=j, cl=cl: int(bool(
-            (r['judge'].get(j) or {}).get(cl)))) for cl in CLAIMS} for j in verdicts}
+        out['judge_unparsed'], out['judge_ungraded'] = judge_counts(rows, verdicts)
+        out['latency'] = {j: latency(graded(rows, j), j) for j in verdicts}
+        out['judge_shares'] = {j: {cl: shares(graded(rows, j), 2, value=lambda r, j=j, cl=cl: int(
+            bool((r['judge'][j] or {}).get(cl)))) for cl in CLAIMS} for j in verdicts}
         names = list(verdicts)
         out['primary_judge'] = PRIMARY
         retest = Path('data/judge/claude_2026-12-03/retest.json')
@@ -501,10 +519,6 @@ def main_freeze(a):
     print(f'{len(rows)} reports, k = {k}, robustness {robust} -> {path}')
     for t in themes:
         print(t['id'], t['n'], t['top_terms'][:6])
-
-
-def key_missing(r, j):
-    return r['judge'].get(j) is None
 
 
 def main():

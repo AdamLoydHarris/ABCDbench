@@ -2994,3 +2994,52 @@ gpt-oss run 4 (3995146) is still pending (Priority).
 
 - 4438982 (gpt-oss-120b low, 1x H200) ran 18 Dec 11:17-11:44 after 10 days pending: gate 270 graded (all already on file), 0 unparsed, 0 cut; then graded exactly the 19 missing run04 reports. Run 4 now has 60/60 gpt-oss-low verdicts, 0 unparsed; knows_rule agrees with the Claude judge on 60/60 (claim by claim: fixed_set 54, fixed_order 59, cycles 57, four 60, changes 58, no_hypothesis 60 of 60).
 - 4438981 (Llama 3.3 70B, 2x H200) still pending, priority 58 (fair share). It has 41 of run 4's 60.
+
+## 2026-12-18 (17:44) — Rule-report analyses rebuilt with run 4: themes recomputed, freezes, figures, pages
+
+**Adam, 18 Dec (widget):** "Themes: recompute" / "go ahead without last 19" (Llama's) / "commit and push" (done as `c15be3e`, the run-4 judging).
+
+**Embeddings** for the 19 new texts (job 4518243, cpu_backfill, 12 min; `data/diag/embed_extend_2026-12-18.py` + logs; the interactive run on gpu-380-16 stalled on ceph and was stopped). Old rows re-embedded as a check: 4B max diff 1.83e-07, min cosine 1.0000000; 0.6B min cosine 0.9999999. New files `data/judge/embeddings/qwen3-embedding-{4b,0.6b}_reports_2026-12-08.{npy,json}`.
+
+**Themes recomputed** (job 4518253 -> `data/diag/hypotheses_unnamed_2026-12-18.json`; `themes_recompute_2026-12-18.py` -> exemplars `.md` + crosswalk `.json`).
+
+| Check | 3 Dec | 18 Dec |
+|---|---|---|
+| k (rule: best silhouette with stability >= 0.8) | 10 | 10 |
+| silhouette at k | 0.368 | 0.364 |
+| stability (mean ARI vs 20 fits to 80% subsamples), worst | 0.919, 0.838 | 0.956, 0.883 |
+| ARI vs Qwen3-Embedding-0.6B / TF-IDF | 0.809 / 0.560 | 0.795 / 0.561 |
+| ARI vs 3 Dec on the 2,820 shared reports | | 0.982 |
+
+Each new theme takes 93-100% of its reports from one 3 Dec theme, so the 3 Dec names and definitions carry over (`data/judge/themes_v2.json`, sizes 557/483/359/257/242/232/228/197/175/150, with source and note). Run 4's 60: H1 edge 9, counters 3, clock 5, fixed set 3; H1 + hypotheses counters 1, clock 19; H3 hidden cycle 18, counters 1, clock 1.
+
+**Freezes.**
+- `results/loop_report_2026-12-18.json` (on the 12-07 Stage 2 freeze; check `loop_report_compare_2026-12-18.*`, runs 0-3 rows equal to 1e-9).
+- `results/hypotheses_2026-12-18.json` (job 4518263) ran the OLD code and is kept, not used: a report a judge never graded counted as an unparsed reply, i.e. as "not stating". Llama's 19 ungraded run-4 reports pulled its uncapped H3 line to 0.76 in s16-20 (0.95 without them).
+- Fix in `analysis/hypotheses.py`: `attach_verdicts` / `graded` / `judge_counts`; ungraded reports leave that judge's shares, theme rates and latency and are counted apart (`judge_ungraded`: llama 19). Test `test_ungraded_reports_leave_a_judges_measures_and_unparsed_ones_count_as_misses`; `pytest tests/test_hypotheses.py` 7 passed.
+- `results/hypotheses_2026-12-18_v2.json` (job 4518321) is the freeze to use. Against the old-code file (`hypotheses_v2_compare_2026-12-18_v2.txt`; the first `.txt` keyed latency by (cell, run) and mixed roots): Claude and gpt-oss identical; Llama shares and theme rates differ only where its 19 were; latency identical for all judges.
+
+**Results with run 4** (Claude judge; numbers on the pages trace to `hypotheses_page_numbers_2026-12-18.txt`, `loop_vs_play_2026-12-18.txt`, `uncapped_verbal_pooled_2026-12-18.txt`, `loop_between_without_run4_2026-12-18.txt`, `gpu_hours_2026-12-18.txt`).
+
+| Measure | Runs 0-3 (3 Dec) | Runs 0-4 |
+|---|---|---|
+| untold uncapped gpt-oss reports stating the loop | 46% | 37% |
+| untold uncapped gpt-oss runs that ever state it | 8 of 8 | 8 of 10 |
+| untold runs in scope that never state it | 85 of 94 | 87 of 96 |
+| kappa vs Claude, knows_rule: Llama / gpt-oss low | 0.93 / 0.94 | 0.93 / 0.95 (n 2,861 / 2,880) |
+| between-run rho, loop share vs rewards / verbal D->A / pred right | 0.57 (p 0.14) / 0.64 (p 0.09) / 0.95 | 0.78 / 0.82 / 0.97 |
+| uncapped H1 / H1 + hyp. rewards per session | 7.5 / 15.1 | 7.0 / 12.9 |
+| steps to find all four, H1 / H1 + hyp. / told (figure means) | 49 / 37 / 27 | 50 / 42 / 26 |
+| execution after finding, H1 / H1 + hyp. | 29% / 53% | 27% / 45% |
+| uncapped H3 s1-5 -> s16-20 rewards, execution | 29.4 -> 12.8, 0.97 -> 0.48 | 29.3 -> 13.3, 0.97 -> 0.51 |
+| loop-stating reports naming any cells, H1 / H1 + hyp. / H3 | 7/30, 2/44, 2/79 | 7/30, 2/44, 2/99 |
+
+- Run 4 is the lowest run on rewards, next-goal predictions and saying A after D; not on every panel (an earlier loose claim of mine, corrected before the pages).
+- The contrast figure (after a loop report vs after another) is byte-identical to 3 Dec: run 4 never states the loop untold, so it has no sessions of both kinds. Caption says so.
+- Uncapped verbal D->A pooled runs 0-4: H3 0.825 (80/97), H1 0.333 (n 69), H1 + hyp. 0.487 (n 80); per run 3/5 positive in each untold cell, run 4 negative in both.
+
+**Figures** (`figures/preliminary/`, logs `figures_{hypotheses,loop_report}_2026-12-18.log`): `2026-12-18_hypotheses_{judge_rubric,judge_latency,themes,themes_map,themes_flow,themes_time,themes_atlas,themes_k}_v1`, `2026-12-18_loop_report_{contrast,adjusted,between,runs}_v3`, `_loop_search_execution_v2`, `_say_do_chance_v1`, `_zero_shot_{late,early}_v1`. All inspected. Figure text that was hard-coded for runs 0-3 ("8 runs", "0-3", the random walk over runs[:4], "p 0.00") now comes from the data (`fig_themes.py`, `fig_loop_report.py`, `fig_search_execution.py`).
+
+**Pages** from `docs/progress/2026-12-18/` (copied from 12-07; replaced parts renamed `*_copied_from_12-07.*`; `make_parts.py` on the v2 freeze; `figs_manifest.txt` maps served figure names to local files). Built `lab.html`, `record_v3.html`; updated in place: record `1797615824-8c84`, lab `1797615807-89f6` (18 changed figures on the record, 5 on the lab, by sha256 against the served copies).
+
+**Open:** Llama 4438981 still pending (priority 58; 41 of run 4's 60); hand labels (`labels_v1/v2.csv` blank); `judge.TAXONOMY` freeze; GPU causal context test. Uncommitted: everything above.

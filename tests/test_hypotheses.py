@@ -62,6 +62,21 @@ def test_clusters_found_on_separated_points():
     assert hy.choose_k(curve) == 3
 
 
+def test_ungraded_reports_leave_a_judges_measures_and_unparsed_ones_count_as_misses():
+    rows = [{'root': 'r', 'cell': 'm__x__H3__f', 'run': 'run00', 'session': s} for s in (1, 2, 3)]
+    yes, no = {'knows_rule': True}, {'knows_rule': False}
+    verdicts = {'a': {('r', 'm__x__H3__f', 'run00', 1): {'verdict': None},
+                      ('r', 'm__x__H3__f', 'run00', 2): {'verdict': no},
+                      ('r', 'm__x__H3__f', 'run00', 3): {'verdict': yes}},
+                'b': {('r', 'm__x__H3__f', 'run00', 1): {'verdict': yes}}}
+    hy.attach_verdicts(rows, verdicts)
+    assert rows[0]['judge'] == {'a': None, 'b': yes} and rows[2]['judge'] == {'a': yes}
+    assert [r['session'] for r in hy.graded(rows, 'b')] == [1]
+    assert hy.judge_counts(rows, verdicts) == ({'a': 1, 'b': 0}, {'a': 0, 'b': 2})
+    assert hy.latency(hy.graded(rows, 'a'), 'a')[0]['first'] == 3     # unparsed s1 is a miss
+    assert hy.latency(hy.graded(rows, 'b'), 'b')[0]['first'] == 1
+
+
 def test_judge_verdicts_join_a_judges_files_and_refuse_overlap(tmp_path, monkeypatch):
     import json
     import pytest

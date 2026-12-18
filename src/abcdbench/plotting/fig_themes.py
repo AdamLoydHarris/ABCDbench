@@ -46,9 +46,12 @@ def figure(f, judge=None):
     M = np.array([[(share(f, a, h, '1-20', t) or {}).get('mean') or 0 for a in arms for h in HINTS]
                   for t in range(k)])
     has_judge = judge in (f.get('judges') or {})
-    # told: the share in the two loop themes (1: Qwen's words, 2: gpt-oss's); untold: each arm's
-    # most common theme in H1
-    told_loop = M[0, 2::3] + M[1, 2::3]
+    # told: the share in the loop themes (those whose reports the judge reads as the loop, >= 0.8;
+    # on 3 Dec themes 1 and 2, Qwen's words and gpt-oss's); untold: each arm's most common theme
+    # in H1
+    loop = ([t for t, th in enumerate(f['themes']) if th['judge'][judge]['knows_rule'] >= 0.8]
+            if has_judge else [0, 1])
+    told_loop = M[loop][:, 2::3].sum(0)
     lead = {a: int(np.argmax(M[:, j * 3])) for j, a in enumerate(arms)}
     title = (f'Told, every arm states the loop ({told_loop.min():.0%}+) in its own words; '
              f'untold, {len(set(lead.values()))} leading ideas')

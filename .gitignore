@@ -4,7 +4,7 @@ __pycache__/
 
 # outputs: run logs, judge outputs, figures, slurm logs
 # data/ stays out, except the diagnostic scripts (code behind some frozen results) and two
-# hand-written inputs: the paper-probe grading rubric and the draft theme names.
+# hand-written inputs: the paper-probe grading rubric and the theme names (v1 3 Dec, v2 18 Dec).
 data/*
 !data/diag/
 data/diag/*
@@ -15,6 +15,7 @@ data/diag/paper_probe_grading_2026-12-04/*
 !data/judge/
 data/judge/*
 !data/judge/themes_v1.json
+!data/judge/themes_v2.json
 figures/
 sbatch/slurm_outputs/
 ABCDbench.txt

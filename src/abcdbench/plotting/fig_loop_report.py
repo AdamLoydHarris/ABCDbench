@@ -11,7 +11,7 @@ adjusted: the same contrast adjusted for session (OLS with session and run dummi
   bootstrap interval over runs, per measure; zero line.
 between: the untold uncapped gpt-oss runs (H1, H1 + past hypotheses), one dot per run: the share
   of its 20 reports stating the loop against its mean on each measure, with Spearman's rho over
-  the 8 runs (a between-run view; within-run contrasts are in the first two figures).
+  the runs (a between-run view; within-run contrasts are in the first two figures).
 runs: the untold uncapped gpt-oss runs (H1 and H1 + past hypotheses) one strip each, sessions 1-20,
   for rewards, next-goal predictions right and known legs by a shortest path; a filled marker
   is a session after a report stating the loop, hollow after another; ticks on top mark the
@@ -260,10 +260,12 @@ def between(f, keys=('rewards', 'pred_right', 'verbal_da', 'da_trial1', 'known_l
     title = (f'Untold gpt-oss runs that state the loop more predict the next goal better '
              f'(rho {rho["pred_right"][0]:.2f})' if best == 'pred_right' else
              f'Untold gpt-oss: stating the loop more, run by run (best rho {rho[best][0]:.2f})')
-    subtitle = ('One dot per run (8 runs: H1 filled, H1 + its past reports hollow): the share of its '
-                '20 rule reports that state the loop of four (judge: Claude Opus 5.5) against the '
-                'run\'s mean over its sessions. Spearman\'s rho and p over the 8 runs in each panel. '
-                'A between-run association: a run that has the idea may both state it and use it.')
+    n = len(share)
+    subtitle = (f'One dot per run ({n} runs: H1 filled, H1 + its past reports hollow): the share of '
+                'its 20 rule reports that state the loop of four (judge: Claude Opus 5.5) against the '
+                f'run\'s mean over its sessions. Spearman\'s rho and p over the {n} runs in each '
+                'panel. A between-run association: a run that has the idea may both state it and use '
+                'it.')
     handles = [Line2D([], [], ls='', marker='o', color=style.INK, mec=style.INK, ms=5,
                       label='H1'),
                Line2D([], [], ls='', marker='o', mfc=style.SURFACE, mec=style.INK, ms=5,
@@ -285,7 +287,8 @@ def between(f, keys=('rewards', 'pred_right', 'verbal_da', 'da_trial1', 'known_l
             rows.append({'hint': h, 'run': r, 'share_stating': x, 'measure': key, 'mean': y})
         pv = rho[key][1]
         ax.set_title(SHORT[key].replace('\n', ' ') + f"\nrho {rho[key][0]:.2f}, "
-                     + ('p < 0.001' if pv < 0.001 else f'p {pv:.2f}'), fontsize=7.3,
+                     + ('p < 0.001' if pv < 0.001 else f'p {pv:.3f}' if pv < 0.01
+                        else f'p {pv:.2f}'), fontsize=7.3,
                      color=style.INK_2, fontweight='normal', loc='left', linespacing=1.2)
         ax.set_xlim(-0.05, 1.05)
         ax.margins(y=0.15)
@@ -320,8 +323,10 @@ def main():
     fig, twin, rho = between(f)
     base = style.save(fig, 'loop_report_between', table=twin, root=out, caption=(
         'Between-run association, untold uncapped gpt-oss-120b high (H1 and H1 + past hypotheses, '
-        '4 runs each): share of the run\'s session-end reports stating the loop of four against the '
-        'run mean of each session measure; Spearman over 8 runs (table: _rho.csv).' + cap))
+        f'{int(rho.runs.iloc[0]) // 2} runs each): share of the run\'s session-end reports stating '
+        f'the loop of four against the run mean of each session measure; Spearman over '
+        f'{int(rho.runs.iloc[0])} runs '
+        '(table: _rho.csv).' + cap))
     rho.to_csv(f'{base}_rho.csv', index=False)
     print(base)
     fig, twin = runs(f)

@@ -58,14 +58,17 @@ def figure(f):
     style.setup()
     s = f['sessions']
     data = {r: {k: per_run(s, *r[:3], k) for k in ('now', 'found', 'execution')} for r in ROWS}
-    walk = f['reference']['random_walk_found_expected']
-    walk = float(np.mean(np.array(walk, float)[:4])) if walk else np.nan
+    runs = sorted({int(x['run'][3:]) for x in s
+                   if x['arm'][:2] == OSS and x['arm'][2] in {r[0] for r in ROWS}})
+    walk = f['reference']['random_walk_found_expected']        # per run of the task set
+    walk = float(np.mean(np.array(walk, float)[runs])) if walk else np.nan
     rk = float(np.mean(f['reference']['rule_knower_found'])) if f['reference']['rule_knower_found'] \
         else np.nan
     h1 = data[ROWS[0]]
     title = (f"Untold gpt-oss states the loop in {np.mean(h1['now']):.0%} of reports, yet "
              f"plays {np.mean(h1['execution']):.0%} of one")
-    subtitle = ('gpt-oss-120b high effort, runs 0-4 capped and 0-3 without a cap. Left: share of the '
+    subtitle = (f'gpt-oss-120b high effort, runs {runs[0]}-{runs[-1]}, capped and without a cap. '
+                'Left: share of the '
                 "row's rule reports that state the loop of four (Claude judge). Middle: steps to "
                 f'find all four of the session\'s cells (75 if never); dotted: a random walk '
                 f'(expected, {walk:.0f}), dashed: a rule-knower that searches systematically '
@@ -129,7 +132,7 @@ def main():
                'the 4th reward (all four cells found; 75 if never). Execution: (rewards - 4) / '
                '(ideal - 4), ideal = 4 + the loop legs a perfect agent fits into the steps left after '
                'the 4th reward (task-set distances), on sessions that found all four. Random walk: '
-               'expected over 200 walks per task (runs 0-3); rule-knower: the scripted agent that '
+               'expected over 200 walks per task (the runs drawn); rule-knower: the scripted agent that '
                'knows the loop and searches systematically (runs 0-9). Loop statements: Claude '
                f'judge, rubric claims 1-4. Source: {source}.')
     print(style.save(fig, 'loop_search_execution', table=twin, caption=caption, root=out))

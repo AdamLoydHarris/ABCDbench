@@ -1,0 +1,32 @@
+# Served figure (figs/<name>.png on both published pages) <- local file. 18 Dec build.
+# Earlier builds kept no manifest; the 7 Dec mapping was recovered by sha256 of the served files.
+deep_check        figures/2026-11-04_deep_check_v1.png
+judge_latency     figures/preliminary/2026-12-18_hypotheses_judge_latency_v1.png
+judge_rubric      figures/preliminary/2026-12-18_hypotheses_judge_rubric_v1.png
+loop_adjusted     figures/preliminary/2026-12-18_loop_report_adjusted_v3.png
+loop_between      figures/preliminary/2026-12-18_loop_report_between_v3.png
+loop_contrast     figures/preliminary/2026-12-18_loop_report_contrast_v3.png
+loop_runs         figures/preliminary/2026-12-18_loop_report_runs_v3.png
+paper_probe       figures/preliminary/2026-12-07_paper_probe_v2.png
+restate           figures/2026-11-04_restate_v1.png
+say_do_chance     figures/preliminary/2026-12-18_say_do_chance_v1.png
+search_execution  figures/preliminary/2026-12-18_loop_search_execution_v2.png
+size_forms        figures/2026-12-03_size_forms_v1.png
+spatial_scaling   figures/2026-11-04_spatial_scaling_v2.png
+spatial_test      figures/2026-12-03_spatial_test_v1.png
+stage2_budget     figures/preliminary/2026-11-08_stage2_budget_v1.png
+stage2_recall     figures/preliminary/2026-11-08_stage2_recall_v1.png
+stage2_rewards    figures/preliminary/2026-12-03_stage2_rewards_v1.png
+stage2_say_do     figures/preliminary/2026-11-08_stage2_say_do_v1.png
+stage2_verbal     figures/preliminary/2026-11-08_stage2_verbal_zero_shot_v1.png
+themes_atlas      figures/preliminary/2026-12-18_hypotheses_themes_atlas_v1.png
+themes_flow       figures/preliminary/2026-12-18_hypotheses_themes_flow_v1.png
+themes_heat       figures/preliminary/2026-12-18_hypotheses_themes_v1.png
+themes_k          figures/preliminary/2026-12-18_hypotheses_themes_k_v1.png
+themes_map        figures/preliminary/2026-12-18_hypotheses_themes_map_v1.png
+themes_time       figures/preliminary/2026-12-18_hypotheses_themes_time_v1.png
+uncapped_budget   figures/preliminary/2026-12-07_stage2_budget_v1.png
+uncapped_context  figures/preliminary/2026-12-07_stage2_uncapped_context_v1.png
+uncapped_paired   figures/preliminary/2026-12-07_stage2_uncapped_paired_v3.png
+uncapped_rewards  figures/preliminary/2026-12-07_stage2_uncapped_rewards_v2.png
+zero_shot_late    figures/preliminary/2026-12-18_zero_shot_late_v1.png
