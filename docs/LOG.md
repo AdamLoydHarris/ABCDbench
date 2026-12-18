@@ -2958,3 +2958,39 @@ gpt-oss run 4 (3995146) is still pending (Priority).
 **Figures** (from the 12-07 freeze): `2026-12-07_stage2_uncapped_rewards_v2`, `_uncapped_paired_v3`, `_uncapped_context_v1`, `_budget_v1`. (`_rewards_v1` and `_paired_v1` said "runs 0-4" for Qwen too; `_paired_v2` lower-cased "Qwen3 8B".)
 
 **Not yet with run 4:** the hypotheses and loop-report freezes (they need judge verdicts for run 4's rule reports: the Claude judge graded none, run 4 being out of scope on 3 Dec; the local judges graded the 41 of 60 that existed then) and the pages.
+
+## 2026-12-08 (10:59) — Re-freeze committed and pushed; run 4's rule reports judged
+
+**Adam:** "yes commit and push, then judge run 4". Committed and pushed `3e33454` (the 7 Dec re-freeze: code, tests, freeze, compare script, LOG, handoff).
+
+**Reports.** New collect `data/judge/reports_2026-12-08.json` (on gpu-350-03, 28 min reading ceph; log `data/diag/judge_collect_2026-12-08.log`): 3,189 reports. Against the 12-03 collect (`data/diag/judge_collect_compare_2026-12-08.py` + `.txt`): all 3,170 unchanged, 19 added, all gpt-oss uncapped run04, so run04 now has 60 (2 cut).
+
+**Claude judge, run 4** (`data/judge/claude_2026-12-08/`).
+- Batches (`data/diag/claude_judge_run4_prep_2026-12-08.py` + `.txt`): 60 distinct run-4 texts (none identical to a 3 Dec text) plus 30 blind anchors with known 3 Dec final verdicts (10 adjudication candidates, 10 stating the loop, 10 not; from the uncapped gpt-oss runs 0-3), shuffled with seed 0.
+- Two Claude Opus 5.5 subagents graded all 90, A in order and B reversed, with the 3 Dec grader prompt verbatim plus the four written edge-case rules of 3 Dec (rule 1 as clarified) given up front this time. Both passed their format checks; neither opened other files.
+- Merge `data/diag/claude_judge_run4_merge_2026-12-08.py` (pass-1 tables `_pass1.txt`, agreement `agreement.json`):
+
+  | Check | knows_rule | Claims that differ |
+  |---|---|---|
+  | A vs B, run-4 texts (n 60) | 60/60 | fixed_set 2 |
+  | A vs B, anchors (n 30) | 30/30 | fixed_set 1, changes 1 |
+  | A vs 3 Dec final, anchors (n 30) | 30/30 | fixed_set 3, changes 2 |
+  | B vs 3 Dec final, anchors (n 30) | 30/30 | fixed_set 4, changes 1 |
+
+  The anchor differences are fixed_set on "a target that moves around the grid on a cycle" and hedged cell lists (this grading said yes, 3 Dec no) and changes on "per-session cycle" / "four cells fixed by a rule, e.g. the session number". None touches claims 1-4 together.
+- The 2 split run-4 texts (q056, q078: rewards on directed edges, cell + direction) were settled to fixed_set false, as the 3 Dec final verdicts grade directed-edge statements (`adjudication.jsonl`).
+- Written to a new file beside the 3 Dec one: `data/judge/stage2_uncapped/claude-opus-5-5__subagent_2026-12-08.jsonl` (60 reports, JUDGE_HASH 50da869e47c3). `analysis/hypotheses.JUDGES` now lists files per judge and refuses a key graded in two files (test added, passes).
+
+**Result.** Run 4 states the loop in 20/20 H3 sessions and in 0/20 H1 and 0/20 H1 + hypotheses sessions; claim 5 in 18/20 H3 reports. So 8 of 10 untold uncapped gpt-oss runs now state the loop at some session (8 of 8 before), and 87 of 96 untold runs in scope never do.
+- H1 drifts across move-based rules (rewarded directed edges, entry directions per cell, token quotas, outer ring).
+- H1 + hypotheses fixes on one idea from session 2 to 20: a 63-step clock of cell-direction targets, carried in its own earlier reports. It is also the weakest untold run in rewards (4.3 per session).
+- Local judges on the 41 run-4 reports they graded on 3 Dec: knows_rule agrees with Claude on 40/41 (Llama; it says yes to one 63-step-clock report) and 41/41 (gpt-oss low).
+
+**Local judges** for the 19 new reports: 4438981 (Llama 3.3 70B, 2x H200) and 4438982 (gpt-oss-120b low, 1x H200), gpu_lowp, 6 h limit, pending on priority; each grades only what its file lacks. `sbatch/judge.sbatch` takes the reports JSON as an optional 2nd argument (default still 12-03).
+
+**Not yet:** the hypotheses and loop-report freezes with run 4, and the pages. Open for Adam: adding 60 reports changes the k-means themes (the freeze refits them, and `themes_v1.json` names the 3 Dec cluster sizes), so either refit and rename, or keep the 3 Dec themes and assign run 4's reports to the nearest 3 Dec centroid.
+
+## 2026-12-18 (16:41) — gpt-oss low judge graded run 4's last 19; Llama still queued
+
+- 4438982 (gpt-oss-120b low, 1x H200) ran 18 Dec 11:17-11:44 after 10 days pending: gate 270 graded (all already on file), 0 unparsed, 0 cut; then graded exactly the 19 missing run04 reports. Run 4 now has 60/60 gpt-oss-low verdicts, 0 unparsed; knows_rule agrees with the Claude judge on 60/60 (claim by claim: fixed_set 54, fixed_order 59, cycles 57, four 60, changes 58, no_hypothesis 60 of 60).
+- 4438981 (Llama 3.3 70B, 2x H200) still pending, priority 58 (fair share). It has 41 of run 4's 60.

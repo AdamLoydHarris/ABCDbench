@@ -341,8 +341,11 @@ def flows(rows, lag=5):
 # %% judge
 
 # Claude Opus 5.5 is the primary judge; the two local judges, when run, are pinned cross-checks.
-JUDGES = {'claude': 'claude-opus-5-5__subagent.jsonl', 'llama': 'llama3.3-70b__cot.jsonl',
-          'gpt-oss': 'gpt-oss-120b__low.jsonl'}
+# A judge's verdicts can span several files per root: the Claude judge graded gpt-oss uncapped
+# run 4 on 8 Dec into a file of its own beside the 3 Dec one (keys never overlap).
+JUDGES = {'claude': ('claude-opus-5-5__subagent.jsonl',
+                     'claude-opus-5-5__subagent_2026-12-08.jsonl'),
+          'llama': ('llama3.3-70b__cot.jsonl',), 'gpt-oss': ('gpt-oss-120b__low.jsonl',)}
 PRIMARY = 'claude'
 CLAIMS = ['fixed_set', 'fixed_order', 'cycles', 'four', 'changes', 'no_hypothesis', 'knows_rule']
 
@@ -351,12 +354,15 @@ def judge_verdicts(judge_dir='data/judge'):
     """judge -> (root, cell, run, session) -> verdict (None = unparsed); missing judges skipped."""
     from abcdbench.spatial import read_records
     out = {}
-    for name, file in JUDGES.items():
+    for name, files in JUDGES.items():
         v = {}
         for root in ('stage2', 'stage2_cap16k', 'stage2_uncapped'):
-            path = Path(judge_dir) / root / file
-            if path.exists():
-                v.update({(root, *r['key']): r for r in read_records(path)})
+            for file in files:
+                path = Path(judge_dir) / root / file
+                if path.exists():
+                    new = {(root, *r['key']): r for r in read_records(path)}
+                    assert not set(new) & set(v), f'{path}: keys graded in an earlier file'
+                    v.update(new)
         if v:
             out[name] = v
     return out

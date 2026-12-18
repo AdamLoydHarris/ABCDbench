@@ -60,3 +60,18 @@ def test_clusters_found_on_separated_points():
     Z = hy.reduce(X, dims=10)
     curve = hy.k_curve(Z, ks=range(2, 6), n_boot=4)
     assert hy.choose_k(curve) == 3
+
+
+def test_judge_verdicts_join_a_judges_files_and_refuse_overlap(tmp_path, monkeypatch):
+    import json
+    import pytest
+    monkeypatch.setattr(hy, 'JUDGES', {'j': ('a.jsonl', 'b.jsonl')})
+    (tmp_path / 'stage2_uncapped').mkdir()
+    rec = lambda run: json.dumps({'key': ['c', run, 1], 'verdict': {'four': True}})  # noqa: E731
+    (tmp_path / 'stage2_uncapped' / 'a.jsonl').write_text(rec('run00') + '\n')
+    (tmp_path / 'stage2_uncapped' / 'b.jsonl').write_text(rec('run04') + '\n')
+    v = hy.judge_verdicts(tmp_path)['j']
+    assert set(v) == {('stage2_uncapped', 'c', 'run00', 1), ('stage2_uncapped', 'c', 'run04', 1)}
+    (tmp_path / 'stage2_uncapped' / 'b.jsonl').write_text(rec('run00') + '\n')
+    with pytest.raises(AssertionError):
+        hy.judge_verdicts(tmp_path)
