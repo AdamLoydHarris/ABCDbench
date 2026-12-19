@@ -182,3 +182,38 @@ def test_first_da_by_hand():
     assert first_da(g, p[:10] + [5, 6, 5, 8]) == {'da': 0.0, 'ca_ba': None}
     assert first_da(g, p[:5]) == {'da': None, 'ca_ba': None}
     assert first_da(g, p[:10] + [5, 4, 1, 2]) == {'da': 0.0, 'ca_ba': 0.5}   # A by a detour
+
+
+def test_freeze_reads_longer_session_cells_with_their_own_references(tmp_path, monkeypatch):
+    """A cell whose header hash says '-steps<N>' freezes with n_steps N and RUNS_STEPS[N] runs;
+    a 75-step cell has no n_steps key (a 75-step freeze is unchanged). The reference agents
+    played at 150 steps earn more per session than at 75."""
+    import numpy as np
+    from abcdbench.analysis import stage2
+    from abcdbench.analysis.stage2 import cell_rows, n_steps_of, reference
+    monkeypatch.setitem(stage2.RUNS_STEPS, 30, 2)
+    cfg = {**CFG, 'protocol': {**CFG['protocol'], 'n_steps': 30}, 'hash': 'h-steps30'}
+    for run in range(3):
+        asyncio.run(Run(spec(run=run, seed=run), MockBackend(), cfg, tmp_path / 'long').play())
+    asyncio.run(Run(spec(), MockBackend(), CFG, tmp_path / 'plain').play())
+    long = cell_rows(tmp_path / 'long' / 'mock__action__H1__numbered')
+    plain = cell_rows(tmp_path / 'plain' / 'mock__action__H1__numbered')
+    assert long['n_steps'] == 30 and long['runs_planned'] == 2 and len(long['runs']) == 2
+    assert all(s['steps'] == 30 for r in long['runs'] for s in r['sessions'])
+    assert 'n_steps' not in plain and plain['runs_planned'] == 10
+    assert [n_steps_of(h) for h in ('ed45ce625ad3-uncapped', 'a03-steps150', 'x')] == [75, 150, 75]
+    r75, r150 = reference(n_runs=2), reference(n_runs=2, n_steps=150)
+    for name in stage2.REFERENCE:
+        assert np.mean(r150[name]) > 1.5 * np.mean(r75[name])
+
+
+def test_search_execution_reads_the_sessions_own_length():
+    """loop_report: a session that finds all four at step 20 has 55 steps left at 75 and 130 at
+    150; the ideal and the oracle grow with the session, and a missed search counts as the
+    session's length."""
+    from abcdbench.analysis.loop_report import MEASURES, search_execution
+    short = search_execution('run00', 1, {'trial1_steps': 20, 'rewards': 10, 'steps': 75})
+    long = search_execution('run00', 1, {'trial1_steps': 20, 'rewards': 10, 'steps': 150})
+    assert long['ideal'] > short['ideal'] and long['oracle'] > short['oracle']
+    assert long['execution'] < short['execution']
+    assert MEASURES['trial1_steps'][1]({'trial1_steps': None, 'steps': 150}) == 150

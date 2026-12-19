@@ -6,7 +6,8 @@ One run = one context: n_sessions x n_steps of one model, mode, hint level, arm 
 
 Logs: <out>/<cell>/run<i>/attempt_<k>.jsonl, append-only; a requeued job writes the next attempt
 file beside the earlier ones (nothing is ever overwritten).
-- 'header'      : spec, tasks (goals + starts), model revision, prompt and config hashes
+- 'header'      : spec, tasks (goals + starts), model revision, prompt and config hashes, and
+                  n_sessions / n_steps (from 2026-12-18; earlier headers lack them: 20 x 75)
 - 'probe'       : a forked question and its answer; written BEFORE the record that completes it
 - 'step'        : one move; marks the step done
 - 'session_end' : after the session-end probes; marks the session done
@@ -98,6 +99,7 @@ class Run:
                 'backend': self.backend.name, 'revision': self.spec.get('revision'),
                 'prompt_hash': prompts.prompt_hash(self.restate), 'config_hash': self.cfg['hash'],
                 'run_hash': self.run_hash, 'taskset_hash': self.taskset_hash,
+                'n_sessions': self.p['n_sessions'], 'n_steps': self.p['n_steps'],
                 'prefix_ids': self.template.prefix, 'suffix_ids': self.template.suffix}
 
     # -- replay
@@ -307,7 +309,9 @@ def main():
     ap.add_argument('--runs', default='0-19', help="e.g. '0-9'")
     ap.add_argument('--sessions', type=int, default=0, help='override n_sessions (smoke tests)')
     ap.add_argument('--max_model_len', type=int, default=0, help='override (small smoke GPUs)')
-    ap.add_argument('--steps', type=int, default=0, help='override n_steps (smoke tests)')
+    ap.add_argument('--steps', type=int, default=0,
+                    help="override n_steps: smoke tests, or longer sessions (--steps 150, "
+                         "2026-12-18); stamps '-steps<N>' into config_hash, needs its own --out")
     ap.add_argument('--thinking_cap', type=int, default=0, help='override (smoke: measure length)')
     ap.add_argument('--uncapped', action='store_true',
                     help='no thinking cap on moves or probes: a thought ends itself or at the '

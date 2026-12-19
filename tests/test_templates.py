@@ -8,9 +8,9 @@ cached and every mode,
 - segment-wise tokenisation == natural tokenisation of the same text
 - exactly one BOS, when the tokenizer has one
 - each move letter has a single-token form
-- the longest full run (H3 intro, 19 full reports, 1,500 steps), the longest instruction or probe
-  (with the restated cell when protocol.restate is set), the mode's generation cap and the
-  backend's answer room fit under the window, per format
+- the longest full run (H3 intro, 19 full reports, 20 sessions of 75 steps, and of 150 steps for
+  longer sessions), the longest instruction or probe (with the restated cell when protocol.restate
+  is set), the mode's generation cap and the backend's answer room fit under the window, per format
 """
 import os
 
@@ -90,16 +90,21 @@ def test_template_split_and_tokenisation(key):
 #   also reported without sessions 19-20.
 # - At the 2,048 CoT cap Gemma 3 1B's longest CoT run needs 33,673 of 32,768 in numbered (unused
 #   once row/column was selected).
+# At 150 steps per session (2026-12-18), a run is 66-73k tokens: Qwen3 (40,960) is over in every
+# format and is left out of longer sessions; Gemma 3 1B (32,768) too.
 OPEN = {('qwen3', 'rowcol'), ('gemma3', 'numbered')}
+OPEN_150 = OPEN | {('qwen3', f) for f in ('grid', 'rowcol', 'numbered', 'natural')}
 
 
+@pytest.mark.parametrize('n_steps', [75, 150])
 @pytest.mark.parametrize('key', list(CFG['models']))
-def test_a_full_run_fits(key):
-    """The longest run (H3 intro, 19 hypothesis lines with full 128-token reports, 1,500 steps)
-    + the longest instruction or probe + the mode's generation cap (thinking cap, CoT cap, or the
-    longest probe answer) + the answer room, under the model's window (native, or 98,304 with
-    YaRN in its yarn_formats), in every format and mode it may run. The backend cuts any cap
-    that would overrun the window, so a failure here means caps cut late in runs, not a crash."""
+def test_a_full_run_fits(key, n_steps):
+    """The longest run (H3 intro, 19 hypothesis lines with full 128-token reports, 20 sessions of
+    n_steps) + the longest instruction or probe + the mode's generation cap (thinking cap, CoT
+    cap, or the longest probe answer) + the answer room, under the model's window (native, or
+    98,304 with YaRN in its yarn_formats), in every format and mode it may run. The backend cuts
+    any cap that would overrun the window, so a failure here means caps cut late in runs, not a
+    crash."""
     from abcdbench.backend import ANSWER_ROOM
     model = CFG['models'][key]
     tok = tokenizer_or_skip(model)
@@ -107,7 +112,7 @@ def test_a_full_run_fits(key):
     over = []
     for fmt in model.get('formats', ['grid', 'rowcol', 'numbered', 'natural']):
         window = 98304 if fmt in model.get('yarn_formats', []) else model.get('window', 98304)
-        lines = transcript(fmt, p['n_sessions'], p['n_steps'], hint='H3')
+        lines = transcript(fmt, p['n_sessions'], n_steps, hint='H3')
         for mode in model['modes']:
             template, encode = make_template(tok, model, mode)
             n = len(template.prefix) + sum(len(encode(s)) for s in lines)
@@ -122,7 +127,8 @@ def test_a_full_run_fits(key):
             need = n + reports + tail + cap + ANSWER_ROOM
             if need > window:
                 over.append((mode, fmt, need, window))
-    unexpected = [o for o in over if (model['family'], o[1]) not in OPEN]
+    unexpected = [o for o in over if (model['family'], o[1]) not in
+                  (OPEN if n_steps == p['n_steps'] else OPEN_150)]
     assert not unexpected, (key, unexpected)
     if over:
         pytest.xfail(f'known overrun, clipped late by the backend (see OPEN): {over}')

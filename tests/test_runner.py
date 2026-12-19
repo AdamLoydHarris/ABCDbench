@@ -242,3 +242,24 @@ def test_run_specs_take_runs_per_cell():
     assert sorted(map(key, split)) == sorted(map(key, full))
     assert {key(s): s for s in split} == {key(s): s for s in full}
     assert [s['run'] for s in split[6:]] == [0, 1, 2, 3, 3, 3]
+
+
+def test_longer_sessions_are_stamped_and_logged(tmp_path):
+    """--steps (longer sessions, 2026-12-18): '-steps<N>' in config_hash, a run_hash of its own,
+    the intro and the header carry the session length, and every session plays N steps."""
+    from types import SimpleNamespace
+    from abcdbench.runner import overrides
+    c = {**CFG, 'protocol': dict(CFG['protocol']), 'hash': 'h', 'models': {'mock': {}}}
+    overrides(SimpleNamespace(model='mock', fmt='numbered', sessions=0, steps=30, thinking_cap=0,
+                              uncapped=False, yarn=False, max_model_len=0, max_active=0,
+                              yarn_factor=0), c)
+    assert c['hash'] == 'h-steps30' and c['protocol']['n_steps'] == 30
+    longer, _ = play(tmp_path / 'long', cfg=c)
+    plain, _ = play(tmp_path / 'plain')
+    assert longer.run_hash != plain.run_hash
+    header = records(longer, 'header')[0]
+    assert (header['n_sessions'], header['n_steps'], header['config_hash']) == (3, 30, 'h-steps30')
+    assert records(plain, 'header')[0]['n_steps'] == 20
+    assert 'Each session lasts 30 steps' in bytes(longer.context[1:]).decode()   # mock tokens = bytes
+    steps = records(longer, 'step')
+    assert [sum(r['session'] == k for r in steps) for k in (1, 2, 3)] == [30, 30, 30]

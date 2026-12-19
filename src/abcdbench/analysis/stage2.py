@@ -16,6 +16,10 @@ Reference agents (random walk, rule-knower, oracle) play runs 0-9's tasks.
   the parts of its reward count (prompt and thought tokens, loops, steps to find all four
   locations, known legs, arrivals on last session's goals), and the random walk's parts on the
   same tasks are frozen beside it.
+- Longer sessions (runner --steps N; header config_hash '...-steps<N>', 2026-12-18): the cell
+  carries n_steps and reads RUNS_STEPS[N] runs, and the reference agents are also played at N
+  steps per session ('reference_steps', keyed by N). Neither key is written when every cell has
+  the default 75 steps, so a 75-step freeze is unchanged.
 
     python -m abcdbench.analysis.stage2 data/stage2 data/stage2_cap16k
         results/stage2_preliminary_2026-11-02.json
@@ -24,6 +28,7 @@ Reference agents (random walk, rule-knower, oracle) play runs 0-9's tasks.
 """
 # %%
 import json
+import re
 import sys
 from pathlib import Path
 
@@ -42,7 +47,15 @@ from abcdbench.taskset import load as load_tasks
 RUNS = {'high': 5, 'thinking': 4}                # planned runs read per cell; 10 otherwise
 RUNS_UNCAPPED = {'gpt-oss-120b': 5, 'qwen3-8b': 4}   # runs read per uncapped cell: 0-4 and 0-3
 WINDOW = {'gpt-oss-120b': 131072, 'qwen3-8b': 65536}   # uncapped job args (docs/stage2_uncapped_*)
+RUNS_STEPS = {150: 2}          # runs read per longer-session cell: the 150-step pilot, runs 0-1
+STEPS = 75                     # protocol.n_steps of every run before 2026-12-18
 REFERENCE = ('random_walk', 'rule_knower', 'oracle')
+
+
+def n_steps_of(config_hash):
+    """Steps per session of a run: '-steps<N>' in its config_hash (runner --steps), else 75."""
+    m = re.search(r'-steps(\d+)', config_hash)
+    return int(m[1]) if m else STEPS
 
 
 def parts(goals, path, prev_goals):
@@ -89,7 +102,9 @@ def cell_rows(cell):
     paths = sorted(cell.glob('run*'))
     config = first_header(paths[0])['config_hash']
     uncapped = 'uncapped' in config
-    planned = RUNS_UNCAPPED[model] if uncapped else RUNS.get(mode, 10)
+    n_steps = n_steps_of(config)
+    planned = (RUNS_STEPS[n_steps] if n_steps != STEPS else
+               RUNS_UNCAPPED[model] if uncapped else RUNS.get(mode, 10))
     if uncapped:
         cap = 'uncapped'
     else:
@@ -110,7 +125,7 @@ def cell_rows(cell):
             'window': WINDOW.get(model) if uncapped else None,
             'yarn': (float(yarn) if yarn else 4.0) if '-yarn' in config else None,
             'runs_planned': planned, 'runs_complete': complete, 'partial': complete < planned,
-            'runs': runs}
+            **({'n_steps': n_steps} if n_steps != STEPS else {}), 'runs': runs}
 
 
 def reference(n_runs=10, n_steps=75, seed=0, with_parts=False, agents=None):
@@ -174,13 +189,18 @@ def main():
     path = Path(path)
     assert not path.exists(), f'{path} exists: write a new version'
     cells = [cell_rows(c) for root in roots for c in sorted(Path(root).iterdir()) if c.is_dir()]
+    longer = sorted({c['n_steps'] for c in cells if 'n_steps' in c})
+    extra = {'reference_steps': {str(n): {
+        'reference': reference(n_steps=n), 'reference_parts': reference(n_steps=n, with_parts=True),
+        'reference_parts_all': reference(n_steps=n, with_parts=True, agents=REFERENCE),
+        'reference_expected': reference_expected(n_steps=n)} for n in longer}} if longer else {}
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(json.dumps(plain({'roots': roots, 'reference': reference(),
                                       'reference_parts': reference(with_parts=True),
                                       'reference_parts_all': reference(with_parts=True,
                                                                        agents=REFERENCE),
                                       'reference_expected': reference_expected(),
-                                      'cells': cells}), allow_nan=False))
+                                      **extra, 'cells': cells}), allow_nan=False))
     for c in cells:
         print(f"{c['root']}/{c['cell']}: {c['runs_complete']} of {c['runs_planned']} runs complete"
               + (' (partial)' if c['partial'] else ''))

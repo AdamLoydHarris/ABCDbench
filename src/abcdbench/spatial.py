@@ -12,6 +12,9 @@ showing location? Here the goal is shown; in the ABCD task it never is.
            2 * dist + 4 steps.
 - told   : 4 goals and their order are listed in the intro; the model must track which is next
            and is rewarded as in the task. Scored per leg (shortest or not) and in laps.
+- deep   : the closed loop after a scripted full ABCD run (20 sessions x 75 steps) in the context.
+           'deep<N>' (e.g. deep150, 2026-12-18) plays the same check after 20 sessions x N steps,
+           the depth of longer-session runs; written and keyed as its own form, scored as deep.
 
 All 72 ordered (start, goal) pairs, `repeats` times each; told loops are drawn from the 756 loops.
 Every request is seeded from its trial key and step (sha256), so resumed jobs reuse the seeds.
@@ -27,6 +30,7 @@ import argparse
 import asyncio
 import hashlib
 import json
+import re
 from pathlib import Path
 
 import numpy as np
@@ -134,13 +138,15 @@ def scripted_history(fmt, hint='H1', seed=0, n_sessions=20, n_steps=75):
 _HISTORY = {}
 
 
-async def deep_closed_loop(backend, mode, fmt, start, goal, key, restate=False):
-    """Closed loop after a full scripted ABCD run: does navigation survive the depth real runs
-    reach (26-41k tokens)? Thinking caps are clipped to the room left."""
+async def deep_closed_loop(backend, mode, fmt, start, goal, key, restate=False, n_steps=75):
+    """Closed loop after a full scripted ABCD run of 20 sessions x n_steps: does navigation
+    survive the depth real runs reach (26-41k tokens at 75 steps, 66-73k at 150)? Thinking caps
+    are clipped to the room left."""
     template = backend.template(mode)
-    if (mode, fmt) not in _HISTORY:
-        _HISTORY[(mode, fmt)] = list(template.prefix) + template.encode(scripted_history(fmt))
-    before = _HISTORY[(mode, fmt)]
+    if (mode, fmt, n_steps) not in _HISTORY:
+        _HISTORY[(mode, fmt, n_steps)] = list(template.prefix) + template.encode(
+            scripted_history(fmt, n_steps=n_steps))
+    before = _HISTORY[(mode, fmt, n_steps)]
     intro = prompts.SPATIAL['deep'].format(goal=name(fmt, goal))
     intro += prompts.SPATIAL['grid_goal'] if fmt == 'grid' else ''
     log = await walk(backend, mode, fmt, intro,
@@ -174,10 +180,14 @@ def trials(model, mode, fmt, form, repeats, n_loops, laps, restate=False):
     form is its base form served with YaRN, keyed apart: one repeat of each pair, as for the
     deep check."""
     yarn, form_ = form.endswith('-yarn'), form.removesuffix('-yarn')
-    if form_ in ('open', 'closed', 'deep'):
-        fn = {'open': open_loop, 'deep': deep_closed_loop}.get(form_, closed_loop)
+    deeper = re.fullmatch(r'deep(\d+)', form_)                     # deep150: 20 x 150 history
+    if form_ in ('open', 'closed', 'deep') or deeper:
+        fn = deep_closed_loop if deeper else {'open': open_loop, 'deep': deep_closed_loop}.get(
+            form_, closed_loop)
         kw = {} if form_ == 'open' else {'restate': restate}      # a route has no per-step prompt
-        for r in range(1 if (form_ == 'deep' or yarn) else repeats):
+        if deeper:
+            kw['n_steps'] = int(deeper[1])
+        for r in range(1 if (form_ == 'deep' or deeper or yarn) else repeats):
             for a, b in PAIRS:
                 key = (model, mode, fmt, form, a, b, r)
                 yield key, (lambda b_, k=key, a=a, b=b: fn(b_, mode, fmt, a, b, k, **kw))

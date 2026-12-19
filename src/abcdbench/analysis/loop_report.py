@@ -12,7 +12,8 @@ Measures of session s (Stage 2 freeze, results/stage2_preliminary_<date>.json):
   rewards; share of next-goal predictions that are right; share of right predictions then walked
   by a shortest path; trial-1 verbal D->A (says A after the first D reward); trial-1 behavioural
   D->A (faithful, collapsed path; a failure when A is never reached) and its premature-return
-  controls C->A, B->A; known legs by shortest path; steps to find all four (75 if never); wall
+  controls C->A, B->A; known legs by shortest path; steps to find all four (the session's length,
+  75 or 150, if never); wall
   bumps per move.
 
 The run is the unit. For each cell, the runs that have sessions of both kinds give a difference
@@ -70,11 +71,11 @@ def legs_fit(goals, node, steps, first=0):
 def search_execution(run, session, s):
     """Steps to find all four, the ideal reward count from there, execution, and the oracle."""
     t = TASKS[int(run.removeprefix('run'))][session - 1]
-    g, found = t['goals'], s['trial1_steps']
-    ideal = 4 + legs_fit(g, g[3], 75 - found) if found else None
+    g, found, n = t['goals'], s['trial1_steps'], s['steps']    # n: the session's length, 75 or 150
+    ideal = 4 + legs_fit(g, g[3], n - found) if found else None
     return {'found': found, 'ideal': ideal,
             'execution': (s['rewards'] - 4) / (ideal - 4) if ideal and ideal > 4 else None,
-            'oracle': legs_fit(g, t['start'], 75)}
+            'oracle': legs_fit(g, t['start'], n)}
 
 MEASURES = {   # key: (label, from a session row, higher is better)
     'rewards': ('Rewards per session', lambda s: s['rewards'], True),
@@ -91,7 +92,7 @@ MEASURES = {   # key: (label, from a session row, higher is better)
     'ca_ba_trial1': ('Trial 1: returns to A early (C or B to A)', lambda s: s.get('ca_ba_trial1'),
                      False),
     'known_legs': ('Known legs by a shortest path', lambda s: s['known_legs'], True),
-    'trial1_steps': ('Steps to find all four', lambda s: s['trial1_steps'] or 75, False),
+    'trial1_steps': ('Steps to find all four', lambda s: s['trial1_steps'] or s['steps'], False),
     'bumps': ('Wall bumps per move',
               lambda s: (s['bumps_cut'] + s['bumps_finished']) / s['steps'], False),
 }

@@ -3043,3 +3043,41 @@ Each new theme takes 93-100% of its reports from one 3 Dec theme, so the 3 Dec n
 **Pages** from `docs/progress/2026-12-18/` (copied from 12-07; replaced parts renamed `*_copied_from_12-07.*`; `make_parts.py` on the v2 freeze; `figs_manifest.txt` maps served figure names to local files). Built `lab.html`, `record_v3.html`; updated in place: record `1797615824-8c84`, lab `1797615807-89f6` (18 changed figures on the record, 5 on the lab, by sha256 against the served copies).
 
 **Open:** Llama 4438981 still pending (priority 58; 41 of run 4's 60); hand labels (`labels_v1/v2.csv` blank); `judge.TAXONOMY` freeze; GPU causal context test. Uncommitted: everything above.
+
+## 2026-12-18 (21:21) — Longer sessions (150 steps): which models fit; code, checks, navigation gate submitted
+
+**Adam:** "im worried that the 75 step limit is an issue. which models would be able to work with longer sessions in their contet window? say 150 steps." Widget: 20 sessions x 150 steps; Qwen left out; code + navigation gate at the new depth + a small pilot (plan: ~/.claude/plans/lets-get-to-work-adaptive-simon.md, step of 2026-12-18).
+
+**Why 75 binds** (12-07 Stage 2 freeze; untold H1 / H1 + hyp.): sessions finding all four 0.23 / 0.11 (gpt-oss high capped), 0.56 / 0.49 (gpt-oss low), 0.69 / 0.81 (gpt-oss high uncapped), 0.00-0.51 (Qwen3 8B); zero-shot-eligible sessions (trial 1 + >= 3 laps) 0-3 per cell except uncapped gpt-oss (13 / 45 of 100).
+
+**Context at 150 steps.** Measured growth 1,593-1,769 tokens per 75-step session (Stage 2 prompt_len). Worst case per tokenizer (H3, 19 full reports, longest question; test_templates helpers, row/column), 75 -> 150 steps: gpt-oss 34,817 -> 66,317; Llama 3.3 70B 34,793 -> 66,293; Qwen3 36,130 -> 70,151; Gemma 3 27B 37,681 -> 73,202.
+
+| Model | Window (config.json) | 20 x 150 | Deep check at 33k (RESTATE) |
+|---|---|---|---|
+| gpt-oss-120b low | 131,072 (served 98,304) | fits | 1.000 |
+| gpt-oss-120b high, cap 8,192 | 131,072 | fits | 0.972 |
+| gpt-oss-120b high, uncapped | 131,072 | 0.57% of moves (2.1% in s16-20) would reach the window at doubled prompts (22,500 moves: thought median 38.6k, p99 79.4k, max 121.7k) | 0.972 |
+| Llama 3.3 70B action / CoT | 131,072 | fits | 0.972 / 1.000 |
+| Gemma 3 27B action / CoT | 131,072 | fits | 0.972 / 0.875 |
+| Gemma 3 4B, 12B; Llama 3.2 1B, 3B; 3.1 8B | 131,072 | fit | fail (0.11-0.64) |
+| Qwen3 0.6B-32B | 40,960 | no (YaRN x2 = 65,536 too small; x4 broke Qwen3-8B thinking, LOG 2026-11-10) | 6 modes pass |
+| Gemma 3 1B | 32,768 | no | fails |
+
+Scan of thought lengths: inline (no script kept); numbers above from data/stage2_uncapped gpt-oss step records (n_reasoning, prompt_len).
+
+**Code.**
+- runner: header now records n_sessions and n_steps; --steps documented as a setting (it already stamped '-steps<N>' into config_hash and n_steps into run_hash).
+- analysis/stage2: n_steps from '-steps<N>' in config_hash (else 75); a longer cell carries n_steps and reads RUNS_STEPS[N] runs (150: 2, the pilot); reference agents also played at N ('reference_steps'). Neither key appears in a 75-step freeze.
+- analysis/loop_report: the session's own length (row 'steps') replaces the hard-coded 75 (steps to find if never, ideal, oracle).
+- spatial: form 'deep<N>' (deep150) = the deep check after a scripted 20 x N history, keyed apart; analysis/stage1 base() scores it as deep.
+- tests: 4 new (runner stamps/logs, freeze reads longer cells + references, search_execution reads the session length, deep150 form); test_templates fit test at 75 and 150 (OPEN_150 = Qwen3 every format, Gemma 3 1B).
+
+**Checks.**
+- pytest runner/analysis/spatial/stage1: 46 passed.
+- test_templates on cpu_backfill (4518521): 31 passed, 14 xfailed as expected (Qwen3 at 150 needs 58-78k of 40,960; Gemma 3 1B 61-63k of 32,768; the known 75-step overruns).
+- 75-step Stage 2 freeze rebuilt with the new code (4518522, data/diag/stage2_rebuild_check_2026-12-18.json): byte-identical to results/stage2_preliminary_2026-12-07.json.
+- Loop report rebuilt (4518523, data/diag/loop_report_rebuild_check_2026-12-18.json): byte-identical to results/loop_report_2026-12-18.json.
+
+**Navigation gate submitted** (gpu_lowp, one serial lane abcd_lane0, deep150, row/column, RESTATE, 72 walks, out data/spatial_s150): 4518524 gpt-oss-120b low,high (1x H100), 4518525 Llama 3.3 70B action,cot (2x H200), 4518526 Gemma 3 27B action (2x H100). Pass >= 0.9. Pending on priority.
+
+**Next:** if gpt-oss low passes, the pilot: launch runs --models gpt-oss-120b --lane 1 --args "--modes low --cells H1,H1+hyp,H3 --runs 0-1 --fmt rowcol --steps 150 --out data/stage2_s150"; readout data/diag/s150_pilot_readout_2026-12-18.py.

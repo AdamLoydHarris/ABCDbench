@@ -157,3 +157,18 @@ def test_yarn_forms_run_their_base_form_once_and_are_keyed_apart(tmp_path):
     told = load(tmp_path, 'told-yarn')
     assert [base(f) for f in ('told-yarn', 'deep-yarn', 'closed')] == ['told', 'deep', 'closed']
     assert all(score(r, 'told-yarn') == 1.0 for r in told)
+
+
+def test_a_deeper_deep_check_is_its_own_form(tmp_path):
+    """deep150 (2026-12-18): the same check after 20 sessions x 150 steps, one repeat of each
+    pair, written and keyed apart from deep, about twice as deep, and scored by Stage 1 as deep."""
+    from abcdbench.analysis.stage1 import base
+    from abcdbench.spatial import scripted_history
+    n = asyncio.run(run_spatial(OracleMock(), 'mock', ['action'], ['numbered'],
+                                ['deep', 'deep150'], tmp_path, repeats=2))
+    assert n == 72 + 72
+    deep, deeper = load(tmp_path, 'deep'), load(tmp_path, 'deep150')
+    assert all(r['key'][3] == 'deep150' and r['success'] for r in deeper)
+    assert 1.9 < min(r['depth'] for r in deeper) / max(r['depth'] for r in deep) < 2.1
+    assert 'Each session lasts 150 steps' in scripted_history('numbered', n_steps=150)
+    assert [base(f) for f in ('deep150', 'deep150-yarn', 'deep')] == ['deep', 'deep', 'deep']

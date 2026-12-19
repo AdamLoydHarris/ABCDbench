@@ -24,6 +24,7 @@ step by step and deep in row and column), whose rows carry RESTATE_HASH.
 """
 # %%
 import json
+import re
 import sys
 from pathlib import Path
 
@@ -42,8 +43,8 @@ def from_v2(mode, form):
 
 
 def base(form):
-    """The base form a '-yarn' variant scores as."""
-    return form.removesuffix('-yarn')
+    """The base form a '-yarn' variant, or a deeper deep check ('deep150'), scores as."""
+    return re.sub(r'^deep\d+$', 'deep', form.removesuffix('-yarn'))
 
 
 TOLD_LEGS = 9     # 1 + 4 x laps (configs: spatial told_loop laps 2); every trial plans 9 legs
