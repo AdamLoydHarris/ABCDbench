@@ -20,7 +20,7 @@ import pytest
 transformers = pytest.importorskip('transformers')
 
 from abcdbench import prompts                                        # noqa: E402
-from abcdbench.backend import Template, harmony_render, hf_render, letter_ids  # noqa: E402
+from abcdbench.backend import Template, letter_ids, make_render     # noqa: E402
 from abcdbench.config import load                                    # noqa: E402
 from abcdbench.formats import where                                  # noqa: E402
 from abcdbench.loops import draw_run                                 # noqa: E402
@@ -31,18 +31,15 @@ CFG = load()
 
 def tokenizer_or_skip(model):
     try:
-        return transformers.AutoTokenizer.from_pretrained(model['hf'], local_files_only=True)
+        return transformers.AutoTokenizer.from_pretrained(model['hf'], revision=model.get('revision'),
+                                                          local_files_only=True)
     except Exception:
         pytest.skip(f"tokenizer of {model['hf']} not cached")
 
 
 def make_template(tok, model, mode):
     encode = lambda text: tok.encode(text, add_special_tokens=False)   # noqa: E731
-    if model.get('harmony'):
-        return Template(harmony_render(mode, '2026-10-26'), encode), encode
-    kwargs = {'qwen3': {'enable_thinking': mode == 'thinking'},
-              'llama3': {'date_string': CFG['generation']['date_string']}}.get(model['family'], {})
-    return Template(hf_render(tok, **kwargs), encode), encode
+    return Template(make_render(tok, model, mode, CFG['generation']), encode), encode
 
 
 def transcript(fmt, n_sessions, n_steps, seed=0, hint='H1'):
@@ -67,11 +64,7 @@ def test_template_split_and_tokenisation(key):
         template, encode = make_template(tok, model, mode)
         segments = transcript('numbered', 2, 30)
         context = list(template.prefix) + [i for s in segments for i in encode(s)]
-        render = (harmony_render(mode, '2026-10-26') if model.get('harmony') else
-                  hf_render(tok, **({'enable_thinking': mode == 'thinking'}
-                                    if model['family'] == 'qwen3' else
-                                    {'date_string': CFG['generation']['date_string']}
-                                    if model['family'] == 'llama3' else {})))
+        render = make_render(tok, model, mode, CFG['generation'])
         # the plain tail, and tails with the current cell restated above them (protocol.restate)
         for tail in (prompts.instruction(mode), prompts.instruction(mode, where('numbered', 5)),
                      prompts.probe('predict', mode, where('numbered', 5))):

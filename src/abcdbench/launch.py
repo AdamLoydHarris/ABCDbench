@@ -27,7 +27,10 @@ GPUS = {'qwen3-0.6b': ('l40s', 1), 'qwen3-1.7b': ('l40s', 1), 'gemma3-1b': ('l40
         'qwen3-4b': ('l40s', 1), 'qwen3-8b': ('l40s', 1), 'qwen3-14b': ('l40s', 1),
         'qwen3-32b': ('h100', 2), 'gemma3-4b': ('l40s', 1), 'gemma3-12b': ('l40s', 1),
         'gemma3-27b': ('h100', 2), 'llama3.2-1b': ('l40s', 1), 'llama3.2-3b': ('l40s', 1),
-        'llama3.1-8b': ('l40s', 1), 'llama3.3-70b': ('h200', 2), 'gpt-oss-120b': ('h100', 1)}
+        'llama3.1-8b': ('l40s', 1), 'llama3.3-70b': ('h200', 2), 'gpt-oss-120b': ('h100', 1),
+        # new-model arm (2026-12-21): H200s for KV room at 150 steps with uncapped thinking
+        'qwen3.6-35b-a3b': ('h200', 1), 'qwen3.6-27b': ('h200', 1), 'gemma4-26b-a4b': ('h200', 1),
+        'gemma4-31b': ('h200', 1), 'mistral-small-4': ('h200', 2), 'deepseek-v4-flash': ('h200', 2)}
 LANE_GPUS = 2
 
 

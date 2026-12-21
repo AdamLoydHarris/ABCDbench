@@ -20,6 +20,11 @@ The job yields to the 8-GPU cap (diag_soft_stop.over_cap).
     python sbatch/diag_natural_length.py qwen3-8b data/stage2_cap16k 'qwen3-8b__thinking__H1__*,qwen3-8b__thinking__H3__*' --sessions 16-20 --moves 30 --rules 0 --yarn --active 6
     python sbatch/diag_natural_length.py qwen3-8b data/stage2_cap16k 'qwen3-8b__thinking__H1__*,qwen3-8b__thinking__H3__*' --sessions 16-20 --moves 30 --rules 0 --yarn --yarn_factor 2 --active 6
     python sbatch/diag_natural_length.py gpt-oss-120b --summary
+
+New-model arm (2026-12-21): --as_mode replays another model's logged runs (same moves, positions,
+rewards and hypothesis lines) through this model's own template in that mode; prompt lengths then
+differ by tokenizer, so only the replayed moves are asserted. Files keyed '<model>-<mode>'.
+    python sbatch/diag_natural_length.py qwen3.6-27b data/stage2_uncapped 'gpt-oss-120b__high__H1__rowcol,gpt-oss-120b__high__H3__rowcol' --runs 0-4 --moves 6 --rules 2 --active 8 --as_mode thinking --window 262144 --date 2026-12-21
 """
 # %%
 import argparse
@@ -70,11 +75,15 @@ def draw(root, patterns, runs, sessions, n_moves, n_rules):
     return sorted(plan, key=lambda x: (x[5], x[0], x[3]))     # interleave strata by draw index
 
 
-def rebuild(run_dir, wanted, backend, cfg):
+def rebuild(run_dir, wanted, backend, cfg, as_=None):
     """The requests of `wanted` {(kind, session, step)} in `run_dir`, rebuilt as the runner built
-    them: [(kind, logged record, prompt ids, cell before the move or at session end)]."""
+    them: [(kind, logged record, prompt ids, cell before the move or at session end)].
+    as_ = (model, mode): rebuilt through another model's template in its mode (a replay)."""
     records = read_attempts(Path(run_dir))
     spec = records[0]['spec']
+    exact = as_ is None
+    if not exact:
+        spec = dict(spec, model=as_[0], mode=as_[1])
     run = Run(spec, backend, cfg, tempfile.mkdtemp())
     p, mode, fmt = run.p, spec['mode'], spec['fmt']
     assert run.restate, 'Stage 2 runs under config v3'
@@ -88,7 +97,7 @@ def rebuild(run_dir, wanted, backend, cfg):
     def end(k):
         if ('rule', k, rules[k]['step']) in wanted:
             ids = run.template.ids(run.context, prompts.probe('rule', mode, run.here()))
-            assert len(ids) == rules[k]['prompt_len'], (run_dir, k, 'rule')
+            assert not exact or len(ids) == rules[k]['prompt_len'], (run_dir, k, 'rule')
             items.append(('rule', rules[k], ids, run.node))
         if spec['arm'] == 'hypothesis':
             run.hypothesis = rules[k]['report']
@@ -101,7 +110,7 @@ def rebuild(run_dir, wanted, backend, cfg):
             env = run.begin_session(k)
         if ('move', r['session'], r['step']) in wanted:
             ids = run.template.ids(run.context, prompts.instruction(mode, run.here()))
-            assert len(ids) == r['prompt_len'], (run_dir, r['session'], r['step'])
+            assert not exact or len(ids) == r['prompt_len'], (run_dir, r['session'], r['step'])
             items.append(('move', r, ids, run.node))
         node, reward = run.move(env, r['action'])
         assert (node, reward) == (r['node'], r['reward']), (run_dir, r['session'], r['step'])
@@ -112,7 +121,7 @@ def rebuild(run_dir, wanted, backend, cfg):
     return mode, items
 
 
-async def go(backend, cfg, todo, path, active):
+async def go(backend, cfg, todo, path, active, as_=None):
     gate, halted = asyncio.Semaphore(active), [False]
 
     def write(record):
@@ -147,7 +156,7 @@ async def go(backend, cfg, todo, path, active):
     draw_index = {(rd, kind, s, t): i for _, rd, kind, s, t, i in PLAN}
     jobs = []
     for (cell, run_dir), wanted in todo.items():
-        mode, items = rebuild(run_dir, set(wanted), backend, cfg)
+        mode, items = rebuild(run_dir, set(wanted), backend, cfg, as_)
         jobs += [(draw_index[run_dir, kind, r['session'], r['step']],
                   one(kind, mode, cell, run_dir, r, ids, here)) for kind, r, ids, here in items]
     # start in plan order (strata interleaved); asyncio.gather starts them in list order
@@ -199,16 +208,22 @@ def main():
     ap.add_argument('--yarn_factor', type=float, default=0,
                     help="with --yarn: override the yarn_factor; the window "
                          "is then 32,768 x factor and the files are keyed '-yarn<factor>'")
+    ap.add_argument('--as_mode', default=None,
+                    help="replay the logged runs through this model's template in this mode")
+    ap.add_argument('--window', type=int, default=WINDOW, help='max_model_len')
+    ap.add_argument('--date', default='2026-11-09', help='date tag in the file names')
     ap.add_argument('--summary', action='store_true')
     a = ap.parse_args()
     assert a.yarn or not a.yarn_factor, '--yarn_factor needs --yarn'
-    key = a.model + ('-yarn' if a.yarn else '') + (f'{a.yarn_factor:g}' if a.yarn_factor else '')
-    path = Path(OUT.format(key=key, suffix='.jsonl'))
+    key = a.model + ('-yarn' if a.yarn else '') + (f'{a.yarn_factor:g}' if a.yarn_factor else '') + \
+        (f'-{a.as_mode}' if a.as_mode else '')
+    out = OUT.replace('2026-11-09', a.date)
+    path = Path(out.format(key=key, suffix='.jsonl'))
     if a.summary:
         summary(path)
         return
     span = lambda s: range(int(s.split('-')[0]), int(s.split('-')[1]) + 1)  # noqa: E731
-    plan_path = Path(OUT.format(key=key, suffix='_plan.json'))
+    plan_path = Path(out.format(key=key, suffix='_plan.json'))
     if not plan_path.exists():
         plan_path.write_text(json.dumps(draw(a.root, a.patterns, span(a.runs), span(a.sessions),
                                              a.moves, a.rules)))
@@ -233,14 +248,15 @@ def main():
     cfg = load()
     cfg['generation']['thinking_cap'] = None                          # uncapped: the point
     model = cfg['models'][a.model]
-    model['max_model_len'] = WINDOW
+    model['max_model_len'] = a.window
     if a.yarn_factor:
         from abcdbench.backend import YARN_ORIGINAL
         model['yarn_factor'] = a.yarn_factor
         model['max_model_len'] = int(YARN_ORIGINAL * a.yarn_factor)
     backend = VllmBackend(model, cfg, yarn=a.yarn)
     print(f'window {backend.window}, KV capacity {backend.kv_capacity_tokens()} tokens', flush=True)
-    halted = asyncio.run(go(backend, cfg, todo, path, a.active))
+    halted = asyncio.run(go(backend, cfg, todo, path, a.active,
+                            (a.model, a.as_mode) if a.as_mode else None))
     backend.shutdown()
     print('halted: other jobs reached 8 GPUs' if halted else 'done', flush=True)
     summary(path)

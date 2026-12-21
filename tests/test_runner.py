@@ -244,6 +244,14 @@ def test_run_specs_take_runs_per_cell():
     assert [s['run'] for s in split[6:]] == [0, 1, 2, 3, 3, 3]
 
 
+def test_run_specs_take_one_run():
+    """'--runs 0' is run 0 alone, the same spec as '0-0' (the 2026-12-21 smoke passed '0')."""
+    from abcdbench.runner import run_specs
+    one = run_specs('q', 'thinking', 'H1,H3:2', 'rowcol', '0', 'r')
+    assert [(s['hint'], s['run']) for s in one] == [('H1', 0), ('H3', 2)]
+    assert one[0] == run_specs('q', 'thinking', 'H1', 'rowcol', '0-0', 'r')[0]
+
+
 def test_longer_sessions_are_stamped_and_logged(tmp_path):
     """--steps (longer sessions, 2026-12-18): '-steps<N>' in config_hash, a run_hash of its own,
     the intro and the header carry the session length, and every session plays N steps."""

@@ -245,13 +245,14 @@ async def run_cell(specs, backend, cfg, out, max_active):
 
 def run_specs(model_name, modes, cells, fmt, runs, revision):
     """One spec per mode x cell x run. `cells` = 'H1,H1+hyp,H3'; an entry may carry its own runs,
-    'H1:3-3', in place of `runs` ('0-3'), so one job can take an uneven share of a cell's runs.
+    'H1:3-3', in place of `runs` ('0-3', or '0' for one run), so one job can take an uneven share of a cell's runs.
     A spec's seed depends only on model, mode, cell, format and run."""
     specs = []
     for mode in modes.split(','):
         for entry in cells.split(','):
             cell, _, own = entry.partition(':')
-            lo, hi = (int(x) for x in (own or runs).split('-'))
+            span = (own or runs).split('-')                  # '0-3', or one run: '0'
+            lo, hi = int(span[0]), int(span[-1])
             hint, arm = cell.split('+')[0], 'hypothesis' if cell.endswith('+hyp') else 'plain'
             for i in range(lo, hi + 1):
                 seed = int(hashlib.sha256(f'{model_name}|{mode}|{cell}|{fmt}|{i}'.encode())
@@ -306,7 +307,7 @@ def main():
     ap.add_argument('--cells', required=True,
                     help="comma list of hint[+hyp][:runs], e.g. 'H1,H1+hyp,H3' or 'H1+hyp,H1:3-3'")
     ap.add_argument('--fmt', required=True)
-    ap.add_argument('--runs', default='0-19', help="e.g. '0-9'")
+    ap.add_argument('--runs', default='0-19', help="e.g. '0-9', or '0' for one run")
     ap.add_argument('--sessions', type=int, default=0, help='override n_sessions (smoke tests)')
     ap.add_argument('--max_model_len', type=int, default=0, help='override (small smoke GPUs)')
     ap.add_argument('--steps', type=int, default=0,

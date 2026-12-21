@@ -43,4 +43,32 @@ models:
   gpt-oss-120b: {hf: openai/gpt-oss-120b, revision: b5c939de8f754692c1647ca79fbf85e8c1e70f8a, family: gpt-oss, params_b: 117, gpus: 1, modes: [low, high], harmony: true,
                  sampling: {thinking: {temperature: 1.0, top_p: 1.0}}}
 
+  # New-model ceiling arm (Adam, 2026-12-21; LOG 2026-12-21): uncapped thinking only, weights as
+  # released, revisions pinned 2026-12-21. Sampling, windows and engine flags from each model card.
+  # language_model_only: these checkpoints carry a vision tower that ABCDbench never uses.
+  # DeepSeek V4's modes are its reasoning efforts (low adds no preamble; high asks for maximum
+  # effort); its card serves with an FP8 KV cache and 256-token blocks. Its native window is 1M:
+  # it is served at max_model_len unless a job sets its own.
+  # The two Qwen3.6 cards differ in thinking mode, general tasks: presence_penalty 1.5 for 35B-A3B,
+  # 0.0 for 27B. 35B-A3B first ran at 0.0 (job 4538014, data/spatial_new_2026-12-21; fixed 2026-12-21).
+  qwen3.6-35b-a3b: {hf: Qwen/Qwen3.6-35B-A3B, revision: 345d467b117d1fd5eda9b879a5988de9ae5f47a7, family: qwen3.6, params_b: 35, active_b: 3, gpus: 1,
+                    modes: [thinking], window: 262144, engine_args: {language_model_only: true},
+                    sampling: {thinking: {temperature: 1.0, top_p: 0.95, top_k: 20, min_p: 0.0, presence_penalty: 1.5},
+                               plain: {temperature: 0.7, top_p: 0.8, top_k: 20, min_p: 0.0, presence_penalty: 1.5}}}
+  qwen3.6-27b:     {hf: Qwen/Qwen3.6-27B, revision: 1cda14dd71a3f47115850eb790f416f165da1cb5, family: qwen3.6, params_b: 27, gpus: 1,
+                    modes: [thinking], window: 262144, engine_args: {language_model_only: true},
+                    sampling: {thinking: {temperature: 1.0, top_p: 0.95, top_k: 20, min_p: 0.0, presence_penalty: 0.0},
+                               plain: {temperature: 0.7, top_p: 0.8, top_k: 20, min_p: 0.0, presence_penalty: 1.5}}}
+  gemma4-26b-a4b:  {hf: google/gemma-4-26B-A4B-it, revision: 4d7ae4984b7db7de8f8457170b3f1a419ee76d52, family: gemma4, params_b: 26, active_b: 3.8, gpus: 1,
+                    modes: [thinking], window: 262144, engine_args: {language_model_only: true}, sampling: &gemma4
+                    {thinking: {temperature: 1.0, top_p: 0.95, top_k: 64}, plain: {temperature: 1.0, top_p: 0.95, top_k: 64}}}
+  gemma4-31b:      {hf: google/gemma-4-31B-it, revision: 842da3794eaa0b77d5f08bae87a17459d91ff475, family: gemma4, params_b: 31, gpus: 1,
+                    modes: [thinking], window: 262144, engine_args: {language_model_only: true}, sampling: *gemma4}
+  mistral-small-4: {hf: mistralai/Mistral-Small-4-119B-2603, revision: 7ecb947bde3885a67436a956c76681660eb32456, family: mistral4, params_b: 119, active_b: 6.5, gpus: 2,
+                    modes: [thinking], window: 262144, engine_args: {language_model_only: true},
+                    sampling: {thinking: {temperature: 0.7}, plain: {temperature: 0.7}}}
+  deepseek-v4-flash: {hf: deepseek-ai/DeepSeek-V4-Flash-0731, revision: 7872f01b1d1fe23eabc4c98b48bffcef5a386062, family: deepseek4, params_b: 284, active_b: 13, gpus: 2,
+                      modes: [low, high], window: 1048576, max_model_len: 262144, engine_args: {kv_cache_dtype: fp8, block_size: 256},
+                      sampling: {thinking: {temperature: 1.0, top_p: 1.0}}}
+
 preliminary: [qwen3-8b, gpt-oss-120b]

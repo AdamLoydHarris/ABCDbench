@@ -282,12 +282,26 @@ def main():
     ap.add_argument('--restate', action='store_true',
                     help="restate the current cell above each step's instruction (prompts.RESTATE); "
                          "needs its own --out")
+    ap.add_argument('--uncapped', action='store_true',
+                    help="no thinking cap, probes included (2026-12-21, new-model arm): a thought "
+                         "ends itself or at the window; keys run_hash apart; needs --max_active "
+                         "and its own --out")
+    ap.add_argument('--max_active', type=int, default=0,
+                    help="trials at once per mode (default: from KV capacity and the cap)")
+    ap.add_argument('--max_model_len', type=int, default=0,
+                    help="override the model's serving window (in served(): keys run_hash apart)")
     ap.add_argument('--repeats', type=int, default=0, help='override (smoke)')
     ap.add_argument('--loops', type=int, default=0, help='told loops, override (smoke)')
     a = ap.parse_args()
 
     cfg = load()
     model = cfg['models'][a.model]
+    if a.uncapped:
+        assert a.max_active, "--uncapped needs --max_active: no cap to project a trial's KV from"
+        cfg['generation']['thinking_cap'] = None          # in run_hash via cfg['generation']
+        cfg['hash'] += '-uncapped'
+    if a.max_model_len:
+        model['max_model_len'] = a.max_model_len
     if a.yarn:
         # the default --forms keeps its old meaning: the short closed loop only
         forms_ = ['closed'] if a.forms == ap.get_default('forms') else a.forms.split(',')
@@ -316,8 +330,9 @@ def main():
     gen = cfg['generation']
     reasoning = {m: gen['thinking_cap'] if backend.thinks(m) else gen['cot_cap'] if m == 'cot'
                  else 0 for m in modes}
-    max_active = {m: max(8, min(64, int(cfg['serving']['kv_fraction'] * capacity //
-                                        (reasoning[m] + 2048)))) if capacity else 64 for m in modes}
+    max_active = {m: a.max_active or (max(8, min(64, int(cfg['serving']['kv_fraction'] * capacity //
+                                                         ((reasoning[m] or 0) + 2048))))
+                                      if capacity else 64) for m in modes}
     print(f'KV capacity {capacity} tokens; at most {max_active} trials at once', flush=True)
     try:
         n = asyncio.run(run_spatial(backend, a.model, modes, formats, forms,

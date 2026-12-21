@@ -6,7 +6,10 @@ Model access: one interface (act, ask), a vLLM implementation and a deterministi
 
 Prompts are token ids, never text: prefix + content + tail + suffix.
 - prefix / suffix come from the model's own chat template, rendered twice with different contents
-  and cut to the parts both renders share (gpt-oss renders through openai-harmony instead).
+  and cut to the parts both renders share (`make_render`). gpt-oss renders through
+  openai-harmony; Mistral Small 4 through mistral_common with the model card's SYSTEM_PROMPT.txt at
+  a fixed date; DeepSeek V4, which ships no Jinja template, through a port of its own encoder for
+  one user message (2026-12-21).
 - content is tokenised segment by segment, each segment ENDING with its newline(s), so the ids of
   the history never change between steps and vLLM's prefix cache always hits. Separators go at
   the end because BPE pre-tokenisers merge punctuation with the newlines after it ('.\n\n' is one
@@ -32,6 +35,7 @@ step. A cut is logged as `window_clip` (tokens removed from the cap). Uncapped t
 ends itself, or reaches the window and is `truncated`; no `window_clip` is written.
 """
 # %%
+import datetime
 import hashlib
 import json
 from dataclasses import dataclass, field
@@ -44,6 +48,10 @@ from abcdbench.prompts import ANSWER_CUE, FORCE_ANSWER
 LETTER_SCAN = 8                  # answer tokens scanned for the move letter
 ANSWER_ROOM = 32                 # window tokens kept free after thinking or CoT for the answer
 YARN_ORIGINAL = 32768            # Qwen3's native positions before YaRN (model card)
+DATE = '2026-10-26'              # fixed date for renders that insert one (= generation.date_string)
+EFFORTS = ('low', 'high', 'max')             # DeepSeek V4's reasoning efforts, each a thinking mode
+THINK_END = {'gemma4': '<channel|>', 'mistral4': '[/THINK]'}   # end of thinking; else '</think>'
+AFTER_THINK = {'qwen3': '\n\n', 'qwen3.6': '\n\n'}   # what the template puts between thought and answer
 from abcdbench.maze import ACTIONS
 
 
@@ -110,6 +118,87 @@ def harmony_render(effort, date):
                                             Message.from_role_and_content(Role.USER, content)])
         return list(enc.render_conversation_for_completion(convo, Role.ASSISTANT))
     return render
+
+
+def mistral_system(model, date=DATE):
+    """Mistral Small 4's system prompt: the model card's SYSTEM_PROMPT.txt (also the Jinja
+    template's default system message) with today and yesterday fixed."""
+    from huggingface_hub import hf_hub_download
+    path = hf_hub_download(model['hf'], 'SYSTEM_PROMPT.txt', revision=model.get('revision'))
+    yesterday = (datetime.date.fromisoformat(date) - datetime.timedelta(days=1)).isoformat()
+    with open(path) as f:
+        return f.read().format(name=model['hf'].split('/')[-1], today=date, yesterday=yesterday)
+
+
+def mistral_render(tokenizer, effort, system):
+    """mistral_common's render (transformers' MistralCommonBackend), the path Mistral recommends.
+    It matches the Jinja template with the same system message apart from the BOS (2026-12-21)."""
+    def render(content):
+        out = tokenizer.apply_chat_template(
+            [{'role': 'system', 'content': system}, {'role': 'user', 'content': content}],
+            tokenize=True, add_generation_prompt=True, reasoning_effort=effort)
+        return list(out['input_ids'] if hasattr(out, 'keys') else out)
+    return render
+
+
+# DeepSeek V4 (deepseek-ai/DeepSeek-V4-Flash-0731 @ 7872f01b, encoding/encoding_dsv4.py, MIT): one
+# user message in thinking mode is BOS + the effort's preamble + <｜User｜>content<｜Assistant｜><think>;
+# the reply is thought + </think> + answer. Preambles copied verbatim (REASONING_EFFORT_PROMPTS).
+DS_BOS, DS_USER, DS_ASSISTANT = '<｜begin▁of▁sentence｜>', '<｜User｜>', '<｜Assistant｜>'
+DS_EFFORT = {
+    'low': '',
+    'high': (
+        "Reasoning Effort: Absolute maximum with no shortcuts permitted.\n"
+        "You MUST be very thorough in your thinking and comprehensively decompose the problem to resolve the root cause, rigorously stress-testing your logic against all potential paths, edge cases, and adversarial scenarios.\n"
+        "Explicitly write out your entire deliberation process, documenting every intermediate step, considered alternative, and rejected hypothesis to ensure absolutely no assumption is left unchecked.\n\n"
+    ),
+    'max': (
+        "Reasoning Effort: Beyond maximum — exhaustive, relentless, and uncompromising.\n"
+        "You MUST reason with the utmost depth and rigor, leaving absolutely nothing to chance: exhaustively decompose the problem into its most fundamental components, trace every causal chain to its root, and resolve the underlying cause rather than any surface symptom.\n"
+        "Do not stop reasoning until you have independently verified the solution from multiple angles and are certain that no assumption remains unchecked and no error remains undiscovered.\n\n"
+    ),
+}
+
+
+def deepseek_render(tokenizer, effort):
+    def render(content):
+        text = DS_BOS + DS_EFFORT[effort] + DS_USER + content + DS_ASSISTANT + '<think>'
+        return list(tokenizer.encode(text, add_special_tokens=False))
+    return render
+
+
+def make_render(tokenizer, model, mode, gen):
+    """The render of one user message for `model` in `mode`: the source of its Template."""
+    family = model['family']
+    if model.get('harmony'):
+        return harmony_render(mode, DATE)
+    if family in ('qwen3', 'qwen3.6', 'gemma4'):
+        return hf_render(tokenizer, enable_thinking=(mode == 'thinking'))
+    if family == 'llama3':
+        return hf_render(tokenizer, date_string=gen['date_string'])
+    if family == 'mistral4':
+        return mistral_render(tokenizer, 'high' if mode == 'thinking' else 'none',
+                              mistral_system(model))
+    if family == 'deepseek4':
+        assert mode in EFFORTS, f'DeepSeek V4 runs a reasoning effort {EFFORTS}, not {mode}'
+        return deepseek_render(tokenizer, mode)
+    return hf_render(tokenizer)
+
+
+def mode_thinks(model, mode):
+    """Does `mode` think first? gpt-oss always does; DeepSeek V4's modes are its efforts."""
+    return (mode == 'thinking' or model.get('harmony', False) or
+            (model['family'] == 'deepseek4' and mode in EFFORTS))
+
+
+def think_markers(tokenizer, model, encode):
+    """(stop ids for phase 1, ids that close thinking and open the answer)"""
+    if model.get('harmony'):
+        stop = [tokenizer.convert_tokens_to_ids(t) for t in ('<|end|>', '<|return|>')]
+        return stop, encode('<|end|><|start|>assistant<|channel|>final<|message|>')
+    end = tokenizer.convert_tokens_to_ids(THINK_END.get(model['family'], '</think>'))
+    after = AFTER_THINK.get(model['family'], '')
+    return [end], [end] + (encode(after) if after else [])
 
 
 def letter_ids(encode):
@@ -209,6 +298,7 @@ class VllmBackend:
                                     int(YARN_ORIGINAL * model['yarn_factor'])}
         if model['family'] == 'gemma3':
             args['limit_mm_per_prompt'] = {'image': 0}
+        args.update(model.get('engine_args', {}))   # e.g. language_model_only, the card's KV dtype
         self.engine = AsyncLLM.from_engine_args(AsyncEngineArgs(**args))
         self.encode = lambda text: self.tokenizer.encode(text, add_special_tokens=False)  # noqa
         self.letters = letter_ids(self.encode)
@@ -218,28 +308,16 @@ class VllmBackend:
 
     def template(self, mode):
         if mode not in self._templates:
-            date = self.gen['date_string']
-            if self.model.get('harmony'):
-                render = harmony_render(mode, '2026-10-26')
-            elif self.model['family'] == 'qwen3':
-                render = hf_render(self.tokenizer, enable_thinking=(mode == 'thinking'))
-            elif self.model['family'] == 'llama3':
-                render = hf_render(self.tokenizer, date_string=date)
-            else:
-                render = hf_render(self.tokenizer)
+            render = make_render(self.tokenizer, self.model, mode, self.gen)
             self._templates[mode] = Template(render, self.encode, self.tokenizer.decode)
         return self._templates[mode]
 
     def thinks(self, mode):
-        return mode == 'thinking' or self.model.get('harmony', False)
+        return mode_thinks(self.model, mode)
 
     def think_markers(self):
         """(stop ids for phase 1, ids that close thinking and open the answer)"""
-        if self.model.get('harmony'):
-            stop = [self.tokenizer.convert_tokens_to_ids(t) for t in ('<|end|>', '<|return|>')]
-            return stop, self.encode('<|end|><|start|>assistant<|channel|>final<|message|>')
-        end = self.tokenizer.convert_tokens_to_ids('</think>')
-        return [end], [end] + self.encode('\n\n')
+        return think_markers(self.tokenizer, self.model, self.encode)
 
     # -- generation
 

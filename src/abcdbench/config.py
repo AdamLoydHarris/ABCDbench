@@ -32,8 +32,12 @@ SERVED = ('hf', 'revision', 'sampling', 'window', 'max_model_len', 'harmony')
 
 
 def served(model):
-    """The entries of a model's config that change what it generates."""
-    return {k: model.get(k) for k in SERVED}
+    """The entries of a model's config that change what it generates. engine_args (e.g. an FP8
+    KV cache) counts only where set, so models without it keep their earlier hashes."""
+    out = {k: model.get(k) for k in SERVED}
+    if 'engine_args' in model:
+        out['engine_args'] = model['engine_args']
+    return out
 
 
 def settings_hash(*parts):

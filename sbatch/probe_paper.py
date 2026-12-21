@@ -18,7 +18,7 @@ plain chat), greedy answers (after thinking, which samples at the model's own se
 Records go to data/diag/paper_probe_2026-12-03/<model>__<mode>.jsonl; a rerun answers only
 what is missing.
 
-    python sbatch/probe_paper.py qwen3-8b [--tp 1] [--window 16384]
+    python sbatch/probe_paper.py qwen3-8b [--tp 1] [--window 16384] [--out data/diag/<folder>]
 """
 # %%
 import argparse
@@ -89,7 +89,7 @@ TRUTH = {   # the true continuations, for the cloze overlap (PMC11655361 abstrac
 
 
 def mode_of(model):
-    if model.get('harmony'):
+    if model.get('harmony') or model['family'] == 'deepseek4':   # efforts: probe at high
         return 'high'
     return 'thinking' if 'thinking' in model['modes'] else 'cot'
 
@@ -116,14 +116,16 @@ def main():
     ap.add_argument('model')
     ap.add_argument('--tp', type=int, default=None, help='tensor parallel size (default: config)')
     ap.add_argument('--window', type=int, default=16384)
+    ap.add_argument('--out', default=str(OUT), help='output folder (default: the 2026-12-03 one)')
     a = ap.parse_args()
     cfg = load()
     model = dict(cfg['models'][a.model], max_model_len=a.window)
     if a.tp:
         model['gpus'] = a.tp
     mode = mode_of(model)
-    OUT.mkdir(parents=True, exist_ok=True)
-    path = OUT / f'{a.model}__{mode}.jsonl'
+    out = Path(a.out)
+    out.mkdir(parents=True, exist_ok=True)
+    path = out / f'{a.model}__{mode}.jsonl'
     done = set()
     if path.exists():
         done = {json.loads(x)['prompt'] for x in path.read_text().splitlines() if x.strip()}

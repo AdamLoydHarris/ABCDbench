@@ -3081,3 +3081,111 @@ Scan of thought lengths: inline (no script kept); numbers above from data/stage2
 **Navigation gate submitted** (gpu_lowp, one serial lane abcd_lane0, deep150, row/column, RESTATE, 72 walks, out data/spatial_s150): 4518524 gpt-oss-120b low,high (1x H100), 4518525 Llama 3.3 70B action,cot (2x H200), 4518526 Gemma 3 27B action (2x H100). Pass >= 0.9. Pending on priority.
 
 **Next:** if gpt-oss low passes, the pilot: launch runs --models gpt-oss-120b --lane 1 --args "--modes low --cells H1,H1+hyp,H3 --runs 0-1 --fmt rowcol --steps 150 --out data/stage2_s150"; readout data/diag/s150_pilot_readout_2026-12-18.py.
+
+## 2026-12-21 (08:59) — Newer open-weights models: candidates and Adam's choices (a ceiling arm)
+
+**Adam:** "are there any newer open weights models we could chuck into the mix? mistral models? ones that could plausibly do better at the task. grill me!"
+
+**Survey** (web search 2026-12-21; mostly secondary sources, so every fact is re-checked on the model card at download). Scores are general reasoning indices from different index versions; only the order within one source is meaningful: one comparison has DeepSeek V4 Flash 50, Gemma 4 31B 29, gpt-oss-120b high 24; Artificial Analysis has Qwen3.6 27B 46, Qwen3.6 35B-A3B 43, Qwen3.5 27B 42, Gemma 4 31B 39.
+
+| Model | Total / active | Window | Thinking control | Fits (as released) | Weight read per token, one run (gpt-oss ~3 GB) |
+|---|---|---|---|---|---|
+| Mistral Small 4 (119B-2603, Mar 2026, Apache 2.0) | 119B / 6.5B MoE | 262,144 | reasoning on/off per request; vLLM reasoning parser 'mistral' | 2x H200 bf16 | 13 GB |
+| Qwen3.6 27B | 27B dense | 262,144 | enable_thinking, as Qwen3; card asks >= 128k for thinking | 1x H200 | 54 GB |
+| Qwen3.6 35B-A3B | 35B / 3B | 262,144 | as Qwen3 | 1x H200 | 6 GB |
+| Gemma 4 31B | 30.7B dense | 256k | '<\|think\|>' in the system prompt; thought in a channel block | 1x H200 | 61 GB |
+| Gemma 4 26B-A4B | 26B / 3.8B | 256k | as Gemma 4 31B | 1x H100 | 8 GB |
+| DeepSeek V4 Flash (Apr 2026; 0731 variant) | 284-304B / 13B | 1M | yes | ~3-4x H200 | 13 GB at FP8 |
+
+Not taken: Mistral Medium 3.5 (128B dense, slow; Mistral lists it deprecated), Mistral Large 4 (~1T / 52B, a whole 8x H200 node), Ministral 3 (3-14B), Muse Glimmer 30B (Meta's open line after Llama 4; window unconfirmed), and Kimi K3.1 Pro, GLM-5.1 (754B), Nemotron 3 Ultra (550B), which stay in the future plan. No gpt-oss successor found.
+
+**Our stack:** vLLM 0.32.0's model registry already has Qwen3_5 (Qwen3.6), Gemma4, MistralLarge3 / Mistral3, DeepseekV4, MuseGlimmer and MiniMaxM3; transformers 5.19.0, mistral_common 1.12.0. No environment change expected. /ceph/behrens has 221 TB free.
+
+**Adam's choices (widget, two rounds):**
+
+| Question | Choice |
+|---|---|
+| Goal | Ceiling: can any open model learn the loop in context? |
+| Candidates through the cheap checks | all six: Mistral Small 4; Qwen3.6 35B-A3B + 27B; Gemma 4 26B-A4B + 31B; DeepSeek V4 Flash |
+| Modes | uncapped thinking only |
+| Session length | decided after the 150-step pilot (gpt-oss low) |
+| Precision | as released (no FP8 conversion); Mistral Small 4 on 2 H200, DeepSeek ~3-4 H200 |
+| Narrowing | each passing model: H1 and H3, runs 0-1, uncapped (4 runs); full cells (H1, H1+hyp, H3 x 5 runs) only for the 2-3 Adam picks from the H1 rewards table |
+| Paper recall | flag and keep: a model that recalls the mouse paper runs anyway, its H1 read with that caveat |
+
+**Next** (plan ~/.claude/plans/lets-get-to-work-adaptive-simon.md, step of 2026-12-21): pin and download; per-family thinking paths in backend.py with mock and template tests; checks (closed, deep, deep150 navigation uncapped with RESTATE, paper probe, prefix-cache hit, natural thinking length); pilot; readout. Gate 4518524-26 still pending.
+
+## 2026-12-21 (09:18) — New-model arm, step 1: model cards read, revisions pinned, download job 4537523
+
+**Pins** (2026-12-21, from the Hugging Face API; in `sbatch/download_candidates_2026-12-21.py` until they join models.yaml with their code in step 2). None gated.
+
+| Key | Repo @ revision | License | Released as | Safetensors | Window (card) | Thinking control | Card sampling, thinking |
+|---|---|---|---|---|---|---|---|
+| mistral-small-4 | mistralai/Mistral-Small-4-119B-2603 @ 7ecb947b | Apache 2.0 | FP8 (static); 119B / 6.5B active, MLA | 121 GB HF format + 121 GB Mistral format (both fetched) | 256k (config 1,048,576) | reasoning_effort 'none' or 'high' only, rendered as a model-settings block; thought in [THINK]...[/THINK] | T 0.7 |
+| qwen3.6-35b-a3b | Qwen/Qwen3.6-35B-A3B @ 345d467b | Apache 2.0 | bf16; 256 experts, 8 active; 30 of 40 layers linear attention | 72 GB | 262,144; card asks >= 128k for thinking | enable_thinking; generation prompt pre-opens '<think>\n' | T 1.0, top_p 0.95, top_k 20, min_p 0 |
+| qwen3.6-27b | Qwen/Qwen3.6-27B @ 1cda14dd | Apache 2.0 | bf16; 48 of 64 layers linear attention | 56 GB | 262,144 | as above | as above |
+| gemma4-26b-a4b | google/gemma-4-26B-A4B-it @ 4d7ae498 | Apache 2.0 | bf16; 128 experts; 25 of 30 layers sliding window 1,024 | 52 GB | 262,144 | enable_thinking puts '<\|think\|>' in a system turn; thought in '<\|channel>thought ... <channel\|>' | T 1.0, top_p 0.95, top_k 64 |
+| gemma4-31b | google/gemma-4-31B-it @ 842da379 | Apache 2.0 | bf16; 50 of 60 layers sliding window 1,024 | 63 GB | 262,144 | as above | as above |
+| deepseek-v4-flash | deepseek-ai/DeepSeek-V4-Flash-0731 @ 7872f01b | MIT | FP8 (block 128); 256 experts, 6 active; sliding window 128 + compressed attention | 167 GB | 1,048,576; card advises up to 384k output at high/max effort | no Jinja template: a Python encoder (BOS, effort preamble, '<｜User｜>...<｜Assistant｜><think>'); reasoning_effort low (default, no preamble), high, max | T 1.0, top_p 1.0 (non-agentic) |
+
+**Choices made in step 1:**
+- DeepSeek: V4-Flash-0731, the official release that superseded the April preview. DeepSeek-V4.1-Flash (Sep), -1017 and -1214 are 510 GB (384 experts, FP4 experts): a whole 8-GPU node, outside the courtesy rules. At 167 GB, 0731 fits 2 H200 (not 3-4 as estimated in the survey).
+- Mistral Small 4 is released in FP8, so 'as released' is FP8 (121 GB): 1 H200 with ~20 GB for KV, or 2 H200 as the card's vLLM command (TP 2).
+- Weights: 530 GB needed, 650 GB fetched with Mistral's second copy. Job 4537523 (cpu partition, enc1-node1).
+
+**For step 2 (code):**
+- Mistral's template adds a long default system prompt (persona, tool advice) with today's and yesterday's date from strftime_now: dates need fixing, as for Llama's date_string.
+- Qwen3.6 has a new vocabulary (248,320): new '</think>' ID; Qwen3's IDs do not carry over.
+- DeepSeek: port the encoder for one user message; its encoding/tests input/output pairs (fetched with the weights) become test fixtures. No auto_map in any config, so trust_remote_code changes nothing.
+- Every new model's attention is hybrid (linear, sliding-window or compressed layers): the prefix-cache hit check in step 3 decides whether runs are affordable.
+
+**Open for Adam:** effort level for DeepSeek (low adds nothing; high's preamble demands "absolute maximum" reasoning) and Mistral (only 'high' thinks). Proposed: measure natural thinking length at low and high for DeepSeek in step 3, then pick from the cost table.
+
+## 2026-12-21 (10:03) — New-model arm, steps 2 (code) and 3 (checks submitted)
+
+**Download done:** job 4537523, 23 min; file counts and sizes match the Hub (Mistral Small 4 241.9 GB with both formats, Qwen3.6 35B-A3B 71.9, 27B 55.6, Gemma 4 26B-A4B 51.6, 31B 62.5, DeepSeek V4 Flash-0731 166.9).
+
+**Code (step 2):**
+- backend: `make_render` (one dispatch for every family; VllmBackend.template and the tests both use it), `mode_thinks`, `think_markers` as module functions; behaviour of the existing families unchanged (same renders, same markers).
+  - Qwen3.6: hf_render with enable_thinking (the prompt pre-opens '<think>\n'); '</think>' (248069) + '\n\n' closes.
+  - Gemma 4: enable_thinking puts '<|think|>' in a system turn; '<channel|>' (101) closes.
+  - Mistral Small 4: rendered through mistral_common (transformers' MistralCommonBackend, which has no Jinja template and never reads special tokens from text) with the card's SYSTEM_PROMPT.txt at 2026-10-26 / 2026-10-25 and reasoning_effort 'high'; '[/THINK]' (35) closes. Test: equal to the Jinja template with the same system message, BOS apart.
+  - DeepSeek V4: port of encoding_dsv4.py for one user message (BOS + effort preamble + '<｜User｜>…<｜Assistant｜><think>'); '</think>' (128822) closes; modes = efforts low, high. Preambles checked identical to the maker's file by parsing it (not run); test against the maker's fixture test_output_2.txt.
+  - engine_args from models.yaml passed to vLLM (language_model_only for the four multimodal checkpoints; DeepSeek: kv_cache_dtype fp8, block_size 256, from its card). config.served() adds engine_args only where set, so existing run hashes are unchanged.
+- models.yaml: the six models (revisions as pinned 2026-12-21, card sampling, windows 262,144; DeepSeek 1,048,576 native, served at 262,144); launch.GPUS: all on H200 (1 GPU each, Mistral and DeepSeek 2).
+- spatial.py: --uncapped (needs --max_active and its own --out), --max_active, --max_model_len.
+- diag_natural_length.py: --as_mode replays another model's logged runs through this model's template (moves asserted; prompt lengths differ by tokenizer), --window, --date.
+- probe_paper.py: DeepSeek probed at 'high'.
+- tests: new tests/test_new_families.py (end markers, render endings, Mistral date + Jinja equality, DeepSeek fixture, served hash); test_templates now passes the pinned revision (the new snapshots are cached by revision only).
+
+**Checks:** new-family + launch + backend + prompt tests 107 passed (login node); full suite without templates 199 passed (4537730); test_templates 49 passed, 14 xfailed as before, nothing skipped (4537749; the first try, 4537729, skipped the six for the missing revision).
+
+**Step 3 submitted** (`sbatch/new_models_checks_2026-12-21.sbatch`, gpu_lowp, H200, singleton lanes): navigation closed + deep + deep150 (row/column, RESTATE, uncapped, 16 in flight) -> gate (closed and deep >= 0.9 per mode) -> paper probe -> for passing modes: cache smoke (1 session x 12 steps) and natural length (gpt-oss high uncapped H1, H3 runs 0-4 replayed; 6 moves + 2 rule reports per cell x block = 64 calls per mode).
+
+| Lane | Jobs in order |
+|---|---|
+| abcd_lane1 | 4538014 qwen3.6-35b-a3b (1x H200), 4538016 gemma4-26b-a4b (1x), 4538018 deepseek-v4-flash low,high (2x) |
+| abcd_lane2 | 4538015 qwen3.6-27b (1x), 4538017 gemma4-31b (1x), 4538019 mistral-small-4 (2x) |
+
+GPUs at most: lanes 1-2 (4) + lane 0 (2) + Adam's interactive job (1) = 7. Only one H200 node is up (gpu-sr675-35, 8 cards); lane 0's gpt-oss gate waits on unavailable H100 nodes.
+
+## 2026-12-21 (12:06) — Qwen3.6 35B-A3B first check: navigates at 70k, but ran at the wrong presence penalty; rerun 4538821
+
+**Job 4538014** (gpu-sr675-35, 1x H200, loaded in 6 min, KV capacity 3,101,472 tokens, 16 trials in flight) wrote navigation and the paper probe, then failed the cache smoke on `--runs 0` (the runner took only ranges), and was cancelled at 1 h 39 min during the natural-length step (0 of 64 calls written), for the reason below.
+
+| Form (row/column, RESTATE, uncapped) | Depth | n | Shortest-path rate (Wilson 95%) | Thought per read: median / p90 / max | Reads that ran to the 262,144 window |
+|---|---|---|---|---|---|
+| closed | - | 144 | 1.000 (0.974-1.000) | 1,851 / 16,516 / 261,956 | 3 of 288 |
+| deep | 34,882 | 72 | 1.000 (0.949-1.000) | 780 / 1,393 / 10,285 | 0 of 144 |
+| deep150 | 70,403 | 72 | 1.000 (0.949-1.000) | 712 / 1,340 / 3,795 | 0 of 144 |
+
+- The 3 window reads are repetition loops ("I'll output E. Wait, I'll check if I should output E. Yes." to the window; zlib ratio of the last 8,000 characters 0.011-0.021, the 11-16 loop rule is < 0.05). The letter read after the cut was right each time. Each took ~50 min.
+- **Config error (mine): wrong presence penalty.** The two Qwen3.6 cards differ in thinking mode for general tasks: 35B-A3B recommends presence_penalty 1.5 ("adjust ... between 0 and 2 to reduce endless repetitions"), 27B recommends 0.0. models.yaml gave both one shared block from the 27B card, so 35B-A3B ran at 0.0. The other four cards were re-read: Gemma 4 (T 1.0, top_p 0.95, top_k 64), Mistral (T 0.7 at high), DeepSeek (T 1.0, top_p 1.0) match the config.
+- **Fixes:**
+  - models.yaml: 35B-A3B gets its own sampling, thinking presence_penalty 1.5; 27B keeps 0.0. Resume uses each model's settings_hash, so other jobs are unaffected; the file hash stamped in new outputs changes.
+  - runner.run_specs: `--runs 0` = run 0 alone (test_run_specs_take_one_run; tests/test_runner.py 16 passed). The pending check jobs run the original script, so their smoke now works.
+  - probe_paper.py: `--out` (default the 12-03 folder).
+  - `sbatch/new_models_checks_2026-12-21_v2.sbatch`: a copy with a 4th arg TAG that suffixes every output folder and the natural-length files, so a rerun writes beside the first run (same natural-length seed, same 64 requests).
+- **Rerun:** 4538821 (lane 1) `qwen3.6-35b-a3b thinking 16 _pp15` -> `data/spatial_new_2026-12-21_pp15`, `data/diag/paper_probe_2026-12-21_pp15`, `data/smoke_new_2026-12-21_pp15`, `natural_length_qwen3.6-35b-a3b-thinking_2026-12-21_pp15`. Smoke-only job 4538808 cancelled before it started (the rerun includes the smoke). The presence-0.0 outputs are kept as a side-by-side (navigation, paper probe in `data/diag/paper_probe_2026-12-03/qwen3.6-35b-a3b__thinking.jsonl`).
+- **4538015** (qwen3.6-27b, lane 2) started 12:04 with the fixed config (its own setting unchanged).
+- **Readout script:** `data/diag/new_models_checks_readout_2026-12-21.py` (navigation, cache, natural length, cost per run; tagged reruns in a Tag column). Tested on the first run's navigation and on the 11-09 Qwen YaRN x2 natural-length file.
