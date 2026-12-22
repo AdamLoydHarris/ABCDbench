@@ -156,11 +156,9 @@ def load_table(source):
 
 
 def hf_counter(model):
-    from transformers import AutoTokenizer
-
+    from abcdbench.backend import load_tokenizer
     from abcdbench.config import load
-    m = load()['models'][model]
-    tok = AutoTokenizer.from_pretrained(m['hf'], revision=m.get('revision'))
+    tok = load_tokenizer(load()['models'][model])
     return lambda text: len(tok.encode(text, add_special_tokens=False))
 
 

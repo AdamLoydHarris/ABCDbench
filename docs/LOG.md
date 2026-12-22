@@ -3189,3 +3189,113 @@ GPUs at most: lanes 1-2 (4) + lane 0 (2) + Adam's interactive job (1) = 7. Only 
 - **Rerun:** 4538821 (lane 1) `qwen3.6-35b-a3b thinking 16 _pp15` -> `data/spatial_new_2026-12-21_pp15`, `data/diag/paper_probe_2026-12-21_pp15`, `data/smoke_new_2026-12-21_pp15`, `natural_length_qwen3.6-35b-a3b-thinking_2026-12-21_pp15`. Smoke-only job 4538808 cancelled before it started (the rerun includes the smoke). The presence-0.0 outputs are kept as a side-by-side (navigation, paper probe in `data/diag/paper_probe_2026-12-03/qwen3.6-35b-a3b__thinking.jsonl`).
 - **4538015** (qwen3.6-27b, lane 2) started 12:04 with the fixed config (its own setting unchanged).
 - **Readout script:** `data/diag/new_models_checks_readout_2026-12-21.py` (navigation, cache, natural length, cost per run; tagged reruns in a Tag column). Tested on the first run's navigation and on the 11-09 Qwen YaRN x2 natural-length file.
+
+## 2026-12-21 (15:21) — Gemma 4 26B-A4B checks done: navigates at 70k, prefix cache works, ~23 H200-h per H1 run; lane-0 2-GPU jobs held
+
+**Job 4538016** (gpu-sr675-35, 1x H200, 1 h 37 min, exit 0): navigation, gate, paper probe, cache smoke, natural length. Readout snapshot `data/diag/new_models_checks_readout_2026-12-21_1522.txt`.
+
+| Model | Form (row/column, RESTATE, uncapped) | Depth | n | Shortest-path rate (Wilson 95%) | Thought per read: median / p90 / max | Reads cut |
+|---|---|---|---|---|---|---|
+| gemma4-26b-a4b | closed | - | 144 | 1.000 (0.974-1.000) | 688 / 1,538 / 3,686 | 0 of 288 |
+| gemma4-26b-a4b | deep | 34,890 | 72 | 1.000 (0.949-1.000) | 710 / 1,566 / 12,174 | 0 of 144 |
+| gemma4-26b-a4b | deep150 | 70,411 | 72 | 1.000 (0.949-1.000) | 560 / 1,552 / 12,153 | 0 of 144 |
+| qwen3.6-27b (4538015, running) | closed | - | 144 | 1.000 (0.974-1.000) | 1,166 / 13,355 / 27,329 | 0 of 288 |
+| qwen3.6-27b (running) | deep, partial | 34,882 | 41 | 1.000 (0.914-1.000) | 20,785 / 43,296 / 54,784 | 0 of 73 |
+
+- Qwen3.6 27B thinks ~30x longer at depth than Gemma 4 26B-A4B or Qwen3.6 35B-A3B (median 20.8k vs 0.7-0.8k tokens per read), so its deep checks run for hours.
+
+**Prefix cache (smoke, H1 run 0, 1 session x 12 steps):** hit 0.802, under the 0.95 alarm, but only because smoke prompts are short (208-501 tokens). Cached tokens come in 32-token blocks and each request after step 1 leaves a fixed tail uncached (median 69, max 111 tokens: the new step line, the question, block rounding). The old Qwen3 smokes left 43-59 tokens (hit 0.82-0.97 at 235-1,588-token prompts). At 30k prompts the tail is ~0.2%. Readout gains an "uncached tokens per request" column.
+- Aside, under load: gpt-oss high uncapped run 0 evicts its prefixes between moves (40k-token thoughts turn the KV pool over). Hit by 5-session block H3 0.47 / 0.15 / 0.06 / 0.15, H1 0.10 / 0.02 / 0.01 / 0.03 (moves with no hit at all: H3 40-89%, H1 84-99%). Capped gpt-oss high was 0.69-0.77 (LOG 2026-11-02). Costs prefill only, not results; the natural-length replays start cold on every call, so the cost table already includes full prefill.
+
+**Natural thinking length** (gpt-oss high uncapped H1 and H3, runs 0-4, replayed through Gemma's template; 6 moves + 2 rule reports per cell x block; all 64 finished, none near the window):
+
+| Cell | Move thought by block, mean (k tokens) | gpt-oss on the same requests (k) | Rule report (k) | s per call, median |
+|---|---|---|---|---|
+| H1 | 20.3 / 19.5 / 18.4 / 17.5 | 47.2 / 45.4 / 49.7 / 54.5 | 16.5 / 13.5 / 14.5 / 18.4 | 388-444 |
+| H3 | 10.5 / 12.9 / 15.4 / 15.4 | 15.8 / 42.0 / 43.6 / 40.0 | 4.6 / 6.8 / 7.6 / 9.2 | 106-312 |
+
+- Cost (11-10 method, upper bound with every probe as long as a rule report): 47 tokens/s per call, 374 tokens/s per H200 with 8 in flight. Per run: H1 30-31 M tokens, 23 H200-h, 7.4-7.6 days sequential; H3 21-24 M tokens, 16-17 H200-h, 5.2-5.7 days. gpt-oss high uncapped was ~42-46 H100-h per run.
+- These are Gemma's thoughts on gpt-oss's states; in its own runs the history is its own.
+
+**Courtesy:** Adam's other session queued PFC jobs on `gpu` (4541108, 4541119, 4541120; at most 2 at once). Worst case with every ABCD lane on a 2-GPU job: 1 (interactive) + 2 (PFC) + 2 + 2 + 2 = 9. Held lane 0's 2-GPU gate jobs 4518525 and 4518526 (`scontrol hold`); 4518524 (gpt-oss, 1x H100, needed for the 150-step pilot) stays free. Worst case now 8. Release after DeepSeek (4538018) or Mistral (4538019) ends.
+
+**Next:** DeepSeek V4 Flash (4538018, 2x H200) is next on lane 1, pending on priority; Qwen3.6 27B deep150, probe, smoke and natural length to come.
+
+## 2026-12-21 (19:26) — Qwen3.6 27B loops at depth (card presence 0.0); the morning survey missed Qwen3.8 and Qwen4; H200 node full
+
+**Qwen3.6 27B (4538015, running 7 h 20 min):**
+
+| Form | Depth | n | Shortest-path rate (Wilson 95%) | Thought per read: median / p90 / max | Reads to the 262,144 window |
+|---|---|---|---|---|---|
+| closed | - | 144 | 1.000 (0.974-1.000) | 1,166 / 13,355 / 27,329 | 0 of 288 |
+| deep | 34,882 | 70 of 72 | 0.971 (0.902-0.992) | 24,540 / 50,174 / 227,150 | 9 of 144 |
+| deep150 | 70,403 | 12 of 72 | 1.000 (0.757-1.000) | 910 / 20,968 / 55,196 | 0 of 18 |
+
+- All 9 window reads are repetition loops (zlib ratio of the last 8,000 characters 0.004-0.015; rule < 0.05): digit strings ("0, 1, 0, 1", "011011"), move lists, and reward tallies of the scripted history ("Entering (3,2) from (3,1) [E] gave 1"), i.e. the model analyses the history's rewards instead of routing to the shown goal. 2 of the 9 walks failed: the only 2 failures.
+- It runs at its card's thinking setting for general tasks (presence_penalty 0.0). Both Qwen3.6 cards add: "you can adjust the presence_penalty parameter between 0 and 2 to reduce endless repetitions", and higher values "may occasionally result in language mixing and a slight decrease in model performance".
+- Gate still passes (deep 0.971 >= 0.9), but at ~6% of reads a loop costs ~227k tokens and hours each; in a 1,500-move run that would dominate cost and time. Decision for Adam: side-by-side at presence 1.5 (tagged rerun) or drop. models.yaml is not edited while 4538015 runs (its later steps re-read it).
+
+**Survey gap (mine):** the 08:59 survey missed newer Qwen releases. The 27B card shows "A newer version of this model is available: Qwen/Qwen3.8-27B". Checked on the cards and config.json today (web-fetch subagent; org lists are sorted by update date, so creation dates are unconfirmed):
+
+| Model | Date (card / commits) | Size | config architecture | Our vLLM 0.32.0 | Thinking sampling | Licence |
+|---|---|---|---|---|---|---|
+| Qwen3.8-27B | Aug 2026 (first commit Aug 5) | 27B dense, BF16 (~56 GB), 262,144 native | Qwen3_5ForConditionalGeneration | yes (same class as Qwen3.6) | T 1.0, top_p 0.95, top_k 20, presence 0.0; reasoning_effort xhigh default | apache-2.0 |
+| Qwen4-35B-A3B | Dec 2026 (init commit Dec 3; MTP update Dec 7) | 35B / 3B active + 20B n-gram embedding (57B), BF16 (FP8 variant too), 1,048,576 native | Qwen4MoeForConditionalGeneration | **no** (not in the registry; needs a newer vLLM; tokenizer needs trust_remote_code + tiktoken) | T 1.0, top_p 0.95, top_k 20, presence 0.0; effort off/low/high/xhigh | apache-2.0 |
+| Qwen3.8-Flash-Next | Aug 2026 (Aug 26) | 125B / 6B active + 51B n-gram embedding (180B), BF16; FP8 variant | Qwen4ExpForConditionalGeneration | yes | as Qwen3.8-27B | qwen-community-1.0 |
+
+Other makers (first pages only): no Gemma after Gemma 4 (medgemma-2 are Gemma 4 variants); no gpt-oss successor; no Llama/Muse successor found; DeepSeek V4.1-Flash 763B and GLM-5.3-Flash 321B too large; Mistral NemoChonk-Nano-95B-A7B-Preview (released 2026-12-17 per its card, MXFP4, 1x H100/H200, needs Mistral's vLLM fork); MiniMax-M3.1-Flash (card ~428B total); nvidia list not reached.
+
+**Queue:** the only H200 node (gpu-sr675-35) has all 8 cards allocated; Slurm's estimate for DeepSeek 4538018 (2x H200) is 2026-12-30. Lane 2's next job (Gemma 4 31B, 1x) can take 4538015's card when it ends.
+
+## 2026-12-22 (10:52) — Adam's choices: 27B side-by-side at presence 1.5, and all four missed models added; Qwen3.8 checks submitted
+
+**Adam (widget):** Qwen3.6 27B side-by-side at presence_penalty 1.5 (recommended); add Qwen3.8-27B, Qwen4-35B-A3B, Qwen3.8-Flash-Next and Mistral NemoChonk-Nano.
+
+**27B:** 4538015 (presence 0.0) was preempted at 2026-12-22 01:36 after 13 h 32 min (deep 72/72 done, deep150 42/72) and restarted 10:33, resuming from its files. The 1.5 arm is a new models.yaml entry, `qwen3.6-27b-pp15` (same weights and revision), so the 0.0 job's entry and settings hash (3fb242a530ad) are untouched while it reruns its steps; pp15 hash 6104513dacf3. Job 4564433 (lane 3, `new_models_checks_2026-12-21_v2.sbatch qwen3.6-27b-pp15 thinking 16`; outputs keyed by the model name in the usual folders).
+
+**Pins and download** (`sbatch/download_candidates_2026-12-22.py`, job 4564395, cpu, 12 min 29 s; safetensors sizes summed through the snapshot links):
+
+| Key | Repo @ revision | Safetensors | Hub created | Licence |
+|---|---|---|---|---|
+| qwen3.8-27b | Qwen/Qwen3.8-27B @ 37561816 | 55.6 GB | 2026-08-05 | apache-2.0 |
+| qwen4-35b-a3b | Qwen/Qwen4-35B-A3B @ c93e56b8 | 113.6 GB (BF16) | 2026-12-03 | apache-2.0 |
+| qwen3.8-flash-next | Qwen/Qwen3.8-Flash-Next-FP8 @ 7fb48d70 | 185.5 GB (Qwen's FP8 release; BF16 is 360 GB) | 2026-08-24 | qwen community (other) |
+| nemochonk-nano | mistralai/NemoChonk-Nano-95B-A7B-Preview @ 001e8a39 | 63.3 GB (MXFP4, Mistral format only) | 2026-12-16 | other (Mistral) |
+
+**Qwen3.8 (runs on abcdbench's vLLM 0.32.0):**
+- Qwen3.8-27B: config class Qwen3_5ForConditionalGeneration (as Qwen3.6); same vocabulary and think ids as Qwen3.6 (`</think>` 248069; 7 audio tokens added). Template change: with thinking on, a system turn "Reasoning effort is set to xhigh. Please think carefully..." (default xhigh, used as released). Family qwen3.6; card thinking sampling T 1.0, top_p 0.95, top_k 20, presence 0.0.
+- Flash-Next FP8: Qwen4ExpForConditionalGeneration (in vLLM 0.32.0's registry); template and tokenizer byte-identical to Qwen3.8-27B. Weights by group: 130.7 GB layers (120.8 FP8), n-gram embedding 51.2 GB (FP8, vocab-parallel so split across TP), MTP 2.7, vision 0.9: ~93 GB per H200 at TP 2.
+- Tests: test_new_families (Qwen3.8 xhigh turn; Qwen3.6 has none) 4 passed; test_templates for qwen3.8 and pp15 9 passed; launch + new families 13 passed.
+- Jobs (lane 3, singleton after 4564433): 4564442 qwen3.8-27b (1x H200), 4564443 qwen3.8-flash-next (2x H200, 128 GB RAM).
+
+**Qwen4-35B-A3B (code done, env pending):**
+- No vLLM release loads it: Qwen4MoeForConditionalGeneration is absent from 0.32.0 and from 0.35.0 (latest on PyPI, wheel checked); vLLM's recipe says ">= 0.36.0 (not released yet — nightly wheel)". The nightly vllm-0.36.0rc1.dev587+gbe8896db2 (fetched to scratch 2026-12-22) registers it; needs torch 2.14.0, transformers 5.18-5.27, flashinfer 0.7.7. Config written by transformers 5.26.0.dev0.
+- Tokenizer: the root one needs remote code (tokenization_qwen4.py + tiktoken; not run). tokenizer-compat/ holds a plain tokenizer + Jinja template. Against the README's printed ids from the maker's encoder (36 ids, effort high): identical except the literal text ' <think>' in the user message, which the compat tokenizer maps to the special token; ABCDbench prompts hold no special-token strings. Default effort 'high'; prompt ends '<think>' (no newline); the answer follows '</think>' directly.
+- Code: backend `tokenizer_source` / `load_tokenizer` (local tokenizer-compat folder; transformers' subfolder= fails offline), vLLM gets the same folder as `tokenizer`; family qwen4 through hf_render; stage1.hf_counter and the tests use load_tokenizer. models.yaml entry qwen4-35b-a3b (window 1,048,576 served at 262,144, `env: abcdbench_vllm_nightly_2026-12-22`, card sampling, presence 0.0). Tests: new families incl. the README fixture 8 passed, templates 12 passed.
+- `sbatch/env.sh` takes `ABCD_ENV` (default abcdbench) so a job can run in another env.
+
+**NemoChonk-Nano (blocked on its env):** card serves it only with Mistral's fork (github.com/mistral/Mistral5-NemoChonk-Preview, cloned to envs/src/ at 16916ca8, 2026-12-17; README Hopper route: precompiled upstream binaries at commit 5443de9e, torch 2.14.0). Tokenizer tekken v15 with [THINK]/[/THINK] and [MODEL_SETTINGS]; reasoning_effort low/high/max, default high; no system-prompt file. mistral_common 1.12.0 rejects its settings builder (needs >= 2.0.0rc1, the fork's requirement), so its render and tests wait for the env.
+
+**Env builds not run:** the two CPU build jobs (vLLM nightly env for Qwen4; fork env for NemoChonk) were blocked by the session's permission check; they wait for Adam's approval.
+
+## 2026-12-22 (12:26) — Both new envs built (Adam approved the build jobs); Qwen4 and NemoChonk checks submitted
+
+**Builds** (`sbatch/build_env_vllm_nightly_2026-12-22.sbatch`, `sbatch/build_env_mistral5_2026-12-22.sbatch`, cpu partition). Two failed tries, both fixed in the scripts, nothing deleted:
+- 4564861/62: `conda create` refused: the Anaconda module's defaults channels now need a Terms-of-Service acceptance (Adam's to give, not mine). Fix: `--override-channels -c conda-forge` (Python 3.12.16).
+- 4565341/42: the cu130 torch index lacks torchvision 0.29.2 and torchaudio 2.11.1, which vLLM pins. Fix: torch 2.14.0 from PyPI, itself built for CUDA 13.0.3 (cuda-toolkit 13.0.3 pin), matching driver 580. The scripts now continue an env that holds only Python and refuse one that has vLLM.
+- 4566151 (fork): the README's Hopper line lists setuptools and setuptools-rust only; setup.py also needs setuptools-scm. Fix: the fork's requirements/build/cuda.txt.
+
+| Env (package list in `<env>_freeze.txt`) | Job | vLLM | torch | transformers | mistral_common |
+|---|---|---|---|---|---|
+| abcdbench_vllm_nightly_2026-12-22 | 4565623 (6 min) | 0.36.0rc1.dev587+gbe8896db2 (wheel in envs/wheels/) | 2.14.0+cu130 | 5.27.1 | - |
+| abcdbench_mistral5_2026-12-22 | 4566151 (6 min) | fork @ 16916ca8, precompiled upstream binaries 5443de9e | 2.14.0+cu130 | 5.27.1 | 2.0.0rc1 |
+
+Neither has flashinfer-cubin (nor does abcdbench); env.sh already turns the FlashInfer sampler off.
+
+**Checks in the new envs (CPU):** every AsyncEngineArgs field and SamplingParams field the backend uses exists in both (incl. logprob_token_ids, language_model_only; tokenizer/config/load format in the fork). Mock suites (backend_static, backend_rules, runner, spatial) 34 passed in each. Qwen4 README fixture + templates pass in the nightly.
+
+**NemoChonk code:** family mistral5. Tokenizer: MistralCommonBackend on the folder of tekken.json (no tokenizer_config.json). Render through mistral_common 2.0.0rc1 at the card's default effort 'high', no system prompt (none shipped): `<s>[MODEL_SETTINGS]{"reasoning_effort": "high"}[/MODEL_SETTINGS][INST]...[/INST]`, equal to the tokenizer's own default; '[/THINK]' (35) ends thinking, as for Small 4. Small 4's render is unchanged under 2.0.0rc1. models.yaml nemochonk-nano: engine_args tokenizer/config/load format 'mistral' + language_model_only (its params.json has a vision encoder), card sampling T 1.0, top_p 1.0, min_p 0.005, window 1M served at 262,144; MTP speculative decoding left off. Tests: fork env new families 4 passed, templates 3 passed; main env skips them (mistral_common 1.12 rejects its settings builder; skip text now says so).
+
+**Submitted** (`--export=ALL,ABCD_ENV=<env>`): 4566210 qwen4-35b-a3b (lane 1, after 4538018 and 4538821; 1x H200, 128 GB RAM for the n-gram table), 4566465 nemochonk-nano (lane 2, after 4538017 and 4538019; 1x H200, 96 GB).
+
+**Queue:** 4538015 (27B at 0.0) preempted again 11:07 after 33 min (deep150 43/72); the single H200 node is contested on gpu_lowp. Lanes now: 0 = 4518524 (+ 4518525/26 held); 1 = 4538018 deepseek (2) -> 4538821 35B pp15 -> 4566210 qwen4; 2 = 4538015 27B -> 4538017 gemma4-31b -> 4538019 mistral-small-4 (2) -> 4566465 nemochonk; 3 = 4564433 27B pp15 -> 4564442 qwen3.8-27b -> 4564443 flash-next (2). Worst case 8 GPUs with Adam's interactive job.

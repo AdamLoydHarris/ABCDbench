@@ -48,8 +48,10 @@ def tagged(stem):
             if p.is_dir()]
 
 
-MODELS = ['qwen3.6-35b-a3b', 'qwen3.6-27b', 'gemma4-26b-a4b', 'gemma4-31b', 'mistral-small-4',
-          'deepseek-v4-flash']
+MODELS = ['qwen3.6-35b-a3b', 'qwen3.6-27b', 'qwen3.6-27b-pp15', 'gemma4-26b-a4b', 'gemma4-31b',
+          'mistral-small-4', 'deepseek-v4-flash',
+          # added 2026-12-22 (missed by the 12-21 survey)
+          'qwen3.8-27b', 'qwen3.8-flash-next', 'qwen4-35b-a3b', 'nemochonk-nano']
 PREDICTIONS = {'random walk': {'H1': 91, 'H3': 91}, 'gpt-oss high uncapped': {'H1': 139, 'H3': 409}}
 BLOCK_MOVES = 375
 
@@ -100,18 +102,35 @@ def navigation():
     print()
 
 
+def uncached(run):
+    """prompt_len - cached per step and probe after step 1: a fixed tail (new line, question, block
+    rounding) means the cache works, and the hit rate is low only because smoke prompts are short."""
+    out = []
+    for f in sorted(run.glob('attempt_*.jsonl')):
+        for line in open(f):
+            try:
+                r = json.loads(line)
+            except json.JSONDecodeError:
+                continue
+            if r.get('type') in ('step', 'probe') and r.get('step', 0) > 1 and 'cached' in r:
+                out.append(r['prompt_len'] - r['cached'])
+    return out
+
+
 def cache():
     print('## 2. Prefix cache (runner smoke: H1, run 0, 1 session x 12 steps, uncapped)\n')
-    print('| Cell | Tag | Steps | Prompt at the end | Cache hit (alarm < 0.95) | Thought per move, mean | '
-          'Moves cut | No move |')
-    print('|---|---|---|---|---|---|---|---|')
+    print('| Cell | Tag | Steps | Prompt at the end | Cache hit (alarm < 0.95) | Uncached tokens per request, '
+          'steps 2+: median / max | Thought per move, mean | Moves cut | No move |')
+    print('|---|---|---|---|---|---|---|---|---|')
     for tag, root in tagged(SMOKE):
         for cell in sorted(p for p in root.glob('*') if p.is_dir()):
             for run in sorted(cell.glob('run*')):
                 s = run_stats(load_run(run))
                 if s is None:
                     continue
+                miss = uncached(run)
                 print(f"| {cell.name} | {tag} | {s['steps']} | {s['prompt_end']:,} | {s['cache_hit']:.3f} | "
+                      f"{np.median(miss):.0f} / {max(miss)} | "
                       f"{s['reasoning_mean']:,.0f} | {s['capped']:.2f} | {s['no_move']:.2f} |")
     print()
 

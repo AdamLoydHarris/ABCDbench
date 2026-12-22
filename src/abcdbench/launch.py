@@ -29,8 +29,12 @@ GPUS = {'qwen3-0.6b': ('l40s', 1), 'qwen3-1.7b': ('l40s', 1), 'gemma3-1b': ('l40
         'gemma3-27b': ('h100', 2), 'llama3.2-1b': ('l40s', 1), 'llama3.2-3b': ('l40s', 1),
         'llama3.1-8b': ('l40s', 1), 'llama3.3-70b': ('h200', 2), 'gpt-oss-120b': ('h100', 1),
         # new-model arm (2026-12-21): H200s for KV room at 150 steps with uncapped thinking
-        'qwen3.6-35b-a3b': ('h200', 1), 'qwen3.6-27b': ('h200', 1), 'gemma4-26b-a4b': ('h200', 1),
-        'gemma4-31b': ('h200', 1), 'mistral-small-4': ('h200', 2), 'deepseek-v4-flash': ('h200', 2)}
+        'qwen3.6-35b-a3b': ('h200', 1), 'qwen3.6-27b': ('h200', 1), 'qwen3.6-27b-pp15': ('h200', 1),
+        'gemma4-26b-a4b': ('h200', 1),
+        'gemma4-31b': ('h200', 1), 'mistral-small-4': ('h200', 2), 'deepseek-v4-flash': ('h200', 2),
+        # added 2026-12-22 (the 12-21 survey missed them)
+        'qwen3.8-27b': ('h200', 1), 'qwen3.8-flash-next': ('h200', 2), 'qwen4-35b-a3b': ('h200', 1),
+        'nemochonk-nano': ('h200', 1)}
 LANE_GPUS = 2
 
 

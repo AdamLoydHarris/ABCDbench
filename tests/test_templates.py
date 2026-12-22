@@ -20,7 +20,7 @@ import pytest
 transformers = pytest.importorskip('transformers')
 
 from abcdbench import prompts                                        # noqa: E402
-from abcdbench.backend import Template, letter_ids, make_render     # noqa: E402
+from abcdbench.backend import Template, letter_ids, load_tokenizer, make_render  # noqa: E402
 from abcdbench.config import load                                    # noqa: E402
 from abcdbench.formats import where                                  # noqa: E402
 from abcdbench.loops import draw_run                                 # noqa: E402
@@ -31,10 +31,9 @@ CFG = load()
 
 def tokenizer_or_skip(model):
     try:
-        return transformers.AutoTokenizer.from_pretrained(model['hf'], revision=model.get('revision'),
-                                                          local_files_only=True)
-    except Exception:
-        pytest.skip(f"tokenizer of {model['hf']} not cached")
+        return load_tokenizer(model, local_files_only=True)
+    except Exception as e:     # not cached, or a format this env's libraries can't read
+        pytest.skip(f"tokenizer of {model['hf']} not loadable here ({type(e).__name__})")
 
 
 def make_template(tok, model, mode):

@@ -50,7 +50,7 @@ ANSWER_ROOM = 32                 # window tokens kept free after thinking or CoT
 YARN_ORIGINAL = 32768            # Qwen3's native positions before YaRN (model card)
 DATE = '2026-10-26'              # fixed date for renders that insert one (= generation.date_string)
 EFFORTS = ('low', 'high', 'max')             # DeepSeek V4's reasoning efforts, each a thinking mode
-THINK_END = {'gemma4': '<channel|>', 'mistral4': '[/THINK]'}   # end of thinking; else '</think>'
+THINK_END = {'gemma4': '<channel|>', 'mistral4': '[/THINK]', 'mistral5': '[/THINK]'}   # else '</think>'
 AFTER_THINK = {'qwen3': '\n\n', 'qwen3.6': '\n\n'}   # what the template puts between thought and answer
 from abcdbench.maze import ACTIONS
 
@@ -97,6 +97,35 @@ class Template:
         return context_ids + self.encode(tail) + self.suffix
 
 
+def tokenizer_source(model):
+    """Where a model's tokenizer loads from: the repo id, or a local folder (revision pinned by
+    the download) for
+    - a model whose root tokenizer needs remote code (Qwen4, 2026-12-22): its plain Hugging Face
+      tokenizer in `tokenizer_subfolder` (e.g. tokenizer-compat/; transformers' subfolder= looks
+      for a model config there and fails offline);
+    - a Mistral-format-only repo (NemoChonk, family mistral5): the folder of its tekken.json."""
+    import os
+    from huggingface_hub import hf_hub_download
+    sub = model.get('tokenizer_subfolder')
+    if sub:
+        name = f'{sub}/tokenizer_config.json'
+    elif model['family'] == 'mistral5':
+        name = 'tekken.json'
+    else:
+        return model['hf']
+    return os.path.dirname(hf_hub_download(model['hf'], name, revision=model.get('revision')))
+
+
+def load_tokenizer(model, **kw):
+    source = tokenizer_source(model)
+    if model['family'] == 'mistral5':     # no tokenizer_config.json: AutoTokenizer can't place it
+        from transformers.tokenization_mistral_common import MistralCommonBackend
+        return MistralCommonBackend.from_pretrained(source, **kw)
+    from transformers import AutoTokenizer
+    revision = model.get('revision') if source == model['hf'] else None
+    return AutoTokenizer.from_pretrained(source, revision=revision, **kw)
+
+
 def hf_render(tokenizer, **template_kwargs):
     def render(content):
         out = tokenizer.apply_chat_template([{'role': 'user', 'content': content}], tokenize=True,
@@ -132,10 +161,13 @@ def mistral_system(model, date=DATE):
 
 def mistral_render(tokenizer, effort, system):
     """mistral_common's render (transformers' MistralCommonBackend), the path Mistral recommends.
-    It matches the Jinja template with the same system message apart from the BOS (2026-12-21)."""
+    It matches the Jinja template with the same system message apart from the BOS (2026-12-21).
+    system None: no system message (NemoChonk ships no system prompt)."""
+    head = [] if system is None else [{'role': 'system', 'content': system}]
+
     def render(content):
         out = tokenizer.apply_chat_template(
-            [{'role': 'system', 'content': system}, {'role': 'user', 'content': content}],
+            head + [{'role': 'user', 'content': content}],
             tokenize=True, add_generation_prompt=True, reasoning_effort=effort)
         return list(out['input_ids'] if hasattr(out, 'keys') else out)
     return render
@@ -172,13 +204,16 @@ def make_render(tokenizer, model, mode, gen):
     family = model['family']
     if model.get('harmony'):
         return harmony_render(mode, DATE)
-    if family in ('qwen3', 'qwen3.6', 'gemma4'):
+    if family in ('qwen3', 'qwen3.6', 'qwen4', 'gemma4'):
         return hf_render(tokenizer, enable_thinking=(mode == 'thinking'))
     if family == 'llama3':
         return hf_render(tokenizer, date_string=gen['date_string'])
     if family == 'mistral4':
         return mistral_render(tokenizer, 'high' if mode == 'thinking' else 'none',
                               mistral_system(model))
+    if family == 'mistral5':      # NemoChonk: efforts low/high/max, card default high; no system prompt
+        assert mode == 'thinking', f'NemoChonk runs thinking only, not {mode}'
+        return mistral_render(tokenizer, 'high', None)
     if family == 'deepseek4':
         assert mode in EFFORTS, f'DeepSeek V4 runs a reasoning effort {EFFORTS}, not {mode}'
         return deepseek_render(tokenizer, mode)
@@ -269,13 +304,12 @@ class VllmBackend:
     """
     def __init__(self, model, config, seed=0, yarn=False):
         """yarn: switch the model's rope to YaRN (Qwen3, only in its yarn_formats)."""
-        from transformers import AutoTokenizer
         from vllm import AsyncEngineArgs
         from vllm.v1.engine.async_llm import AsyncLLM
 
         self.model, self.gen = model, config['generation']
         self.name = model['key']
-        self.tokenizer = AutoTokenizer.from_pretrained(model['hf'], revision=model.get('revision'))
+        self.tokenizer = load_tokenizer(model)
         yarn = yarn and bool(model.get('yarn_factor'))
         window = model.get('max_model_len') or (98304 if yarn else model.get('window', 98304))
         args = dict(model=model['hf'], revision=model.get('revision'), seed=seed,
@@ -298,6 +332,8 @@ class VllmBackend:
                                     int(YARN_ORIGINAL * model['yarn_factor'])}
         if model['family'] == 'gemma3':
             args['limit_mm_per_prompt'] = {'image': 0}
+        if model.get('tokenizer_subfolder'):   # prompts are token ids; vLLM detokenizes with it
+            args['tokenizer'] = tokenizer_source(model)
         args.update(model.get('engine_args', {}))   # e.g. language_model_only, the card's KV dtype
         self.engine = AsyncLLM.from_engine_args(AsyncEngineArgs(**args))
         self.encode = lambda text: self.tokenizer.encode(text, add_special_tokens=False)  # noqa

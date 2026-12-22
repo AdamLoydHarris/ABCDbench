@@ -1,5 +1,7 @@
 # Sourced by every ABCDbench job: env, caches on /ceph, offline hub (weights are pre-downloaded).
-ENV=/ceph/behrens/adam_harris/envs/abcdbench
+# ABCD_ENV picks another env for models that need a newer vLLM (models.yaml `env`, 2026-12-22): e.g.
+# sbatch --export=ALL,ABCD_ENV=/ceph/behrens/adam_harris/envs/abcdbench_vllm_nightly_2026-12-22 ...
+ENV=${ABCD_ENV:-/ceph/behrens/adam_harris/envs/abcdbench}
 export PATH=$ENV/bin:$PATH
 export PYTHONPATH=src
 export HF_HOME=/ceph/behrens/adam_harris/hf_cache
