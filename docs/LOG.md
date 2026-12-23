@@ -3299,3 +3299,27 @@ Neither has flashinfer-cubin (nor does abcdbench); env.sh already turns the Flas
 **Submitted** (`--export=ALL,ABCD_ENV=<env>`): 4566210 qwen4-35b-a3b (lane 1, after 4538018 and 4538821; 1x H200, 128 GB RAM for the n-gram table), 4566465 nemochonk-nano (lane 2, after 4538017 and 4538019; 1x H200, 96 GB).
 
 **Queue:** 4538015 (27B at 0.0) preempted again 11:07 after 33 min (deep150 43/72); the single H200 node is contested on gpu_lowp. Lanes now: 0 = 4518524 (+ 4518525/26 held); 1 = 4538018 deepseek (2) -> 4538821 35B pp15 -> 4566210 qwen4; 2 = 4538015 27B -> 4538017 gemma4-31b -> 4538019 mistral-small-4 (2) -> 4566465 nemochonk; 3 = 4564433 27B pp15 -> 4564442 qwen3.8-27b -> 4564443 flash-next (2). Worst case 8 GPUs with Adam's interactive job.
+
+## 2026-12-23 (09:52) — Lane 0's held gate jobs released (Adam)
+
+`scontrol release 4518525 4518526` at 09:52 (Llama 3.3 70B action,cot, 2x H200; Gemma 3 27B action, 2x H100; 150-step navigation gate). They were held 2026-12-21 for the GPU cap while PFC jobs were queued; those finished or were cancelled 2026-12-21 15:53. Lane 0 is a singleton, so both still wait behind 4518524 (gpt-oss, 1x H100, ReqNodeNotAvail). Worst case now: 1 (interactive 4477520, ends 2026-12-25 14:25) + 2 per lane x 4 = 9, reached only if every lane sits on its 2-GPU job at once before then; 8 after it ends. Nothing has started since 2026-12-22 12:26: the H200 node holds 6 gatsby_h200 jobs (5-day limits) + 2 short gpu_lowp jobs; our gpu_lowp priority is 146 against ~7,500 for others waiting.
+
+## 2026-12-23 (11:03) — GPU cap raised from 8 to 12 (Adam, standing rule); checks spread over 9 lanes
+
+**Decision (widget, 11:00):** cap 12 GPUs at once across all of Adam's jobs, with more lanes; a standing rule for all ABCDbench work, not just these checks. `configs/abcdbench.yaml` courtesy.max_gpus_at_once 8 -> 12 (resume hashes unaffected: they hash each model's served settings, not the file); `launch.py` docstring updated (its count leaves out non-abcd jobs such as the interactive session, so room for those is left by hand).
+
+**Why it matters only with more lanes:** gpu_lowp has one H200 node (8 GPUs). With 4 serial lanes at most 4 checks start together when it frees. Queued jobs were renamed with `scontrol update JobName` (place in queue kept; nothing cancelled) so up to 8 start together:
+
+| Lane | Jobs, in order (GPUs) |
+|---|---|
+| 0 | 4518524 gpt-oss gate (1 H100) -> 4518525 Llama 70B gate (2 H200) -> 4518526 Gemma 3 27B gate (2 H100) |
+| 1 | 4538018 DeepSeek V4 Flash (2) -> 4538019 Mistral Small 4 (2) -> 4564443 Qwen3.8 Flash-Next (2) |
+| 2 | 4538015 Qwen3.6 27B, presence 0.0 (1; resuming, deep150 43/72) |
+| 3 | 4564433 Qwen3.6 27B, presence 1.5 (1) |
+| 4 | 4538821 Qwen3.6 35B-A3B, presence 1.5 (1) |
+| 5 | 4538017 Gemma 4 31B (1) |
+| 6 | 4564442 Qwen3.8 27B (1) |
+| 7 | 4566210 Qwen4 35B-A3B (1, nightly env) |
+| 8 | 4566465 NemoChonk-Nano (1, mistral5 env) |
+
+Worst case `gpus_held(queued_jobs())` = 11, + 1 interactive (4477520, ends 2026-12-25 14:25) = 12. The three 2-GPU H200 jobs share lane 1 because a 2-GPU job needs two free H200s at once; single GPUs free more often, so the 1-GPU checks each get a lane. New outputs go to `sbatch/slurm_outputs/abcd_lane<N>-<job>.out` under the new names; 4538015 keeps lane 2 and its file. If Adam starts other GPU jobs (e.g. PFC), hold lane jobs to stay at 12.

@@ -47,7 +47,7 @@ courtesy:
   sweep_partition: gpu_lowp   # cpu_backfill is CPU-only by cluster policy
   dev_partition: gpu
   dev_max_gpus: 2
-  max_gpus_at_once: 8
+  max_gpus_at_once: 12       # raised from 8 by Adam, 2026-12-23 (standing rule); his other GPU jobs count too
   never: [a100]
   exclude_nodes: enc1-node3
 

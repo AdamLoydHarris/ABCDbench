@@ -7,7 +7,9 @@ Courteous SLURM submission (configs/abcdbench.yaml, courtesy):
   the job resumes from its own logs (runner attempts / spatial trial keys). Not cpu_backfill:
   that partition is CPU-only by cluster policy.
 - jobs go into `lanes`; each lane holds at most 2 GPUs and runs one job at a time
-  (--dependency=singleton on the lane's job name), so 4 lanes never exceed 8 GPUs
+  (--dependency=singleton on the lane's job name); the worst case over all our lanes is held to
+  courtesy.max_gpus_at_once (8 until 2026-12-23, then 12). Jobs not named abcd* (an interactive
+  session) are not counted here, so leave room for them by hand
 - the GPU type follows the model's memory needs; one type per job (SLURM gres)
 - lanes are balanced biggest-first, but each lane submits its 1-GPU (L40S) jobs first: a lane
   is serial, and an H100/H200 job at its head would hold the lane while those cards are busy
